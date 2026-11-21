@@ -10,7 +10,7 @@ import {
   startTokenRefresh,
   stopTokenRefresh,
 } from "../../services/authRefresh.ts";
-import { getMe } from "../../services/authService.ts";
+import { getMe, logout } from "../../services/authService.ts";
 import {
   setMustChangeCredentials,
   logoutUser,
@@ -32,6 +32,7 @@ import {
 } from "./PrivateLayoutStyles.ts";
 
 const AUTH_INITIALIZED_KEY = "auth-initialized";
+const SESSION_EXPIRED_EVENT = "boutique-sabores:session-expired";
 
 interface CurrentUserResponse {
   must_change_credentials?: boolean;
@@ -48,6 +49,20 @@ const PrivateLayout = () => {
 
   const [authReady, setAuthReady] = useState(false);
   const [showCredentialNotice, setShowCredentialNotice] = useState(false);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      logout();
+      stopTokenRefresh();
+      dispatch(logoutUser());
+      sessionStorage.removeItem(AUTH_INITIALIZED_KEY);
+      sessionStorage.removeItem("app-initialized");
+      navigate("/login", { replace: true });
+    };
+
+    window.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => window.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+  }, [dispatch, navigate]);
 
   useEffect(() => {
     if (!mustChangeCredentials) {
@@ -73,7 +88,7 @@ const PrivateLayout = () => {
           return;
         }
 
-        const currentUser = (await getMe()) as CurrentUserResponse;
+        const currentUser = (await getMe(true)) as CurrentUserResponse;
 
         if (!mounted) return;
 
@@ -94,14 +109,22 @@ const PrivateLayout = () => {
 
         if (!mounted) return;
 
-        dispatch(logoutUser());
+        const status = (error as any)?.response?.status;
+        const transientRefreshFailure = Boolean((error as any)?.authRefreshTransient);
 
-        sessionStorage.removeItem(AUTH_INITIALIZED_KEY);
-        sessionStorage.removeItem("app-initialized");
-
-        stopTokenRefresh();
-
-        navigate("/login", { replace: true });
+        // Solo cerramos la sesión ante rechazo explícito del servidor.
+        // Un error de red/5xx durante la renovación no invalida los tokens.
+        if ((status === 401 || status === 403) && !transientRefreshFailure) {
+          logout();
+          dispatch(logoutUser());
+          sessionStorage.removeItem(AUTH_INITIALIZED_KEY);
+          sessionStorage.removeItem("app-initialized");
+          stopTokenRefresh();
+          navigate("/login", { replace: true });
+        } else {
+          // Permite reintentar la carga privada sin borrar credenciales.
+          setAuthReady(true);
+        }
       }
     };
 

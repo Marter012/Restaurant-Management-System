@@ -111,6 +111,7 @@ async def get_store_configuration():
         **store_config,
         "phone_number": establishment.get("phone_number", ""),
         "public_sales_enabled": bool(commercial.get("public_sales_enabled", False)),
+        "allow_out_of_stock": bool(store_config.get("allow_out_of_stock", False)),
     }
 
 
@@ -310,12 +311,7 @@ async def create_online_order(data: OnlineOrderCreate, request: Request):
     discounts = config.get("product_discounts", {}) or {}
     general_store_discount = float(config.get("general_store_discount", 0) or 0)
 
-    operational = (
-        await store_repository.collection("app_settings").find_one({"_id": "operational"}) or {}
-    )
-    allow_out_of_stock = bool(
-        operational.get("allow_out_of_stock", False)
-    )
+    allow_out_of_stock = bool(config.get("allow_out_of_stock", False))
 
     requested_quantities = {}
     for requested_item in data.items:
@@ -665,9 +661,10 @@ async def mercadopago_webhook(request: Request):
                             observation=(f"PEDIDO ONLINE #{order.get('order_number')} · {order.get('fulfillment', 'pickup')} · {order.get('phone', '')} · {order.get('address', '')} · {order.get('note', '')}")[:1000],
                             source="online",
                             online_order_id=str(order["_id"]),
-                            confirmed_out_of_stock=bool((await store_repository.collection("app_settings").find_one({"_id": "operational"}) or {}).get("allow_out_of_stock", False)),
+                            confirmed_out_of_stock=bool((await SettingsService.get_store_configuration()).get("allow_out_of_stock", False)),
                         ),
                         "mercadopago",
+                        sales_channel="store",
                     )
                     update_fields.update({"status": "paid", "conversion_state": "completed", "administrative_order_id": admin_order.get("id"), "administrative_order_number": admin_order.get("order_number")})
                     order["_converted_admin_order"] = admin_order
@@ -846,9 +843,10 @@ async def retry_online_order_conversion(
                     observation=(f"PEDIDO ONLINE #{order.get('order_number')} · {order.get('fulfillment', 'pickup')} · {order.get('phone', '')} · {order.get('address', '')} · {order.get('note', '')}")[:1000],
                     source="online",
                     online_order_id=str(order["_id"]),
-                    confirmed_out_of_stock=bool((await store_repository.collection("app_settings").find_one({"_id": "operational"}) or {}).get("allow_out_of_stock", False)),
+                    confirmed_out_of_stock=bool((await SettingsService.get_store_configuration()).get("allow_out_of_stock", False)),
                 ),
                 str(current_user["sub"]),
+                sales_channel="store",
             )
         except Exception as exc:
             await store_repository.collection("online_orders").update_one(

@@ -30,6 +30,13 @@ class Settings(BaseSettings):
     STORE_FRONTEND_URL: str = "http://localhost:5174"
     PUBLIC_API_URL: str = ""
 
+    # ARCA WSFEv1. Certificado y clave se montan como archivos secretos en el servidor.
+    ARCA_CUIT: str = ""
+    ARCA_POINT_OF_SALE: int = 0
+    ARCA_ENVIRONMENT: str = "homologacion"
+    ARCA_CERT_PATH: str = ""
+    ARCA_KEY_PATH: str = ""
+
     # OTP queda preparado para una futura activación. No se utiliza en el flujo actual.
     OTP_PROVIDER: str = "disabled"
 

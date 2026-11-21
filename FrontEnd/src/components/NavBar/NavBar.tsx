@@ -7,7 +7,7 @@ import {
 import Brand from "../Brand/Brand.tsx";
 import CashStatus from "../CashStatus/CashStatus.tsx";
 import Navigation from "../Navigation/Nativation.tsx";
-import { NavBarContainer } from "./NavBarStyles";
+import { NavBarContainer, CashStatusSidebarSlot } from "./NavBarStyles";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../store/store.ts";
 import { getProductsAPI } from "../../services/productService.ts";
@@ -154,7 +154,9 @@ const NavBar = () => {
     <NavBarContainer>
       <Brand />
 
-      <CashStatus />
+      <CashStatusSidebarSlot>
+        <CashStatus />
+      </CashStatusSidebarSlot>
 
       <Navigation />
     </NavBarContainer>

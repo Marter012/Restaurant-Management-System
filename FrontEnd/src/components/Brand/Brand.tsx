@@ -2,13 +2,20 @@ import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { BrandContainer } from "./BrandStyles.ts";
 import { getEstablishmentAPI } from "../../services/settingsService.ts";
-import { setEstablishmentName, setEstablishmentLogo } from "../../store/slices/establishmentSlice.ts";
+import {
+  setEstablishmentName,
+  setEstablishmentLogo,
+} from "../../store/slices/establishmentSlice.ts";
 import type { AppDispatch, RootState } from "../../store/store.ts";
 
 const Brand = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const establishmentName = useSelector((state: RootState) => state.establishment.name);
-  const establishmentLogo = useSelector((state: RootState) => state.establishment.logo);
+  const establishmentName = useSelector(
+    (state: RootState) => state.establishment.name,
+  );
+  const establishmentLogo = useSelector(
+    (state: RootState) => state.establishment.logo,
+  );
 
   useEffect(() => {
     let active = true;
@@ -22,7 +29,10 @@ const Brand = () => {
         }
       } catch (error) {
         // Se conserva el nombre predeterminado si el backend no está disponible.
-        console.error("No se pudo cargar el nombre del establecimiento:", error);
+        console.error(
+          "No se pudo cargar el nombre del establecimiento:",
+          error,
+        );
       }
     };
 
@@ -45,7 +55,15 @@ const Brand = () => {
   return (
     <BrandContainer>
       <div className="brand-logo">
-        {establishmentLogo ? <img src={establishmentLogo} alt="Logo del establecimiento" /> : "BS"}
+        {establishmentLogo ? (
+          <img src={establishmentLogo} alt="Logo del establecimiento" />
+        ) : (
+          establishmentName
+            .trim()
+            .split(/\s+/)
+            .map((palabra) => palabra.charAt(0).toUpperCase())
+            .join("")
+        )}
       </div>
 
       <div className="brand-info">

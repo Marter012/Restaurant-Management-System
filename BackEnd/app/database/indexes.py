@@ -53,6 +53,16 @@ async def create_indexes():
     await database["store_customers"].create_index("token_hash", unique=True)
     await database["online_orders"].create_index("customer_id")
 
+    # Acelera la asignación del siguiente número de comanda por caja.
+    await database["orders"].create_index(
+        [("cash_register_id", 1), ("parent_order_id", 1), ("order_number", -1)],
+        name="orders_by_cash_register_number",
+    )
+    await database["orders"].create_index(
+        [("parent_order_id", 1), ("additional_number", -1)],
+        name="orders_by_parent_additional_number",
+    )
+
     # Asociación rápida de compras de invitado con cuentas registradas por teléfono.
     await database["online_orders"].create_index("customer_phone_normalized")
     await database["online_orders"].create_index([("checkout_key", 1), ("updated_at", -1)])

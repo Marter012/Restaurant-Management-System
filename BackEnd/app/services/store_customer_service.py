@@ -199,20 +199,35 @@ class StoreCustomerService:
         rows = []
         now = DateUtils.now_argentina()
         for order in documents:
+            # MongoDB/PyMongo devuelve datetimes naive en UTC por defecto.
+            # Si se serializan sin zona, JavaScript los interpreta como hora local
+            # del navegador (Argentina, UTC-3), agregando 3 horas al contador.
+            expires_at = order.get("payment_expires_at")
+
             if order.get("payment_status") == "pending":
-                expires_at = order.get("payment_expires_at")
                 if expires_at is None:
                     created_at = order.get("created_at")
                     if created_at is not None:
                         if created_at.tzinfo is None:
                             created_at = created_at.replace(tzinfo=timezone.utc)
                         expires_at = created_at + timedelta(minutes=30)
+
                 if expires_at is not None:
                     if expires_at.tzinfo is None:
                         expires_at = expires_at.replace(tzinfo=timezone.utc)
+                    expires_at = expires_at.astimezone(timezone.utc)
                     if expires_at <= now.astimezone(timezone.utc):
                         continue
+            elif expires_at is not None:
+                if expires_at.tzinfo is None:
+                    expires_at = expires_at.replace(tzinfo=timezone.utc)
+                expires_at = expires_at.astimezone(timezone.utc)
+
             created = order.get("created_at")
+            if created is not None and hasattr(created, "tzinfo"):
+                if created.tzinfo is None:
+                    created = created.replace(tzinfo=timezone.utc)
+                created = created.astimezone(timezone.utc)
             requested_at = order.get("refund_requested_at")
             rows.append({
                 "order_number": order.get("order_number"),
@@ -229,7 +244,9 @@ class StoreCustomerService:
                 "payment_provider": order.get("payment_provider"),
                 "payment_method": order.get("payment_method"),
                 "checkout_url": order.get("checkout_url"),
-                "payment_expires_at": order.get("payment_expires_at").isoformat() if hasattr(order.get("payment_expires_at"), "isoformat") else None,
+                # Siempre enviar offset explícito (UTC) para que el navegador
+                # calcule el tiempo restante contra el mismo instante absoluto.
+                "payment_expires_at": expires_at.isoformat() if expires_at is not None else None,
             })
         return rows
 

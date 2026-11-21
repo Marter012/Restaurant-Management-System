@@ -2,7 +2,7 @@ import CardLoading from "../../../components/CardLoading/CardLoading.tsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../store/store.ts";
-import { ArrowsClockwise, ShoppingBag } from "@phosphor-icons/react";
+import { ArrowsClockwise, MagnifyingGlass, ShoppingBag } from "@phosphor-icons/react";
 import { api } from "../../../services/api.ts";
 import { ContainerPage } from "../PageStyles.ts";
 import PageHeader from "../../../components/PageHeaders/PageHeaders.tsx";
@@ -61,6 +61,7 @@ export default function OnlineOrders() {
   const [orders, setOrders] = useState<OnlineOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [refundingId, setRefundingId] = useState<string | null>(null);
   const [convertingId, setConvertingId] = useState<string | null>(null);
   const load = useCallback(async () => {
@@ -99,6 +100,18 @@ export default function OnlineOrders() {
     }),
     [orders, selectedDay],
   );
+  const visibleOrders = useMemo(() => {
+    const normalizedSearch = searchTerm.trim().toLocaleLowerCase("es-AR");
+    if (!normalizedSearch) return filteredOrders;
+
+    const normalizedOrderNumber = normalizedSearch.replace(/^#/, "");
+    return filteredOrders.filter((order) => {
+      const customerName = (order.customer_name || "").toLocaleLowerCase("es-AR");
+      const orderNumber = String(order.order_number ?? "");
+      return customerName.includes(normalizedSearch) || orderNumber.includes(normalizedOrderNumber);
+    });
+  }, [filteredOrders, searchTerm]);
+
   const processRefund = async (id: string) => {
     if (refundingId) return;
     setRefundingId(id);
@@ -160,7 +173,7 @@ export default function OnlineOrders() {
         <header>
           <div>
             <strong>
-              {filteredOrders.length} pedidos online
+              {visibleOrders.length} {visibleOrders.length === 1 ? "pedido online" : "pedidos online"}
             </strong>
             <span>
               Los pedidos pagados se confirman mediante la notificación validada
@@ -171,18 +184,29 @@ export default function OnlineOrders() {
             <ArrowsClockwise /> Actualizar
           </button>
         </header>
+        <label className="search" htmlFor="online-orders-search">
+          <MagnifyingGlass aria-hidden="true" />
+          <input
+            id="online-orders-search"
+            type="search"
+            value={searchTerm}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            placeholder="Buscar por nombre o número de pedido..."
+            autoComplete="off"
+          />
+        </label>
         {error && <p role="alert">{error}</p>}
         {loading ? (
           <CardLoading icon={<ShoppingBag />} text="Cargando pedidos online..." />
-        ) : filteredOrders.length === 0 ? (
+        ) : visibleOrders.length === 0 ? (
           <div className="empty">
             <ShoppingBag />
-            <h3>No hay pedidos online para el día seleccionado</h3>
-            <p>Las compras pagadas desde el Store aparecerán acá.</p>
+            <h3>{searchTerm.trim() ? "No se encontraron pedidos" : "No hay pedidos online para el día seleccionado"}</h3>
+            <p>{searchTerm.trim() ? "Probá con otro nombre o número de pedido." : "Las compras pagadas desde el Store aparecerán acá."}</p>
           </div>
         ) : (
           <OnlineOrderGrid>
-            {filteredOrders.map((order) => (
+            {visibleOrders.map((order) => (
               <OnlineOrderCard key={order.id}>
                 <div className="top">
                   <div>

@@ -46,16 +46,6 @@ scrollbar-width: none;
     justify-content: center;
   }
 
-  /* CASH STATUS
-     Se conserva su componente y funcionamiento actual.
-  */
-
-  > :nth-child(2) {
-    width: 100%;
-    min-width: 0;
-    flex: 0 0 auto;
-  }
-
   /* NAVIGATION */
 
   > :nth-child(3) {
@@ -121,13 +111,15 @@ scrollbar-width: none;
     > :nth-child(2) {
       order: 3;
       display: block;
-
       width: 100%;
       min-width: 0;
       max-width: 100%;
-
       margin: 0;
       flex: 1 0 100%;
+    }
+
+    > :nth-child(2) > div {
+      width: 100%;
     }
   }
 
@@ -135,5 +127,19 @@ scrollbar-width: none;
     padding: 9px 10px;
     column-gap: 6px;
     row-gap: 8px;
+  }
+`;
+
+/* CashStatus solo aparece en la navbar cuando esta pasa al formato superior
+   y se habilita el botón hamburguesa (breakpoint mobile). En escritorio,
+   incluso en anchos intermedios, se muestra desde PageHeader. */
+export const CashStatusSidebarSlot = styled.div`
+  display: none;
+  width: 100%;
+  min-width: 0;
+  flex: 0 0 auto;
+
+  @media (max-width: 620px) {
+    display: block;
   }
 `;

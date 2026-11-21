@@ -1,15 +1,14 @@
 import { useState, useRef, useEffect, type ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 
-import {
-  getMe,
-  logout,
-  type User,
-} from "../../services/authService.ts";
+import CashStatus from "../CashStatus/CashStatus.tsx";
+
+import { getMe, logout, type User } from "../../services/authService.ts";
 
 import {
   PageHeaderContainer,
   TitleContainer,
+  CashStatusHeaderSlot,
   Actions,
   ProfileContainer,
   ProfileButton,
@@ -26,11 +25,7 @@ interface PageHeaderProps {
   children?: ReactNode;
 }
 
-const PageHeader = ({
-  title,
-  description,
-  children,
-}: PageHeaderProps) => {
+const PageHeader = ({ title, description, children }: PageHeaderProps) => {
   const navigate = useNavigate();
 
   const [user, setUser] = useState<User | null>(null);
@@ -38,29 +33,28 @@ const PageHeader = ({
 
   const profileRef = useRef<HTMLDivElement>(null);
 
-  // Obtener usuario autenticado
- useEffect(() => {
-  let isMounted = true;
+  useEffect(() => {
+    let isMounted = true;
 
-  const loadUser = async () => {
-    try {
-      const currentUser = await getMe();
+    const loadUser = async () => {
+      try {
+        const currentUser = await getMe();
 
-      if (isMounted) {
-        setUser(currentUser);
+        if (isMounted) {
+          setUser(currentUser);
+        }
+      } catch (error) {
+        console.error("Error al obtener el usuario:", error);
       }
-    } catch (error) {
-      console.error("Error al obtener el usuario:", error);
-    }
-  };
+    };
 
-  loadUser();
+    loadUser();
 
-  return () => {
-    isMounted = false;
-  };
-}, []);
-  // Cerrar desplegable al hacer clic afuera
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -81,11 +75,8 @@ const PageHeader = ({
   const username = user?.username || "Usuario";
 
   const userRole =
-    user?.role === "admin"
-      ? "Administrador"
-      : user?.role || "Usuario";
+    user?.role === "admin" ? "Administrador" : user?.role || "Usuario";
 
-  // Cerrar sesión
   const handleLogout = () => {
     logout();
     setIsOpen(false);
@@ -94,13 +85,18 @@ const PageHeader = ({
 
   return (
     <PageHeaderContainer>
+      {/* 1. TÍTULO */}
       <TitleContainer>
         <h2>{title}</h2>
         <p>{description}</p>
       </TitleContainer>
 
-      {children && <Actions>{children}</Actions>}
+      {/* 2. ESTADO DE CAJA */}
+      <CashStatusHeaderSlot>
+        <CashStatus viewMode="mobile" />
+      </CashStatusHeaderSlot>
 
+      {/* 3. PERFIL */}
       <ProfileContainer ref={profileRef}>
         <ProfileButton
           type="button"
@@ -117,23 +113,21 @@ const PageHeader = ({
             <span>{userRole}</span>
           </ProfileInfo>
 
-          <ProfileArrow $isOpen={isOpen}>
-            ▼
-          </ProfileArrow>
+          <ProfileArrow $isOpen={isOpen}>▼</ProfileArrow>
         </ProfileButton>
 
         {isOpen && (
           <ProfileDropdown>
-            <DropdownButton
-              type="button"
-              onClick={handleLogout}
-            >
+            <DropdownButton type="button" onClick={handleLogout}>
               <span>↪</span>
               Cerrar sesión
             </DropdownButton>
           </ProfileDropdown>
         )}
       </ProfileContainer>
+
+      {/* 4. ACCIONES */}
+      {children && <Actions>{children}</Actions>}
     </PageHeaderContainer>
   );
 };

@@ -17,6 +17,7 @@ from app.api.routes import (
     audit,
     public_store,
     store,
+    invoicing,
 )
 
 from app.utils.handlers import validation_exception_handler
@@ -112,6 +113,7 @@ app.include_router(settings.router)
 app.include_router(audit.router)
 app.include_router(public_store.router)
 app.include_router(store.router)
+app.include_router(invoicing.router)
 app.include_router(websocket_router)
 
 

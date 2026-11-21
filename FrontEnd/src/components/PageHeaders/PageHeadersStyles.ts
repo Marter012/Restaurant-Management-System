@@ -16,25 +16,32 @@ export const PageHeaderContainer = styled.header`
   box-sizing: border-box;
   flex-shrink: 0;
 
-  @media (max-width: 1000px) {
-    gap: 15px;
+  @media (max-width: 1200px) {
+    flex-wrap: wrap;
+    gap: 16px;
   }
 
   @media (max-width: 768px) {
-    flex-wrap: wrap;
     align-items: center;
-    gap: 14px;
+    gap: 12px;
+  }
+
+  @media (max-width: 480px) {
+    gap: 10px;
   }
 `;
 
+/* =====================================================
+   TITLE
+===================================================== */
+
 export const TitleContainer = styled.div`
   display: flex;
-  flex: 1 1 auto;
+  flex: 1 1 250px;
   flex-direction: column;
   justify-content: center;
 
-  min-width: 150px;
-  box-sizing: border-box;
+  min-width: 0;
 
   h2 {
     margin: 0;
@@ -52,26 +59,18 @@ export const TitleContainer = styled.div`
     line-height: 1.5;
   }
 
-  @media (max-width: 900px) {
-    h2 {
-      font-size: clamp(1.3rem, 2.5vw, 1.6rem);
-    }
+  @media (max-width: 1200px) {
+    flex: 1 1 100%;
+    width: 100%;
   }
 
   @media (max-width: 768px) {
-    width: 100%;
-    min-width: 0;
-
     h2 {
       font-size: 1.5rem;
     }
-
-    p {
-      font-size: var(--font-size-sm);
-    }
   }
 
-  @media (max-width: 500px) {
+  @media (max-width: 480px) {
     h2 {
       font-size: 1.35rem;
     }
@@ -80,62 +79,34 @@ export const TitleContainer = styled.div`
       font-size: var(--font-size-xs);
     }
   }
-
-  @media (max-width: 400px) {
-    h2 {
-      font-size: 1.25rem;
-    }
-  }
 `;
-
 /* =====================================================
-   HEADER ACTIONS / TABS WRAPPER
+   CASH STATUS
 ===================================================== */
 
-export const Actions = styled.div`
+export const CashStatusHeaderSlot = styled.div`
   display: flex;
-  flex: 0 1 40%;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: flex-start;
 
-  min-width: 200px;
-  padding: 5px;
-  box-sizing: border-box;
+  flex: 1 1 0;
+  min-width: 350px;
+  max-width: 350px;
 
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: var(--color-surface-muted);
-
-  button {
-    flex: 1 1 0;
-    min-width: 0;
-  }
-
-  @media (max-width: 1000px) {
-    gap: 6px;
-  }
-
-  @media (max-width: 768px) {
+  > div {
     width: 100%;
     min-width: 0;
-    flex: 1 1 100%;
-    flex-wrap: wrap;
   }
 
-  @media (max-width: 500px) {
-    gap: 5px;
-
-    button {
-      padding: 9px 10px;
-      font-size: var(--font-size-xs);
-    }
+  @media (max-width: 700px) {
+    min-width: 325px;
+    max-width: 325px;
   }
 
-  @media (max-width: 400px) {
-    button {
-      padding: 8px 7px;
-    }
+  @media (max-width: 620px) {
+    flex: 1 1 0;
+    display: flex;
+    min-width: 0;
   }
 `;
 
@@ -146,28 +117,32 @@ export const Actions = styled.div`
 export const ProfileContainer = styled.div`
   position: relative;
   z-index: 20;
-  flex-shrink: 0;
 
-  width: 250px;
-  height: 50px;
+  display: flex;
+  flex: 0 1 auto;
 
-  @media (max-width: 620px) {
-    display: none;
+  width: fit-content;
+  min-width: 0;
+  max-width: 100%;
+  height: 48px;
+
+  @media (max-width: 750px) {
+    flex-shrink: 1;
   }
 `;
-
 export const ProfileButton = styled.button`
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  gap: 10px;
+  gap: 8px;
+  padding: 4px 8px;
 
   width: 100%;
   height: 100%;
-  padding: 5px 10px;
 
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+
   background: var(--color-surface);
   color: var(--color-text);
 
@@ -193,6 +168,7 @@ export const ProfileButton = styled.button`
 export const ProfileAvatar = styled.div`
   display: grid;
   place-items: center;
+
   flex: 0 0 38px;
 
   width: 38px;
@@ -200,6 +176,7 @@ export const ProfileAvatar = styled.div`
 
   border: 1px solid var(--color-primary-soft);
   border-radius: 50%;
+
   background: var(--color-primary-soft);
   color: var(--color-primary);
 
@@ -219,9 +196,12 @@ export const ProfileInfo = styled.div`
   strong {
     max-width: 100%;
     overflow: hidden;
+
     color: var(--color-text);
+
     font-size: var(--font-size-sm);
     font-weight: 700;
+
     text-overflow: ellipsis;
     white-space: nowrap;
   }
@@ -229,11 +209,18 @@ export const ProfileInfo = styled.div`
   span {
     max-width: 100%;
     overflow: hidden;
+
     color: var(--color-text-secondary);
+
     font-size: var(--font-size-xs);
+
     text-overflow: ellipsis;
     text-transform: capitalize;
     white-space: nowrap;
+  }
+
+  @media (max-width: 750px) {
+    display: none;
   }
 `;
 
@@ -241,15 +228,21 @@ export const ProfileArrow = styled.span<{ $isOpen: boolean }>`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex: 0 0 auto;
 
+  flex: 0 0 auto;
   margin-left: auto;
+
   color: var(--color-text-light);
   font-size: var(--font-size-xs);
 
   transform: rotate(${({ $isOpen }) => ($isOpen ? "180deg" : "0deg")});
+
   transition: transform var(--transition-normal);
 `;
+
+/* =====================================================
+   PROFILE DROPDOWN
+===================================================== */
 
 export const ProfileDropdown = styled.div`
   position: absolute;
@@ -262,6 +255,7 @@ export const ProfileDropdown = styled.div`
 
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
+
   background: var(--color-surface);
   box-shadow: var(--shadow-lg);
 
@@ -295,6 +289,7 @@ export const DropdownButton = styled.button`
 
   border: 0;
   border-radius: var(--radius-sm);
+
   background: transparent;
   color: var(--color-danger);
 
@@ -321,6 +316,47 @@ export const DropdownButton = styled.button`
 `;
 
 /* =====================================================
+   HEADER ACTIONS / TABS
+===================================================== */
+
+export const Actions = styled.div`
+  display: flex;
+  flex: 1 1 100%;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  min-width: 0;
+  padding: 5px;
+
+  box-sizing: border-box;
+
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  background: var(--color-surface-muted);
+
+  button {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  @media (max-width: 768px) {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 480px) {
+    gap: 5px;
+
+    button {
+      padding: 9px 8px;
+      font-size: var(--font-size-xs);
+    }
+  }
+`;
+
+/* =====================================================
    TABS
 ===================================================== */
 
@@ -335,6 +371,7 @@ export const Tab = styled.button`
 
   border: 1px solid transparent;
   border-radius: var(--radius-sm);
+
   background: transparent;
   color: var(--color-text-secondary);
 
@@ -369,9 +406,5 @@ export const Tab = styled.button`
     min-height: 38px;
     padding: 8px 10px;
     font-size: var(--font-size-xs);
-  }
-
-  @media (max-width: 400px) {
-    padding: 8px 7px;
   }
 `;

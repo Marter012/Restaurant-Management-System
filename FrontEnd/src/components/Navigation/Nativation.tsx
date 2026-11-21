@@ -1,8 +1,23 @@
 import { useEffect, useRef, useState } from "react";
-import { useLocation } from "react-router-dom";
-import { NavLink } from "react-router-dom";
+import { useLocation, useNavigate, NavLink } from "react-router-dom";
 
-import { House, Package, Tag, ShoppingCart, Globe, ClipboardText, CashRegister, Storefront, Gear, List, X } from "@phosphor-icons/react";
+import {
+  House,
+  Package,
+  Tag,
+  ShoppingCart,
+  Globe,
+  ClipboardText,
+  CashRegister,
+  Storefront,
+  Gear,
+  List,
+  X,
+  Receipt,
+  SignOut,
+} from "@phosphor-icons/react";
+
+import { logout } from "../../services/authService.ts";
 
 import { NavigationContainer } from "./NavigationStyles.ts";
 
@@ -15,17 +30,21 @@ const ONLINE_NOTIFICATION_KEY = "boutique-online-order-notifications";
 const ORDER_NOTIFICATION_KEY = "boutique-online-comanda-notifications";
 
 const Navigation = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
   const [showMenu, setShowMenu] = useState(false);
   const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+
   const [onlineNotifications, setOnlineNotifications] = useState(() => {
     const stored = Number(localStorage.getItem(ONLINE_NOTIFICATION_KEY) || 0);
     return Number.isFinite(stored) ? Math.max(0, stored) : 0;
   });
+
   const [orderNotifications, setOrderNotifications] = useState(() => {
     const stored = Number(localStorage.getItem(ORDER_NOTIFICATION_KEY) || 0);
     return Number.isFinite(stored) ? Math.max(0, stored) : 0;
   });
-  const location = useLocation();
 
   const navigationRef = useRef<HTMLElement>(null);
 
@@ -47,29 +66,48 @@ const Navigation = () => {
     };
   }, []);
 
-
   useEffect(() => {
     const playAlert = () => {
       try {
-        const AudioContextClass = window.AudioContext || (window as typeof window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+        const AudioContextClass =
+          window.AudioContext ||
+          (
+            window as typeof window & {
+              webkitAudioContext?: typeof AudioContext;
+            }
+          ).webkitAudioContext;
+
         if (!AudioContextClass) return;
+
         const context = new AudioContextClass();
-        if (context.state === "suspended") void context.resume();
+
+        if (context.state === "suspended") {
+          void context.resume();
+        }
+
         const now = context.currentTime;
-        [880, 1175, 880, 1175, 988, 1175].forEach((frequency, index) => {
-          const oscillator = context.createOscillator();
-          const gain = context.createGain();
-          const start = now + index * 0.24;
-          oscillator.type = "square";
-          oscillator.frequency.value = frequency;
-          gain.gain.setValueAtTime(0.0001, start);
-          gain.gain.exponentialRampToValueAtTime(0.48, start + 0.025);
-          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
-          oscillator.connect(gain);
-          gain.connect(context.destination);
-          oscillator.start(start);
-          oscillator.stop(start + 0.2);
-        });
+
+        [880, 1175, 880, 1175, 988, 1175].forEach(
+          (frequency, index) => {
+            const oscillator = context.createOscillator();
+            const gain = context.createGain();
+            const start = now + index * 0.24;
+
+            oscillator.type = "square";
+            oscillator.frequency.value = frequency;
+
+            gain.gain.setValueAtTime(0.0001, start);
+            gain.gain.exponentialRampToValueAtTime(0.48, start + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+
+            oscillator.connect(gain);
+            gain.connect(context.destination);
+
+            oscillator.start(start);
+            oscillator.stop(start + 0.2);
+          },
+        );
+
         window.setTimeout(() => void context.close(), 1900);
       } catch (error) {
         console.warn("No se pudo reproducir el sonido de pedidos:", error);
@@ -84,8 +122,10 @@ const Navigation = () => {
           return next;
         });
       }
+
       playAlert();
     };
+
     const handleOrderNotification = () => {
       if (window.location.pathname !== "/orders") {
         setOrderNotifications((count) => {
@@ -94,13 +134,30 @@ const Navigation = () => {
           return next;
         });
       }
+
       playAlert();
     };
-    window.addEventListener("online-order-notification", handleOnlineNotification);
-    window.addEventListener("online-comanda-notification", handleOrderNotification);
+
+    window.addEventListener(
+      "online-order-notification",
+      handleOnlineNotification,
+    );
+
+    window.addEventListener(
+      "online-comanda-notification",
+      handleOrderNotification,
+    );
+
     return () => {
-      window.removeEventListener("online-order-notification", handleOnlineNotification);
-      window.removeEventListener("online-comanda-notification", handleOrderNotification);
+      window.removeEventListener(
+        "online-order-notification",
+        handleOnlineNotification,
+      );
+
+      window.removeEventListener(
+        "online-comanda-notification",
+        handleOrderNotification,
+      );
     };
   }, []);
 
@@ -109,6 +166,7 @@ const Navigation = () => {
       setOnlineNotifications(0);
       localStorage.removeItem(ONLINE_NOTIFICATION_KEY);
     }
+
     if (location.pathname === "/orders") {
       setOrderNotifications(0);
       localStorage.removeItem(ORDER_NOTIFICATION_KEY);
@@ -146,6 +204,12 @@ const Navigation = () => {
   const closeMenu = () => {
     setShowMenu(false);
     setTooltip(null);
+  };
+
+  const handleLogout = () => {
+    logout();
+    closeMenu();
+    navigate("/login", { replace: true });
   };
 
   return (
@@ -233,8 +297,12 @@ const Navigation = () => {
         >
           <Globe size={25} weight="duotone" color="#818CF8" />
           <span>Pedidos online</span>
+
           {onlineNotifications > 0 && (
-            <span className="notification-badge" aria-label={`${onlineNotifications} notificaciones sin revisar`}>
+            <span
+              className="notification-badge"
+              aria-label={`${onlineNotifications} notificaciones sin revisar`}
+            >
               {onlineNotifications > 99 ? "99+" : onlineNotifications}
             </span>
           )}
@@ -252,8 +320,12 @@ const Navigation = () => {
         >
           <ClipboardText size={25} weight="duotone" color="#C084FC" />
           <span>Comandas</span>
+
           {orderNotifications > 0 && (
-            <span className="notification-badge" aria-label={`${orderNotifications} comandas online sin revisar`}>
+            <span
+              className="notification-badge"
+              aria-label={`${orderNotifications} comandas online sin revisar`}
+            >
               {orderNotifications > 99 ? "99+" : orderNotifications}
             </span>
           )}
@@ -271,6 +343,20 @@ const Navigation = () => {
         >
           <CashRegister size={25} weight="duotone" color="#4ADE80" />
           <span>Caja</span>
+        </NavLink>
+
+        <NavLink
+          to="/invoicing"
+          end
+          title="Facturación ARCA"
+          onClick={closeMenu}
+          onMouseEnter={(e) => handleTooltipEnter(e, "Facturación ARCA")}
+          onMouseLeave={hideTooltip}
+          onFocus={(e) => handleTooltipFocus(e, "Facturación ARCA")}
+          onBlur={hideTooltip}
+        >
+          <Receipt size={25} weight="duotone" color="#F59E0B" />
+          <span>Facturación</span>
         </NavLink>
 
         <NavLink
@@ -300,9 +386,18 @@ const Navigation = () => {
           <Gear size={25} weight="duotone" color="#94A3B8" />
           <span>Configuración</span>
         </NavLink>
-      </div>
 
-      {/* TOOLTIP INDEPENDIENTE DEL SCROLL */}
+        {/* CERRAR SESIÓN - SOLO MENÚ HAMBURGUESA */}
+        <button
+          type="button"
+          className="logout-button"
+          onClick={handleLogout}
+          aria-label="Cerrar sesión"
+        >
+          <SignOut size={23} weight="bold" />
+          <span>Cerrar sesión</span>
+        </button>
+      </div>
 
       {tooltip && (
         <div

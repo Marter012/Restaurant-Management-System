@@ -306,7 +306,7 @@ const App = () => {
       checkoutState.updateCheckout("phone", "");
       checkoutState.updateCheckout("location", "");
       checkoutState.updateCheckout("email", "");
-      notify("Tu sesión se cerró después de 10 minutos.", "error");
+      notify("Tu sesión venció después de 10 minutos. Ingresá nuevamente.", "error");
     }, remaining);
     return () => window.clearTimeout(timer);
   }, [customerSession?.expiresAt]);

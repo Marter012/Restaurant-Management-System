@@ -58,12 +58,10 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
     } catch (error) {
       const message = getApiError(error);
       setOrdersError(message);
-      if (axios.isAxiosError(error) && error.response?.status === 401) {
-        clearCustomerSession(); setSession(null); setOrders([]);
-        onToast("La sesión venció. Ingresá nuevamente tu teléfono.", "error");
-      } else {
-        onToast(`No pudimos cargar el historial: ${message}`, "error");
-      }
+      // El acceso ya fue confirmado por POST /customers/access. Un error al
+      // consultar el historial no debe devolver al cliente al formulario de login.
+      // Se conserva la sesión local hasta su vencimiento de 10 minutos.
+      onToast(`No pudimos cargar el historial: ${message}`, "error");
     } finally { setLoadingOrders(false); }
   }, [onToast]);
 
@@ -71,17 +69,32 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
   useEffect(() => {
     if (!session) return;
     const remaining = Math.max(0, session.expiresAt - Date.now());
-    const timer = window.setTimeout(() => { clearCustomerSession(); setSession(null); setOrders([]); onToast("Tu sesión venció. Ingresá nuevamente.", "error"); }, remaining);
+    const timer = window.setTimeout(() => {
+      clearCustomerSession();
+      setSession(null);
+      setOrders([]);
+      setOrdersError("");
+      onToast("Tu sesión venció después de 10 minutos. Ingresá nuevamente.", "error");
+    }, remaining);
     return () => window.clearTimeout(timer);
   }, [session?.expiresAt, onToast]);
 
   const submit = async () => {
     setBusy(true);
     try {
-      const result = await accessCustomer({ phone: phone.trim() });
-      const profile: CustomerProfile = { first_name: result.first_name || "", last_name: result.last_name || "", phone: result.phone, location: result.location || "" };
+      const normalizedPhone = phone.replace(/\D/g, "");
+      const result = await accessCustomer({ phone: normalizedPhone });
+      if (!result.token) throw new Error("El servidor no devolvió el token de acceso.");
+      const profile: CustomerProfile = {
+        first_name: result.first_name || "",
+        last_name: result.last_name || "",
+        phone: result.phone || normalizedPhone,
+        location: result.location || "",
+      };
       const next = saveCustomerSession(result.token, profile, result.expires_in);
-      setSession(next); onAuthenticated?.(profile); onToast("Sesión iniciada correctamente.", "success");
+      setSession(next);
+      onAuthenticated?.(profile);
+      onToast("Sesión iniciada correctamente. Tenés 10 minutos de acceso.", "success");
     } catch (error) { onToast(getApiError(error), "error"); }
     finally { setBusy(false); }
   };

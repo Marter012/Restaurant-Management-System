@@ -201,8 +201,14 @@ export const NavigationContainer = styled.nav`
   }
 
   @keyframes notification-pop {
-    from { transform: scale(0.55); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
+    from {
+      transform: scale(0.55);
+      opacity: 0;
+    }
+    to {
+      transform: scale(1);
+      opacity: 1;
+    }
   }
 
   /* ==========================================
@@ -473,7 +479,52 @@ export const NavigationContainer = styled.nav`
       flex-basis: 38px;
     }
   }
+  /* ==========================================
+     LOGOUT - MENÚ HAMBURGUESA
+  ========================================== */
 
+  .navigation-links .logout-button {
+    display: none !important;
+  }
+
+  @media (max-width: 620px) {
+    .navigation-links.open .logout-button {
+      display: flex !important;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+
+      width: 100%;
+      min-height: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+
+      margin-top: 12px;
+      padding: 0 12px;
+
+      border: 1px solid rgba(220, 70, 70, 0.2);
+      border-radius: 10px;
+
+      background: rgba(220, 70, 70, 0.08);
+      color: #dc4646;
+
+      font-size: 14px;
+      font-weight: 700;
+
+      cursor: pointer;
+
+      &:hover {
+        background: rgba(220, 70, 70, 0.15);
+        border-color: rgba(220, 70, 70, 0.35);
+      }
+
+      svg {
+        width: 19px;
+        height: 19px;
+        flex-shrink: 0;
+      }
+    }
+  }
   /* ==========================================
      MOVIMIENTO REDUCIDO
   ========================================== */

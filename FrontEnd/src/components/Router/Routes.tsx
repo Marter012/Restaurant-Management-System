@@ -13,6 +13,7 @@ import Settings from "../Pages/Settings/Settings.tsx";
 import OnlineOrders from "../Pages/OnlineOrders/OnlineOrders.tsx";
 import { ContainerPage } from "../Pages/PageStyles.ts";
 import SettingsStore from "../Pages/Settings/SettingsStore/SettingsStore.tsx";
+import Invoicing from "../Pages/Invoicing/Invoicing.tsx";
 const SettingsStorePage = () => (
   <ContainerPage>
     <SettingsStore />
@@ -42,6 +43,7 @@ const Router = () => {
           <Route path="/orders/online-orders" element={<OnlineOrders />} />
           <Route path="/store" element={<SettingsStorePage />} />
           <Route path="/cashRegister" element={<CashRegister />} />
+          <Route path="/invoicing" element={<Invoicing />} />
           <Route path="/settings" element={<Settings />} />
         </Route>
       </Route>

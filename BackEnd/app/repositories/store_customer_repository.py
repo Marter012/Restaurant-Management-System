@@ -36,33 +36,28 @@ class StoreCustomerRepository:
             {"token_hash": token_hash, "active": True}
         )
 
-    async def attach_guest_orders(self, customer_id: str, normalized_phone: str, normalize) -> int:
-        """Asocia pedidos históricos sin cuenta; nunca reasigna pedidos de otra cuenta."""
-        cursor = self.online_orders.find(
-            {"phone": {"$exists": True, "$ne": ""}},
-            {"_id": 1, "phone": 1, "customer_id": 1},
+    async def attach_guest_orders(self, customer_id: str, normalized_phone: str, normalize=None) -> int:
+        """Vincula pedidos por teléfono usando el campo normalizado e indexado.
+
+        La implementación anterior recorría todos los pedidos y hacía un
+        update por documento durante el inicio de sesión. Eso hacía que el
+        acceso creciera linealmente con el historial completo de ventas.
+        Los pedidos online nuevos ya guardan customer_phone_normalized, por
+        lo que esta operación puede resolverse con un único update_many.
+        """
+        result = await self.online_orders.update_many(
+            {
+                "customer_phone_normalized": normalized_phone,
+                "$or": [
+                    {"customer_id": {"$exists": False}},
+                    {"customer_id": None},
+                    {"customer_id": ""},
+                    {"customer_id": customer_id},
+                ],
+            },
+            {"$set": {"customer_id": customer_id}},
         )
-        linked = 0
-        async for order in cursor:
-            existing_customer_id = order.get("customer_id")
-            if existing_customer_id not in (None, "", customer_id):
-                continue
-            if normalize(str(order.get("phone", ""))) != normalized_phone:
-                continue
-            result = await self.online_orders.update_one(
-                {
-                    "_id": order["_id"],
-                    "$or": [
-                        {"customer_id": {"$exists": False}},
-                        {"customer_id": None},
-                        {"customer_id": ""},
-                        {"customer_id": customer_id},
-                    ],
-                },
-                {"$set": {"customer_id": customer_id, "customer_phone_normalized": normalized_phone}},
-            )
-            linked += result.modified_count
-        return linked
+        return int(result.modified_count)
 
     async def find_orders_for_customer(self, customer_id: str, normalized_phone: str, normalize) -> list[dict]:
         """Devuelve pedidos propios y compras de invitado históricas con el mismo teléfono."""
