@@ -84,8 +84,8 @@ const refreshSession = async (): Promise<string | null> => {
       .catch((error) => {
         const status = error?.response?.status;
 
-        // Solo invalidamos la sesión cuando el servidor rechaza el refresh.
-        // Los errores de red/5xx no deben borrar credenciales válidas.
+                                                                            
+                                                                       
         if (status === 401 || status === 403) {
           clearAuthTokens();
           window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));

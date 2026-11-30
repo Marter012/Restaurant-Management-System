@@ -6,13 +6,14 @@ export interface Product {
   name: string;
   description?: string;
   image?: string | null;
+  image_public_id?: string | null;
   quantity: number;
   price: number;
   discount_percentage?: number | null;
   effective_discount_percentage?: number;
   discount_amount?: number;
   final_price?: number;
-  discount_source?: "general" | "individual" | null;
+  discount_source?: "general" | "individual" | "combined" | null;
   category: string;
   status: boolean;
   has_garnish?: boolean;
@@ -23,6 +24,7 @@ export interface Product {
 export interface ProductFormValues {
   name: string;
   image?: string | null;
+  image_public_id?: string | null;
   price: number;
   discount_percentage?: number | null;
   category: string;

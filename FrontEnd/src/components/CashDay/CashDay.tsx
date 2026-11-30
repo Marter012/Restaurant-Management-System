@@ -44,7 +44,9 @@ import CashDayModals from "../Modals/ModalCash/CashDayModals.tsx";
 import { useAlert } from "../context/AlertContext.tsx";
 import { getMe, type User } from "../../services/authService.ts";
 import ModalForm from "../ModalForm/ModalForm.tsx";
-import { Warning } from "@phosphor-icons/react";
+import {
+  WarningIcon
+} from "@phosphor-icons/react";
 
 type ActiveTab = "today" | "history";
 
@@ -59,9 +61,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
   const dispatch = useDispatch<AppDispatch>();
   const navigate = useNavigate();
   const { showAlert } = useAlert();
-  /* =========================================================
-     REDUX
-  ========================================================= */
+                                                              
+          
+                                                              
 
   const cashRegisters = useSelector(
     (state: RootState) => state.cashRegister.cashRegister,
@@ -79,9 +81,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     (state: RootState) => state.daySelected.shift,
   );
 
-  /* =========================================================
-     ESTADOS
-  ========================================================= */
+                                                              
+            
+                                                              
 
   const [openCashModal, setOpenCashModal] = useState(false);
 
@@ -126,24 +128,24 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
             ? "sale"
             : null;
 
-  /*
-   * En dispositivos chicos permite alternar entre
-   * ventas y movimientos.
-   *
-   * En notebook/PC ambos paneles se muestran siempre.
-   */
+    
+                                                  
+                          
+    
+                                                      
+     
 
-  /* =========================================================
-     FECHA
-  ========================================================= */
+                                                              
+          
+                                                              
 
   const today = getDateOnly(new Date());
 
   const isToday = formatDate(selectedDay) === formatDate(today);
 
-  /* =========================================================
-     CAJAS DEL DÍA SELECCIONADO
-  ========================================================= */
+                                                              
+                               
+                                                              
 
   const dayCashRegisters = useMemo(() => {
     return cashRegisters.filter((cashRegister) => {
@@ -155,9 +157,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     });
   }, [cashRegisters, selectedDay]);
 
-  /* =========================================================
-     CAJA SELECCIONADA
-  ========================================================= */
+                                                              
+                      
+                                                              
 
   const selectedCashRegister = useMemo(() => {
     return dayCashRegisters.find(
@@ -169,9 +171,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
 
   const canModifyCash = cashStatus === "open";
 
-  /* =========================================================
-     OTRA CAJA ABIERTA
-  ========================================================= */
+                                                              
+                      
+                                                              
 
   const anotherOpenCashRegister = useMemo(() => {
     return cashRegisters.find((cashRegister) => {
@@ -188,9 +190,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     });
   }, [cashRegisters, selectedDay, selectedShift]);
 
-  /* =========================================================
-     MOVIMIENTOS MANUALES Y VENTAS DE ESTA CAJA
-  ========================================================= */
+                                                              
+                                               
+                                                              
 
   const cashRegisterMovements = useMemo(() => {
     if (!selectedCashRegister) return [];
@@ -201,8 +203,8 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     );
   }, [movements, selectedCashRegister]);
 
-  // Las ventas se obtienen desde orders, no desde cash_movements.
-  // Así también se muestran las comandas pendientes o parcialmente pagadas.
+                                                                  
+                                                                            
   const cashRegisterOrders = useMemo(() => {
     if (!selectedCashRegister) return [];
 
@@ -213,14 +215,14 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     );
   }, [orders, selectedCashRegister]);
 
-  // En la tabla de movimientos solo se muestran registros manuales.
+                                                                    
   const manualMovements = useMemo(
     () => cashRegisterMovements.filter((movement) => !movement.order_id && movement.status !== false),
     [cashRegisterMovements],
   );
 
-  // Se conservan los movimientos asociados a ventas únicamente para calcular
-  // los importes efectivamente ingresados y el saldo real de caja.
+                                                                             
+                                                                   
   const salePaymentMovements = useMemo(
     () =>
       cashRegisterMovements.filter((movement) => {
@@ -230,7 +232,7 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
           (item) => String(item.id) === String(movement.order_id),
         );
 
-        // No contabilizar ventas canceladas ni pendientes.
+                                                           
         if (
           order?.status_payment === "cancelled" ||
           order?.status_payment === "pending"
@@ -243,9 +245,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     [cashRegisterMovements, orders],
   );
 
-  /* =========================================================
-     TOTAL BRUTO DE VENTAS (INCLUYE SALDOS PENDIENTES)
-  ========================================================= */
+                                                              
+                                                      
+                                                              
 
   const salesTotal = useMemo(() => {
     return cashRegisterOrders
@@ -257,9 +259,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
       );
   }, [cashRegisterOrders]);
 
-  /* =========================================================
-     MÉTODOS DE PAGO
-  ========================================================= */
+                                                              
+                    
+                                                              
 
   const getSalesPaymentTotal = (method: string) => {
     return salePaymentMovements
@@ -301,9 +303,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     [cashRegisters],
   );
 
-  /* =========================================================
-     MOVIMIENTOS MANUALES
-  ========================================================= */
+                                                              
+                         
+                                                              
 
   const manualIncome = useMemo(() => {
     return manualMovements
@@ -317,9 +319,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
       .reduce((total, movement) => total + movement.amount, 0);
   }, [manualMovements]);
 
-  /* =========================================================
-     MENSAJES
-  ========================================================= */
+                                                              
+             
+                                                              
 
   const handleOpenCashRequest = () => {
     if (anotherOpenCashRegister) {
@@ -330,9 +332,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     setOpenCashModal(true);
   };
 
-  /* =========================================================
-     CREAR CAJA
-  ========================================================= */
+                                                              
+               
+                                                              
 
   const handleCreateCash = async (openingAmount: number) => {
     const anotherOpenCash = cashRegisters.find((cashRegister) => {
@@ -396,9 +398,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     }
   };
 
-  /* =========================================================
-     INGRESO / EGRESO MANUAL
-  ========================================================= */
+                                                              
+                            
+                                                              
 
   const handleOpenMovement = () => {
     if (!canModifyCash) {
@@ -474,9 +476,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     } finally { setSavingMovementEdit(false); }
   };
 
-  /* =========================================================
-     CREAR MOVIMIENTO MANUAL
-  ========================================================= */
+                                                              
+                            
+                                                              
 
   const handleCreateMovement = async (data: any) => {
     if (!canModifyCash) {
@@ -504,9 +506,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     setCloseCashModal(true);
   };
 
-  /* =========================================================
-     CERRAR CAJA
-  ========================================================= */
+                                                              
+                
+                                                              
 
   const handleSubmitCloseCash = async (closingAmount: number) => {
     if (!selectedCashRegister) {
@@ -548,9 +550,9 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     }
   };
 
-  /* =========================================================
-     ESTADOS DE PANTALLA
-  ========================================================= */
+                                                              
+                        
+                                                              
 
   const showBlockedByOpenCash =
     !selectedCashRegister && Boolean(anotherOpenCashRegister);
@@ -567,15 +569,13 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
     }
   }, [showBlockedByOpenCash, anotherOpenCashRegister, onBlockedByOpenCash]);
 
-  /* =========================================================
-     RENDER
-  ========================================================= */
+                                                              
+           
+                                                              
 
   return (
     <>
-      {/* =====================================================
-          SIN CAJA - HOY
-      ===================================================== */}
+      
 
       {showOpenCash && (
         <OpenCashContainer>
@@ -595,9 +595,7 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
         </OpenCashContainer>
       )}
 
-      {/* =====================================================
-          SIN CAJA - HISTÓRICO
-      ===================================================== */}
+      
 
       {showNoCash && (
         <OpenCashContainer>
@@ -610,9 +608,7 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
         </OpenCashContainer>
       )}
 
-      {/* =====================================================
-          CAJA DISPONIBLE
-      ===================================================== */}
+      
 
       {selectedCashRegister && (
         <CashDashboardContent
@@ -692,7 +688,7 @@ const CashDay = ({ setActiveTab, onBlockedByOpenCash }: CashDayProps) => {
         isOpen={showMovementPermissionWarning}
         title="Permiso insuficiente"
         description="Solo un administrador puede modificar movimientos de caja."
-        icon={<Warning />}
+        icon={<WarningIcon />}
         size="small"
         onClose={() => setShowMovementPermissionWarning(false)}
         footerActions={

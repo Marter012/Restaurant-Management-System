@@ -1,8 +1,13 @@
 import { useMemo, useState } from "react";
-import { Minus, Plus, Tag, X } from "../../utils/icons.ts";
+import {
+  MinusIcon,
+  PlusIcon,
+  TagIcon,
+  XIcon
+} from "../../utils/icons.ts";
 import type { StoreProduct, StorePromotion } from "../../types/store.ts";
 import { money } from "../../utils/money.ts";
-import { PromoBackdrop, PromoDialog, PromoFooter, PromoGroup, PromoGroups, PromoHeader, PromoProductRow } from "./PromotionBuilderModal.styles.ts";
+import { PromoBackdrop, PromoDialog, PromoFooter, PromoGroup, PromoGroups, PromoHeader, PromoProductRow } from "./PromotionBuilderModalStyles.ts";
 
 type GroupSelection = Record<number, Record<string, number>>;
 type Props = {
@@ -44,8 +49,8 @@ export function PromotionBuilderModal({ promotion, products, salesAvailable, onC
   return <PromoBackdrop onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
     <PromoDialog role="dialog" aria-modal="true" aria-labelledby="promotion-builder-title">
       <PromoHeader>
-        <div><span className="eyebrow"><Tag size={13} /> ARMÁ TU PROMOCIÓN</span><h2 id="promotion-builder-title">{promotion.name}</h2><p>{promotion.description || "Elegí los productos que querés incluir."}</p></div>
-        <button type="button" onClick={onClose} aria-label="Cerrar"><X size={19}/></button>
+        <div><span className="eyebrow"><TagIcon size={13} /> ARMÁ TU PROMOCIÓN</span><h2 id="promotion-builder-title">{promotion.name}</h2><p>{promotion.description || "Elegí los productos que querés incluir."}</p></div>
+        <button type="button" onClick={onClose} aria-label="Cerrar"><XIcon size={19}/></button>
       </PromoHeader>
       <PromoGroups>
         {groups.map((group, groupIndex) => {
@@ -58,7 +63,7 @@ export function PromotionBuilderModal({ promotion, products, salesAvailable, onC
                 const quantity = selection[groupIndex]?.[product.id] || 0;
                 return <PromoProductRow key={product.id}>
                   <div className="product"><strong>{product.name}</strong><small>{product.category} · {money(product.final_price)}</small></div>
-                  <div className="quantity"><button type="button" aria-label={`Quitar ${product.name}`} disabled={quantity === 0} onClick={() => changeQuantity(groupIndex, product.id, -1)}><Minus size={13}/></button><output>{quantity}</output><button type="button" aria-label={`Agregar ${product.name}`} disabled={selectedTotal >= group.quantity} onClick={() => changeQuantity(groupIndex, product.id, 1)}><Plus size={13}/></button></div>
+                  <div className="quantity"><button type="button" aria-label={`Quitar ${product.name}`} disabled={quantity === 0} onClick={() => changeQuantity(groupIndex, product.id, -1)}><MinusIcon size={13}/></button><output>{quantity}</output><button type="button" aria-label={`Agregar ${product.name}`} disabled={selectedTotal >= group.quantity} onClick={() => changeQuantity(groupIndex, product.id, 1)}><PlusIcon size={13}/></button></div>
                 </PromoProductRow>;
               })}
             </div>}

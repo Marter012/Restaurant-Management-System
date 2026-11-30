@@ -2,29 +2,26 @@ import { useEffect, useRef, useState } from "react";
 import { useLocation, useNavigate, NavLink } from "react-router-dom";
 
 import {
-  House,
-  Package,
-  Tag,
-  ShoppingCart,
-  Globe,
-  ClipboardText,
-  CashRegister,
-  Storefront,
-  Gear,
-  List,
-  X,
-  Receipt,
-  SignOut,
+  HouseIcon,
+  PackageIcon,
+  TagIcon,
+  ShoppingCartIcon,
+  GlobeIcon,
+  ClipboardTextIcon,
+  CashRegisterIcon,
+  StorefrontIcon,
+  GearIcon,
+  ListIcon,
+  XIcon,
+  ReceiptIcon,
+  SignOutIcon,
 } from "@phosphor-icons/react";
 
 import { logout } from "../../services/authService.ts";
 
 import { NavigationContainer } from "./NavigationStyles.ts";
-
-interface TooltipState {
-  label: string;
-  top: number;
-}
+import { useSelector } from "react-redux";
+import type { RootState } from "../../store/store.ts";
 
 const ONLINE_NOTIFICATION_KEY = "boutique-online-order-notifications";
 const ORDER_NOTIFICATION_KEY = "boutique-online-comanda-notifications";
@@ -34,7 +31,10 @@ const Navigation = () => {
   const location = useLocation();
 
   const [showMenu, setShowMenu] = useState(false);
-  const [tooltip, setTooltip] = useState<TooltipState | null>(null);
+  const cashRegisters = useSelector((state: RootState) => state.cashRegister.cashRegister);
+  const hasOpenCashRegister = cashRegisters.some(
+    (cashRegister) => cashRegister.status_cash_register === "open",
+  );
 
   const [onlineNotifications, setOnlineNotifications] = useState(() => {
     const stored = Number(localStorage.getItem(ONLINE_NOTIFICATION_KEY) || 0);
@@ -55,7 +55,6 @@ const Navigation = () => {
         !navigationRef.current.contains(event.target as Node)
       ) {
         setShowMenu(false);
-        setTooltip(null);
       }
     };
 
@@ -87,26 +86,24 @@ const Navigation = () => {
 
         const now = context.currentTime;
 
-        [880, 1175, 880, 1175, 988, 1175].forEach(
-          (frequency, index) => {
-            const oscillator = context.createOscillator();
-            const gain = context.createGain();
-            const start = now + index * 0.24;
+        [880, 1175, 880, 1175, 988, 1175].forEach((frequency, index) => {
+          const oscillator = context.createOscillator();
+          const gain = context.createGain();
+          const start = now + index * 0.24;
 
-            oscillator.type = "square";
-            oscillator.frequency.value = frequency;
+          oscillator.type = "square";
+          oscillator.frequency.value = frequency;
 
-            gain.gain.setValueAtTime(0.0001, start);
-            gain.gain.exponentialRampToValueAtTime(0.48, start + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
+          gain.gain.setValueAtTime(0.0001, start);
+          gain.gain.exponentialRampToValueAtTime(0.48, start + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.19);
 
-            oscillator.connect(gain);
-            gain.connect(context.destination);
+          oscillator.connect(gain);
+          gain.connect(context.destination);
 
-            oscillator.start(start);
-            oscillator.stop(start + 0.2);
-          },
-        );
+          oscillator.start(start);
+          oscillator.stop(start + 0.2);
+        });
 
         window.setTimeout(() => void context.close(), 1900);
       } catch (error) {
@@ -173,37 +170,8 @@ const Navigation = () => {
     }
   }, [location.pathname]);
 
-  const handleTooltipEnter = (
-    event: React.MouseEvent<HTMLAnchorElement>,
-    label: string,
-  ) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    setTooltip({
-      label,
-      top: rect.top + rect.height / 2,
-    });
-  };
-
-  const handleTooltipFocus = (
-    event: React.FocusEvent<HTMLAnchorElement>,
-    label: string,
-  ) => {
-    const rect = event.currentTarget.getBoundingClientRect();
-
-    setTooltip({
-      label,
-      top: rect.top + rect.height / 2,
-    });
-  };
-
-  const hideTooltip = () => {
-    setTooltip(null);
-  };
-
   const closeMenu = () => {
     setShowMenu(false);
-    setTooltip(null);
   };
 
   const handleLogout = () => {
@@ -222,82 +190,44 @@ const Navigation = () => {
         aria-expanded={showMenu}
       >
         {showMenu ? (
-          <X size={23} weight="bold" />
+          <XIcon size={10} weight="bold" />
         ) : (
-          <List size={23} weight="bold" />
+          <ListIcon size={10} weight="bold" />
         )}
       </button>
 
       <div className={`navigation-links ${showMenu ? "open" : ""}`}>
-        <NavLink
-          to="/"
-          end
-          title="Inicio"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Inicio")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Inicio")}
-          onBlur={hideTooltip}
-        >
-          <House size={25} weight="duotone" color="#60A5FA" />
+        <NavLink to="/" end onClick={closeMenu}>
+          <HouseIcon size={10} weight="duotone" style={{ color: "#38BDF8" }} />
           <span>Inicio</span>
         </NavLink>
 
-        <NavLink
-          to="/products"
-          end
-          title="Productos"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Productos")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Productos")}
-          onBlur={hideTooltip}
-        >
-          <Package size={25} weight="duotone" color="#38BDF8" />
+        <NavLink to="/products" end onClick={closeMenu}>
+          <PackageIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#A3E635" }}
+          />{" "}
           <span>Productos</span>
         </NavLink>
 
-        <NavLink
-          to="/promotions"
-          end
-          title="Promociones"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Promociones")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Promociones")}
-          onBlur={hideTooltip}
-        >
-          <Tag size={25} weight="duotone" color="#FBBF24" />
-          <span>Promociones</span>
+        <NavLink to="/promotions" end onClick={closeMenu}>
+          <TagIcon size={10} weight="duotone" style={{ color: "#FF9F43" }} />{" "}
+          <span>Ofertas</span>
         </NavLink>
 
-        <NavLink
-          to="/orders/new"
-          end
-          title="Pedidos físicos"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Pedidos físicos")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Pedidos físicos")}
-          onBlur={hideTooltip}
-        >
-          <ShoppingCart size={25} weight="duotone" color="#34D399" />
+        {hasOpenCashRegister && <NavLink to="/orders/new" end onClick={closeMenu}>
+          <ShoppingCartIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#2EE6A6" }}
+          />{" "}
           <span>Pedidos físicos</span>
-        </NavLink>
+        </NavLink>}
 
-        <NavLink
-          to="/orders/online-orders"
-          end
-          title="Pedidos online"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Pedidos online")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Pedidos online")}
-          onBlur={hideTooltip}
-        >
-          <Globe size={25} weight="duotone" color="#818CF8" />
+        {hasOpenCashRegister && <NavLink to="/orders/online-orders" end onClick={closeMenu}>
+          <GlobeIcon size={10} weight="duotone" style={{ color: "#22D3EE" }} />{" "}
           <span>Pedidos online</span>
-
           {onlineNotifications > 0 && (
             <span
               className="notification-badge"
@@ -306,21 +236,15 @@ const Navigation = () => {
               {onlineNotifications > 99 ? "99+" : onlineNotifications}
             </span>
           )}
-        </NavLink>
+        </NavLink>}
 
-        <NavLink
-          to="/orders"
-          end
-          title="Comandas"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Comandas")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Comandas")}
-          onBlur={hideTooltip}
-        >
-          <ClipboardText size={25} weight="duotone" color="#C084FC" />
+        <NavLink to="/orders" end onClick={closeMenu}>
+          <ClipboardTextIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#C4A1FF" }}
+          />{" "}
           <span>Comandas</span>
-
           {orderNotifications > 0 && (
             <span
               className="notification-badge"
@@ -331,83 +255,48 @@ const Navigation = () => {
           )}
         </NavLink>
 
-        <NavLink
-          to="/cashRegister"
-          end
-          title="Caja"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Caja")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Caja")}
-          onBlur={hideTooltip}
-        >
-          <CashRegister size={25} weight="duotone" color="#4ADE80" />
+        <NavLink to="/cashRegister" end onClick={closeMenu}>
+          <CashRegisterIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#00E59B" }}
+          />{" "}
           <span>Caja</span>
         </NavLink>
 
-        <NavLink
-          to="/invoicing"
-          end
-          title="Facturación ARCA"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Facturación ARCA")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Facturación ARCA")}
-          onBlur={hideTooltip}
-        >
-          <Receipt size={25} weight="duotone" color="#F59E0B" />
+        <NavLink to="/invoicing" end onClick={closeMenu}>
+          <ReceiptIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#FF718B" }}
+          />{" "}
           <span>Facturación</span>
         </NavLink>
 
-        <NavLink
-          to="/store"
-          end
-          title="Tienda online"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Tienda online")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Tienda online")}
-          onBlur={hideTooltip}
-        >
-          <Storefront size={25} weight="duotone" color="#FB923C" />
+        <NavLink to="/store" end onClick={closeMenu}>
+          <StorefrontIcon
+            size={10}
+            weight="duotone"
+            style={{ color: "#F0ABFC" }}
+          />{" "}
           <span>Tienda online</span>
         </NavLink>
 
-        <NavLink
-          to="/settings"
-          end
-          title="Configuración"
-          onClick={closeMenu}
-          onMouseEnter={(e) => handleTooltipEnter(e, "Configuración")}
-          onMouseLeave={hideTooltip}
-          onFocus={(e) => handleTooltipFocus(e, "Configuración")}
-          onBlur={hideTooltip}
-        >
-          <Gear size={25} weight="duotone" color="#94A3B8" />
-          <span>Configuración</span>
+        <NavLink to="/settings" end onClick={closeMenu}>
+          <GearIcon size={10} weight="duotone" style={{ color: "#A5C4D8" }} />{" "}
+          <span>Panel</span>
         </NavLink>
 
-        {/* CERRAR SESIÓN - SOLO MENÚ HAMBURGUESA */}
         <button
           type="button"
           className="logout-button"
           onClick={handleLogout}
           aria-label="Cerrar sesión"
         >
-          <SignOut size={23} weight="bold" />
+          <SignOutIcon size={10} weight="bold" />
           <span>Cerrar sesión</span>
         </button>
       </div>
-
-      {tooltip && (
-        <div
-          className="navigation-tooltip"
-          style={{ top: `${tooltip.top}px` }}
-          role="tooltip"
-        >
-          {tooltip.label}
-        </div>
-      )}
     </NavigationContainer>
   );
 };

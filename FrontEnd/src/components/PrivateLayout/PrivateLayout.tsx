@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ShieldCheck } from "@phosphor-icons/react";
+import {
+  ShieldCheckIcon
+} from "@phosphor-icons/react";
 
 import type { AppDispatch, RootState } from "../../store/store.ts";
 import AppInitializer from "../../initialization/appInitializer.tsx";
@@ -112,8 +114,8 @@ const PrivateLayout = () => {
         const status = (error as any)?.response?.status;
         const transientRefreshFailure = Boolean((error as any)?.authRefreshTransient);
 
-        // Solo cerramos la sesión ante rechazo explícito del servidor.
-        // Un error de red/5xx durante la renovación no invalida los tokens.
+                                                                       
+                                                                            
         if ((status === 401 || status === 403) && !transientRefreshFailure) {
           logout();
           dispatch(logoutUser());
@@ -122,7 +124,7 @@ const PrivateLayout = () => {
           stopTokenRefresh();
           navigate("/login", { replace: true });
         } else {
-          // Permite reintentar la carga privada sin borrar credenciales.
+                                                                         
           setAuthReady(true);
         }
       }
@@ -199,7 +201,7 @@ const PrivateLayout = () => {
         isOpen={showCredentialNotice}
         title="Actualización de seguridad obligatoria"
         description="Antes de utilizar el sistema, necesitás actualizar las credenciales iniciales."
-        icon={<ShieldCheck />}
+        icon={<ShieldCheckIcon />}
         onClose={() => {
           setShowCredentialNotice(false);
           navigate("/settings", {

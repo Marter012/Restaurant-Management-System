@@ -80,7 +80,7 @@ const ModalForm = ({
           )}
         </ModalHeader>
 
-        <ModalContent $scroll={scroll}>{children}</ModalContent>
+        <ModalContent $scroll={scroll} $fit={size === "auto"}>{children}</ModalContent>
 {(showCancelButton || footerActions) && (
   <ModalFooter>
           <FooterControls>

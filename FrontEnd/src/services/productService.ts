@@ -7,9 +7,9 @@ import type {
 import { api } from "./api.ts";
 
 
-// ==============================
-// OBTENER PRODUCTOS
-// ==============================
+                                 
+                    
+                                 
 
 export const getProductsAPI = async (): Promise<Product[]> => {
   const response = await api.get("/product/");
@@ -17,9 +17,9 @@ export const getProductsAPI = async (): Promise<Product[]> => {
   return response.data;
 };
 
-// ==============================
-// OBTENER PRODUCTO
-// ==============================
+                                 
+                   
+                                 
 
 export const getProductAPI = async (id : string): Promise<Product> => {
   const response = await api.get(`/product/${id}`);
@@ -27,9 +27,9 @@ export const getProductAPI = async (id : string): Promise<Product> => {
   return response.data;
 };
 
-// ==============================
-// CREAR PRODUCTO
-// ==============================
+                                 
+                 
+                                 
 
 export const createProductApi = async (
   data: CreateProductValues,
@@ -43,9 +43,9 @@ export const createProductApi = async (
 };
 
 
-// ==============================
-// EDITAR PRODUCTO
-// ==============================
+                                 
+                  
+                                 
 
 export const updateProductApi = async (
   id: string,
@@ -59,13 +59,13 @@ export const updateProductApi = async (
   return response.data;
 };
 
-// ==============================
-// EDITAR PRODUCTOS MASIVOS
-// ==============================
+                                 
+                           
+                                 
 
-// ==============================
-// EDITAR PRODUCTOS MASIVOS
-// ==============================
+                                 
+                           
+                                 
 
 
 export const updateProductsBulkApi = async (
@@ -78,9 +78,9 @@ export const updateProductsBulkApi = async (
 
   return response.data;
 };
-// ==============================
-// ACTIVAR / INACTIVAR
-// ==============================
+                                 
+                      
+                                 
 
 export const updateProductStatusAPI = async (
   id: string,
@@ -93,9 +93,9 @@ export const updateProductStatusAPI = async (
 
   return response.data;
 };
-// ==============================
-// INGREDIENTES NO DISPONIBLES
-// ==============================
+                                 
+                              
+                                 
 
 export const getUnavailableIngredientsAPI = async (): Promise<string[]> => {
   const response = await api.get("/product/unavailable-ingredients");

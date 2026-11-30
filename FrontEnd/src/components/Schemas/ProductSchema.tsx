@@ -23,6 +23,7 @@ export const ProductSchema = Yup.object({
 export const getProductInitialValues = (product?: ProductFormValues) => ({
   name: product?.name ?? "",
   image: product?.image ?? "",
+  image_public_id: product?.image_public_id ?? null,
   price: product?.price ?? 0,
   discount_percentage: product?.discount_percentage ?? null,
   category: product?.category ?? "",

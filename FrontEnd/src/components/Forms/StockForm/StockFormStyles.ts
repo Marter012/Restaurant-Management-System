@@ -1,8 +1,8 @@
 import styled from "styled-components";
 
-/* =========================================
-   CONTENEDOR PRINCIPAL
-========================================= */
+                                            
+                       
+                                            
 
 export const StockFormContainer = styled.div`
   width: 100%;
@@ -13,9 +13,9 @@ export const StockFormContainer = styled.div`
   color: var(--color-text);
 `;
 
-/* =========================================
-   INFORMACIÓN DEL PRODUCTO
-========================================= */
+                                            
+                           
+                                            
 
 export const StockInfo = styled.div`
   width: 100%;
@@ -25,7 +25,7 @@ export const StockInfo = styled.div`
   gap: 20px;
   padding: 14px;
   box-sizing: border-box;
-  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, rgb(from var(--color-surface) r g b / 0));
   border-radius: 19px;
   background: var(--color-surface-muted);
   overflow: hidden;
@@ -50,9 +50,9 @@ export const StockInfo = styled.div`
   }
 `;
 
-/* =========================================
-   IMAGEN DEL PRODUCTO
-========================================= */
+                                            
+                      
+                                            
 
 export const StockProductImage = styled.img`
   width: 125px;
@@ -75,9 +75,9 @@ export const StockProductImage = styled.img`
   }
 `;
 
-/* =========================================
-   INFORMACIÓN DEL PRODUCTO
-========================================= */
+                                            
+                           
+                                            
 
 export const StockProductHeader = styled.div`
   min-width: 0;
@@ -86,7 +86,7 @@ export const StockProductHeader = styled.div`
   align-items: center;
   gap: 12px;
   padding-left: 19px;
-  border-left: 2px solid color-mix(in srgb, var(--color-text) 15%, transparent);
+  border-left: 2px solid color-mix(in srgb, var(--color-text) 15%, rgb(from var(--color-surface) r g b / 0));
 
   @media (max-width: 600px) {
     padding-left: 12px;
@@ -146,9 +146,9 @@ export const StockCurrentQuantity = styled.div`
   }
 `;
 
-/* =========================================
-   CONTENIDO DEL FORMULARIO
-========================================= */
+                                            
+                           
+                                            
 
 export const StockFormContent = styled.div`
   width: 100%;
@@ -157,9 +157,9 @@ export const StockFormContent = styled.div`
   gap: 20px;
 `;
 
-/* =========================================
-   GRID DE CANTIDAD Y MOVIMIENTO
-========================================= */
+                                            
+                                
+                                            
 
 export const StockFormGrid = styled.div`
   width: 100%;
@@ -174,9 +174,9 @@ export const StockFormGrid = styled.div`
   }
 `;
 
-/* =========================================
-   GRUPOS DEL FORMULARIO
-========================================= */
+                                            
+                        
+                                            
 
 export const FormGroup = styled.div`
   width: 100%;
@@ -226,7 +226,7 @@ export const FormGroup = styled.div`
 
     &:focus {
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 11%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 11%, rgb(from var(--color-surface) r g b / 0));
     }
 
     &:disabled {
@@ -272,9 +272,9 @@ export const FormGroup = styled.div`
   }
 `;
 
-/* =========================================
-   SELECTOR DE MOVIMIENTO
-========================================= */
+                                            
+                         
+                                            
 
 export const MovementContainer = styled.div`
   width: 100%;
@@ -331,7 +331,7 @@ export const MovementButton = styled.button<MovementButtonProps>`
 
   &:hover {
     transform: translateY(-1px);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   &:active {
@@ -363,9 +363,9 @@ export const MovementLabel = styled.span`
   font-weight: inherit;
 `;
 
-/* =========================================
-   ERRORES
-========================================= */
+                                            
+          
+                                            
 
 export const ErrorText = styled.div`
   display: flex;

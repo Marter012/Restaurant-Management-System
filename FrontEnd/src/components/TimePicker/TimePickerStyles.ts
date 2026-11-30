@@ -46,7 +46,7 @@ export const TimePickerIcon = styled.button`
   height: 100%;
   padding: 0;
   border: none;
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: var(--color-primary);
   font-size: 1.3rem;
   cursor: pointer;

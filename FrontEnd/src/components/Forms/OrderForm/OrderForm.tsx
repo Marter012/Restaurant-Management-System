@@ -2,29 +2,59 @@ import { Field, ErrorMessage, useFormikContext } from "formik";
 import { useSelector } from "react-redux";
 import { useEffect, useRef, useState } from "react";
 import type { FieldProps } from "formik";
+import type { RootState } from "../../../store/store.ts";
 import type {
+  IOrder,
   OrderItemForm,
   OrderFormValues,
 } from "../../../interfaces/Order.ts";
-import type { Product } from "../../../interfaces/Product";
-import type { RootState } from "../../../store/store.ts";
-import { CheckIcon, PlusCircleIcon, XCircleIcon } from "@phosphor-icons/react";
-import ModalForm from "../../ModalForm/ModalForm";
-import OrderConfigurationModals from "../../Modals/ModalOrder/OrderConfigurationModals/OrderConfigurationModals.tsx";
+import type { Product } from "../../../interfaces/Product.ts";
 import {
   CombinedPayments,
-  OrderHeader,
-  OrderSummaryColumn,
-  OrderOptionsColumn,
-  DetailsNav,
-  DeliveryTimeRow,
-  OrderFooter,
   CombinedPaymentsHeading,
+  CombinedPaymentRow,
   CustomerInput,
-  ObservationField,
-  ObservationTextarea,
+  DataSection,
   DataSectionHeading,
   Error,
+  FieldsGrid,
+  ObservationField,
+  ObservationTextarea,
+  OrderData,
+  OrderFooter,
+  OrderHeader,
+  OrderItem,
+  OrderItems,
+  QuantityControls,
+  OrderOptionsColumn,
+  OrderSection,
+  OrderSummaryColumn,
+  SectionTitleSectionTitle,
+  Select,
+  SubtotalInfo,
+  SubtotalRow,
+  TotalInfo,
+  TotalRow,
+  TotalSection,
+  DetailsNav,
+  PaymentStatusButtons,
+  PaymentStatusButton,
+  PromotionRow,
+  PromotionsDetails,
+  PromotionsToggle,
+  SmallTextAddedIngredients,
+  SmallTextRemovedIngredients,
+  SpanTextOptionStatus,
+  DiscountRow,
+  DiscountInfo,
+  DiscountAmount,
+  IngredientEditButton,
+  IngredientModalHeading,
+  IngredientOptionsList,
+  IngredientSummary,
+  OptionCard,
+  OptionClear,
+  SpanTextIngredientModalEyebrow,
   ExtraIngredientRemoveButton,
   ExtraIngredientTag,
   ExtraIngredientsAddButton,
@@ -34,45 +64,29 @@ import {
   ExtraIngredientsInput,
   ExtraIngredientsList,
   ExtraIngredientsSection,
-  FieldsGrid,
-  IngredientEditButton,
-  IngredientModalHeading,
-  IngredientOptionsList,
-  IngredientSummary,
-  OptionCard,
-  OptionClear,
-  OrderData,
-  OrderItem,
-  OrderItems,
-  OrderSection,
-  PaymentStatusSelect,
-  PromotionRow,
-  PromotionsDetails,
-  PromotionsToggle,
-  QuantityControls,
-  SectionTitleSectionTitle,
-  Select,
-  SmallTextAddedIngredients,
-  SmallTextRemovedIngredients,
-  SpanTextIngredientModalEyebrow,
-  SpanTextOptionStatus,
-  SubtotalInfo,
-  SubtotalRow,
-  TotalInfo,
-  TotalRow,
-  TotalSection,
-  CombinedPaymentRow,
-  DataSection,
-  DiscountRow,
-  DiscountInfo,
-  DiscountAmount,
 } from "./OrderFormStyles.ts";
-import TimePicker from "../../TimePicker/TimePicker.tsx";
+import {
+  getProductImage,
+  getProductFallbackImage,
+} from "../../Utils/productImage.ts";
+import ModalForm from "../../ModalForm/ModalForm.tsx";
+import OrderConfigurationModals from "../../Modals/ModalOrder/OrderConfigurationModals/OrderConfigurationModals.tsx";
 import { useAlert } from "../../context/AlertContext.tsx";
 import { ActionButton } from "../../Utils/ButtonStyles.ts";
-import { SortDescending } from "@phosphor-icons/react";
+import {
+  CheckIcon,
+  PlusCircleIcon,
+  XCircleIcon,
+  SortDescendingIcon
+} from "@phosphor-icons/react";
 
-interface CreateOrderProps {
+const formatOrderMoney = (value: number) =>
+  `$${value.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+export interface OrderFormProps {
+  mode?: "create" | "edit";
+  order?: IOrder;
+  readOnly?: boolean;
   nextOrderNumber: number;
   orderNumberLabel?: string;
   values: OrderFormValues;
@@ -104,7 +118,10 @@ interface CreateOrderProps {
   setFieldValue: (field: string, value: unknown) => void;
 }
 
-const OrderCreateForm = ({
+export default function OrderForm({
+  mode = "create",
+  order,
+  readOnly = false,
   nextOrderNumber,
   orderNumberLabel,
   values,
@@ -118,7 +135,7 @@ const OrderCreateForm = ({
   unavailableIngredients,
   appliedPromotions,
   setFieldValue,
-}: CreateOrderProps) => {
+}: OrderFormProps) {
   const selectedDay = useSelector((state: RootState) => state.daySelected.day);
   const [showPromotions, setShowPromotions] = useState(false);
   const [ingredientItemIndex, setIngredientItemIndex] = useState<number | null>(
@@ -191,13 +208,78 @@ const OrderCreateForm = ({
     }
   }, [submitCount, errors, showAlert]);
 
+  const handlePaymentStatusChange = (
+    status: "pending" | "partially_paid" | "paid" | "cancelled",
+  ) => {
+    setFieldValue("status_payment", status);
+
+    if (status === "pending" || status === "cancelled") {
+      setFieldValue("method_payment", status === "pending" ? "pending" : values.method_payment);
+      setFieldValue("payments", []);
+      return;
+    }
+
+    if (mode === "edit" && (values.payments ?? []).length > 0) return;
+
+    const method =
+      values.method_payment && values.method_payment !== "pending"
+        ? values.method_payment
+        : "cash";
+
+    setFieldValue("method_payment", method);
+
+    setFieldValue("payments", [
+      {
+        method_payment: method,
+        amount: status === "paid"
+          ? totalPrice
+          : mode === "edit"
+            ? Number((totalPrice / 2).toFixed(2))
+            : 0,
+      },
+    ]);
+  };
+
+                                                                            
+                                                      
+  const handlePaymentMethodChange = (method: string, index?: number) => {
+    const currentPayments = [...(values.payments ?? [])];
+
+    if (index === undefined) {
+      setFieldValue("method_payment", method);
+
+      if (currentPayments.length > 0) {
+        currentPayments[0] = {
+          ...currentPayments[0],
+          method_payment: method,
+        };
+        setFieldValue("payments", currentPayments);
+      }
+
+      return;
+    }
+
+    if (!currentPayments[index]) return;
+
+    currentPayments[index] = {
+      ...currentPayments[index],
+      method_payment: method,
+    };
+
+    setFieldValue("payments", currentPayments);
+
+    if (index === 0) {
+      setFieldValue("method_payment", method);
+    }
+  };
+
   const updatePaymentAmount = (index: number, rawValue: string) => {
     const current = [...(values.payments ?? [])];
     if (!current.length) return;
 
     const entered = Math.max(0, Number(rawValue) || 0);
 
-    // Si modificamos el primer medio, respetamos los importes restantes.
+                                                                         
     if (index === 0) {
       const otherPaymentsTotal = current
         .slice(1)
@@ -216,7 +298,7 @@ const OrderCreateForm = ({
         ),
       };
     } else {
-      // Los demás medios se modifican individualmente.
+                                                       
       const otherPaymentsTotal = current.reduce(
         (sum, payment, itemIndex) =>
           itemIndex === 0 || itemIndex === index
@@ -235,7 +317,7 @@ const OrderCreateForm = ({
         amount: Number(amount.toFixed(2)),
       };
 
-      // El primer medio absorbe el saldo restante.
+                                                   
       const remainingPaymentsTotal = current
         .slice(1)
         .reduce(
@@ -254,7 +336,7 @@ const OrderCreateForm = ({
     setFieldValue("payments", current);
   };
 
-  // Configuración única de las tarjetas; las acciones originales se conservan.
+                                                                               
   const optionCards = [
     {
       key: "delivery",
@@ -268,6 +350,7 @@ const OrderCreateForm = ({
       clearTitle: "Restablecer entrega",
       onClear: () => setFieldValue("delivery_time", ""),
       onClick: () => {
+        if (readOnly) return;
         setActiveDetails("delivery");
         setShowDetailsModal(true);
       },
@@ -289,10 +372,12 @@ const OrderCreateForm = ({
       clearAriaLabel: "Quitar descuento",
       clearTitle: "Quitar descuento",
       onClear: () => {
+        if (mode === "edit") return;
         setFieldValue("discount_type", "");
         setFieldValue("discount_value", 0);
       },
       onClick: () => {
+        if (mode === "edit") return;
         setActiveDetails("discount");
         setShowDetailsModal(true);
       },
@@ -312,12 +397,14 @@ const OrderCreateForm = ({
       clearAriaLabel: "Quitar todos los extras",
       clearTitle: "Quitar todos los extras",
       onClear: () => {
+        if (mode === "edit") return;
         setFieldValue("extra_items", []);
         setFieldValue("extra_name", "");
         setFieldValue("extra_price", 0);
         setFieldValue("extra_quantity", 1);
       },
       onClick: () => {
+        if (mode === "edit") return;
         setActiveDetails("extra");
         setShowDetailsModal(true);
       },
@@ -328,8 +415,8 @@ const OrderCreateForm = ({
     <OrderSection>
       <OrderHeader>
         <div className="order-heading">
-          <h3>Comanda</h3>
-          <span>{orderNumberLabel ?? `N.º de Orden: ${nextOrderNumber}`}</span>
+          <h3>{mode === "edit" ? "Detalles de la comanda" : "Comanda"}</h3>
+          <span>{orderNumberLabel ?? (order ? `N.º de Orden: #${String(order.order_number).padStart(4, "0")}` : `N.º de Orden: ${nextOrderNumber}`)}</span>
         </div>
         <div className="customer-field">
           <label htmlFor="new-order-customer">Cliente (opcional)</label>
@@ -340,6 +427,7 @@ const OrderCreateForm = ({
             placeholder="Nombre del cliente"
             autoComplete="off"
             data-capitalize-words="true"
+            disabled={readOnly}
           />
         </div>
         <ObservationField>
@@ -354,209 +442,150 @@ const OrderCreateForm = ({
             maxLength={500}
             data-capitalize-words="true"
             rows={3}
+            disabled={readOnly}
           />
           <ErrorMessage name="observations" component={Error} />
         </ObservationField>
       </OrderHeader>
 
-      {/* Fila 2: productos y opciones, dos columnas */}
+      
       <OrderSummaryColumn>
         <SectionTitleSectionTitle>
           Productos de la comanda
         </SectionTitleSectionTitle>
 
         <OrderItems>
-          {values.items.length === 0 &&
-          (values.extra_items ?? []).length === 0 ? (
+          {mode === "edit" && order ? (
+            order.items?.length || order.extra_items?.length ? (
+              <>
+                {(order.items ?? []).map((item, index) => {
+                  const product = item.product_id ? getProduct(item.product_id) : undefined;
+                  const imageProduct = product ?? (item.promotion_selections ?? [])
+                    .map((selection) => getProduct(selection.product_id))
+                    .find(Boolean);
+                  const itemTotal = Number(item.subtotal ?? Number(item.unit_price ?? 0) * Number(item.quantity ?? 1));
+                  return (
+                    <OrderItem key={item.id ?? `historical-${index}`}>
+                      <img
+                        className="order-item-image"
+                        src={getProductImage(imageProduct?.image, imageProduct?.category)}
+                        alt={item.name || product?.name || "Producto"}
+                        onError={(event) => {
+                          event.currentTarget.src = getProductFallbackImage(imageProduct?.category);
+                        }}
+                      />
+                      <div>
+                        <h4>{item.name || product?.name || "Producto"}</h4>
+                        {item.item_type === "promotion" && item.promotion_selections?.length ? (
+                          <small>
+                            Incluye: {item.promotion_selections.map((selection) => {
+                              const selectedProduct = getProduct(selection.product_id);
+                              return `${selection.product_name || selection.name || selectedProduct?.name || "Producto"} × ${Number(selection.quantity) * Number(item.quantity)}`;
+                            }).join(", ")}
+                          </small>
+                        ) : null}
+                        {item.item_type === "extra" && <small>Producto extra</small>}
+                        {item.garnish && <small>Guarnición: {item.garnish}</small>}
+                        {(item.removed_ingredients ?? []).length > 0 && (
+                          <SmallTextRemovedIngredients>Sin: {item.removed_ingredients?.join(", ")}</SmallTextRemovedIngredients>
+                        )}
+                        <span>{formatOrderMoney(itemTotal)}</span>
+                      </div>
+                      <QuantityControls>
+                        <strong>{item.quantity}</strong>
+                      </QuantityControls>
+                    </OrderItem>
+                  );
+                })}
+                {!(order.items ?? []).some((item) => item.item_type === "extra") &&
+                  (order.extra_items ?? []).map((extra, index) => (
+                    <OrderItem key={`historical-extra-${index}`}>
+                      <img className="order-item-image" src="/images/Products.png" alt={extra.name} />
+                      <div>
+                        <h4>{extra.name}</h4>
+                        <small>Producto extra</small>
+                        <span>{formatOrderMoney(Number(extra.price) * Number(extra.quantity))}</span>
+                      </div>
+                      <QuantityControls><strong>{extra.quantity}</strong></QuantityControls>
+                    </OrderItem>
+                  ))}
+              </>
+            ) : <p>No hay productos registrados en esta comanda.</p>
+          ) : values.items.length === 0 && (values.extra_items ?? []).length === 0 ? (
             <p>No hay productos agregados a la comanda.</p>
           ) : (
             <>
-              {/* PRODUCTOS NORMALES */}
               {values.items.map((item: OrderItemForm, itemIndex: number) => {
                 const product = getProduct(item.product_id);
-
                 if (!product) return null;
-
                 return (
-                  <OrderItem
-                    key={`${item.product_id}-${item.garnish ?? "sin-guarnicion"}-${(item.removed_ingredients ?? []).join("|")}`}
-                  >
+                  <OrderItem key={`${item.product_id}-${item.garnish ?? "sin-guarnicion"}-${(item.removed_ingredients ?? []).join("|")}`}>
                     <img
                       className="order-item-image"
-                      src={product.image || "/images/Products.png"}
+                      src={getProductImage(product.image, product.category)}
                       alt={product.name}
+                      onError={(event) => { event.currentTarget.src = getProductFallbackImage(product.category); }}
                     />
-
                     <div>
                       <h4>{product.name}</h4>
-
-                      {item.garnish && (
-                        <small>Guarnición: {item.garnish}</small>
-                      )}
-
+                      {item.garnish && <small>Guarnición: {item.garnish}</small>}
                       {(product.ingredients?.length ?? 0) > 0 && (
                         <IngredientSummary>
-                          <small>
-                            Ingredientes:{" "}
-                            {(product.ingredients ?? [])
-                              .filter(
-                                (ingredient) =>
-                                  !(item.removed_ingredients ?? []).includes(
-                                    ingredient,
-                                  ),
-                              )
-                              .join(", ") || "Sin ingredientes"}
-                          </small>
-
-                          {(item.removed_ingredients ?? []).length > 0 && (
-                            <SmallTextRemovedIngredients>
-                              Sin: {(item.removed_ingredients ?? []).join(", ")}
-                            </SmallTextRemovedIngredients>
+                          <small>Ingredientes: {(product.ingredients ?? []).filter((ingredient) => !(item.removed_ingredients ?? []).includes(ingredient)).join(", ") || "Sin ingredientes"}</small>
+                          {(item.removed_ingredients ?? []).length > 0 && <SmallTextRemovedIngredients>Sin: {(item.removed_ingredients ?? []).join(", ")}</SmallTextRemovedIngredients>}
+                          {((item as OrderItemForm & { added_ingredients?: string[] }).added_ingredients ?? []).length > 0 && (
+                            <SmallTextAddedIngredients>Extra: {(item as OrderItemForm & { added_ingredients?: string[] }).added_ingredients?.join(", ")}</SmallTextAddedIngredients>
                           )}
-
-                          {(
-                            (
-                              item as OrderItemForm & {
-                                added_ingredients?: string[];
-                              }
-                            ).added_ingredients ?? []
-                          ).length > 0 && (
-                            <SmallTextAddedIngredients>
-                              Extra:{" "}
-                              {(
-                                item as OrderItemForm & {
-                                  added_ingredients?: string[];
-                                }
-                              ).added_ingredients?.join(", ")}
-                            </SmallTextAddedIngredients>
-                          )}
-
-                          <IngredientEditButton
-                            type="button"
-                            onClick={() => {
-                              setIngredientItemIndex(itemIndex);
-                              setIngredientDraft([
-                                ...(item.removed_ingredients ?? []),
-                              ]);
-                              setAddedIngredientDraft("");
-                            }}
-                          >
-                            Personalizar ingredientes
-                          </IngredientEditButton>
+                          <IngredientEditButton type="button" onClick={() => {
+                            setIngredientItemIndex(itemIndex);
+                            setIngredientDraft([...(item.removed_ingredients ?? [])]);
+                            setAddedIngredientDraft("");
+                          }}>Personalizar ingredientes</IngredientEditButton>
                         </IngredientSummary>
                       )}
-
+                      {Number(product.effective_discount_percentage ?? product.discount_percentage ?? 0) > 0 && (
+                        <small>
+                          <s>{formatOrderMoney(Number(product.price) * item.quantity)}</s>
+                          {` · -${Math.min(100, Number(product.effective_discount_percentage ?? product.discount_percentage ?? 0))}%`}
+                        </small>
+                      )}
                       <span>
-                        $
-                        {(product.price * item.quantity).toLocaleString(
-                          "es-AR",
+                        {formatOrderMoney(
+                          Number(product.final_price ?? product.price) * item.quantity,
                         )}
                       </span>
                     </div>
-
                     <QuantityControls>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          decreaseQuantity(
-                            item.product_id,
-                            item.garnish,
-                            item.removed_ingredients ?? [],
-                          )
-                        }
-                      >
-                        −
-                      </button>
-
+                      <button type="button" onClick={() => decreaseQuantity(item.product_id, item.garnish, item.removed_ingredients ?? [])}>−</button>
                       <strong>{item.quantity}</strong>
-
-                      <button
-                        type="button"
-                        onClick={() =>
-                          increaseQuantity(
-                            item.product_id,
-                            item.garnish,
-                            item.removed_ingredients ?? [],
-                          )
-                        }
-                        disabled={
-                          !allowOutOfStock &&
-                          values.items
-                            .filter(
-                              (entry) => entry.product_id === item.product_id,
-                            )
-                            .reduce((sum, entry) => sum + entry.quantity, 0) >=
-                            (getProduct(item.product_id)?.quantity ?? 0)
-                        }
-                      >
-                        +
-                      </button>
+                      <button type="button" onClick={() => increaseQuantity(item.product_id, item.garnish, item.removed_ingredients ?? [])}
+                        disabled={!allowOutOfStock && values.items.filter((entry) => entry.product_id === item.product_id).reduce((sum, entry) => sum + entry.quantity, 0) >= (getProduct(item.product_id)?.quantity ?? 0)}>+</button>
                     </QuantityControls>
                   </OrderItem>
                 );
               })}
-
-              {/* PRODUCTOS EXTRAS */}
               {(values.extra_items ?? []).map((extra, index) => (
                 <OrderItem key={`extra-${index}`}>
-                  <img
-                    className="order-item-image"
-                    src="/images/Products.png"
-                    alt={extra.name}
-                  />
-
+                  <img className="order-item-image" src="/images/Products.png" alt={extra.name} />
                   <div>
                     <h4>{extra.name}</h4>
                     <small>Producto extra</small>
-
-                    <span>
-                      $
-                      {(
-                        Number(extra.price) * Number(extra.quantity)
-                      ).toLocaleString("es-AR")}
-                    </span>
+                    <span>{formatOrderMoney(Number(extra.price) * Number(extra.quantity))}</span>
                   </div>
-
                   <QuantityControls>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updatedExtras = [...(values.extra_items ?? [])];
-                        const newQuantity =
-                          Number(updatedExtras[index].quantity) - 1;
-
-                        if (newQuantity <= 0) {
-                          updatedExtras.splice(index, 1);
-                        } else {
-                          updatedExtras[index] = {
-                            ...updatedExtras[index],
-                            quantity: newQuantity,
-                          };
-                        }
-
-                        setFieldValue("extra_items", updatedExtras);
-                      }}
-                    >
-                      −
-                    </button>
-
+                    <button type="button" onClick={() => {
+                      const updatedExtras = [...(values.extra_items ?? [])];
+                      const quantity = Number(updatedExtras[index].quantity) - 1;
+                      if (quantity <= 0) updatedExtras.splice(index, 1);
+                      else updatedExtras[index] = { ...updatedExtras[index], quantity };
+                      setFieldValue("extra_items", updatedExtras);
+                    }}>−</button>
                     <strong>{extra.quantity}</strong>
-
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const updatedExtras = [...(values.extra_items ?? [])];
-
-                        updatedExtras[index] = {
-                          ...updatedExtras[index],
-                          quantity: Number(updatedExtras[index].quantity) + 1,
-                        };
-
-                        setFieldValue("extra_items", updatedExtras);
-                      }}
-                    >
-                      +
-                    </button>
+                    <button type="button" onClick={() => {
+                      const updatedExtras = [...(values.extra_items ?? [])];
+                      updatedExtras[index] = { ...updatedExtras[index], quantity: Number(updatedExtras[index].quantity) + 1 };
+                      setFieldValue("extra_items", updatedExtras);
+                    }}>+</button>
                   </QuantityControls>
                 </OrderItem>
               ))}
@@ -573,6 +602,7 @@ const OrderCreateForm = ({
             <button
               type="button"
               aria-label={option.ariaLabel}
+              disabled={readOnly || (mode === "edit" && option.key !== "delivery")}
               onClick={option.onClick}
             >
               <div className="containerInfo">
@@ -583,7 +613,7 @@ const OrderCreateForm = ({
                 {option.configured ? <CheckIcon /> : <PlusCircleIcon />}
               </SpanTextOptionStatus>
             </button>
-            {option.configured && (
+            {option.configured && !readOnly && (mode === "create" || option.key === "delivery") && (
               <OptionClear
                 type="button"
                 className="button-delete"
@@ -607,55 +637,72 @@ const OrderCreateForm = ({
             <FieldsGrid>
               <label>
                 Estado del pago
-                <Field name="status_payment">
-                  {({ field }: FieldProps<string>) => (
-                    <PaymentStatusSelect
-                      {...field}
-                      $status={field.value}
-                      onChange={(event) => {
-                        field.onChange(event);
-                        if (event.target.value === "pending") {
-                          setFieldValue("method_payment", "pending");
-                          setFieldValue("payments", []);
-                        } else if (event.target.value === "cancelled") {
-                          setFieldValue("payments", []);
-                        } else {
-                          const method =
-                            values.method_payment &&
-                            values.method_payment !== "pending"
-                              ? values.method_payment
-                              : "cash";
-                          setFieldValue("method_payment", method);
-                          setFieldValue("payments", [
-                            {
-                              method_payment: method,
-                              amount:
-                                event.target.value === "paid" ? totalPrice : 0,
-                            },
-                          ]);
-                        }
-                      }}
+                <PaymentStatusButtons>
+                  <PaymentStatusButton
+                    type="button"
+                    $status="pending"
+                    $active={values.status_payment === "pending"}
+                    disabled={readOnly}
+                    onClick={() => handlePaymentStatusChange("pending")}
+                  >
+                    Pendiente
+                  </PaymentStatusButton>
+
+                  <PaymentStatusButton
+                    type="button"
+                    $status="partially_paid"
+                    $active={values.status_payment === "partially_paid"}
+                    disabled={readOnly}
+                    onClick={() => handlePaymentStatusChange("partially_paid")}
+                  >
+                    Pago parcial
+                  </PaymentStatusButton>
+
+                  <PaymentStatusButton
+                    type="button"
+                    $status="paid"
+                    $active={values.status_payment === "paid"}
+                    disabled={readOnly}
+                    onClick={() => handlePaymentStatusChange("paid")}
+                  >
+                    Pagado
+                  </PaymentStatusButton>
+                  {mode === "edit" && (
+                    <PaymentStatusButton
+                      type="button"
+                      $status="cancelled"
+                      $active={values.status_payment === "cancelled"}
+                      disabled={readOnly}
+                      onClick={() => handlePaymentStatusChange("cancelled")}
                     >
-                      <option value="pending">Pendiente</option>
-                      <option value="partially_paid">Pago parcial</option>
-                      <option value="paid">Pagado</option>
-                    </PaymentStatusSelect>
+                      Cancelado
+                    </PaymentStatusButton>
                   )}
-                </Field>
+                </PaymentStatusButtons>
                 <ErrorMessage name="status_payment" component="span" />
               </label>
               {(values.status_payment === "paid" ||
                 values.status_payment === "partially_paid") && (
                 <label>
                   Medio de pago
-                  <Field as={Select} name="method_payment">
-                    <option value="" disabled>
-                      Seleccionar Pago
-                    </option>
-                    <option value="cash">Efectivo</option>
-                    <option value="transfer">Transferencia</option>
-                    <option value="debit_card">Débito</option>
-                    <option value="qr">QR</option>
+                  <Field name="method_payment">
+                    {({ field }: FieldProps<string>) => (
+                      <Select
+                        {...field}
+                        disabled={readOnly}
+                        onChange={(event) =>
+                          handlePaymentMethodChange(event.target.value)
+                        }
+                      >
+                        <option value="" disabled>
+                          Seleccionar Pago
+                        </option>
+                        <option value="cash">Efectivo</option>
+                        <option value="transfer">Transferencia</option>
+                        <option value="debit_card">Débito</option>
+                        <option value="qr">QR</option>
+                      </Select>
+                    )}
                   </Field>
                   <ErrorMessage
                     className="errorMessage"
@@ -671,7 +718,7 @@ const OrderCreateForm = ({
               <CombinedPayments>
                 <CombinedPaymentsHeading>
                   <span>Pago combinado</span>
-                  <button
+                  {!readOnly && <button
                     type="button"
                     onClick={() => {
                       const current = values.payments ?? [];
@@ -693,19 +740,26 @@ const OrderCreateForm = ({
                     }}
                   >
                     + Agregar medio
-                  </button>
+                  </button>}
                 </CombinedPaymentsHeading>
                 {(values.payments ?? []).map((_, index) => (
                   <CombinedPaymentRow key={`payment-${index}`}>
-                    <Field
-                      as={Select}
-                      aria-label={`Medio de pago ${index + 1}`}
-                      name={`payments.${index}.method_payment`}
-                    >
-                      <option value="cash">Efectivo</option>
-                      <option value="transfer">Transferencia</option>
-                      <option value="qr">QR</option>
-                      <option value="debit_card">Débito</option>
+                    <Field name={`payments.${index}.method_payment`}>
+                      {({ field }: FieldProps<string>) => (
+                        <Select
+                          {...field}
+                          disabled={readOnly}
+                          aria-label={`Medio de pago ${index + 1}`}
+                          onChange={(event) =>
+                            handlePaymentMethodChange(event.target.value, index)
+                          }
+                        >
+                          <option value="cash">Efectivo</option>
+                          <option value="transfer">Transferencia</option>
+                          <option value="qr">QR</option>
+                          <option value="debit_card">Débito</option>
+                        </Select>
+                      )}
                     </Field>
                     <Field name={`payments.${index}.amount`}>
                       {({ field }: FieldProps<number>) => (
@@ -718,25 +772,33 @@ const OrderCreateForm = ({
                           step="0.01"
                           placeholder="Importe"
                           value={field.value ?? 0}
+                          disabled={readOnly}
                           onChange={(event) =>
                             updatePaymentAmount(index, event.target.value)
                           }
                         />
                       )}
                     </Field>
-                    <button
+                    {!readOnly && <button
                       type="button"
-                      onClick={() =>
-                        setFieldValue(
-                          "payments",
-                          values.payments?.filter(
-                            (_, itemIndex) => itemIndex !== index,
-                          ) ?? [],
-                        )
-                      }
+                      onClick={() => {
+                        const updatedPayments = (values.payments ?? []).filter(
+                          (_, itemIndex) => itemIndex !== index,
+                        );
+
+                        setFieldValue("payments", updatedPayments);
+
+                                                                                            
+                        if (index === 0 && updatedPayments[0]) {
+                          setFieldValue(
+                            "method_payment",
+                            updatedPayments[0].method_payment,
+                          );
+                        }
+                      }}
                     >
                       Quitar
-                    </button>
+                    </button>}
                   </CombinedPaymentRow>
                 ))}
               </CombinedPayments>
@@ -754,6 +816,8 @@ const OrderCreateForm = ({
                   const balance = Math.max(0, totalPrice - paid);
                   const fullyPaid = Math.abs(totalPrice - paid) < 0.01;
                   const noBalance = balance < 0.01;
+                  const invalidPartialPayment =
+                    values.status_payment === "partially_paid" && paid <= 0;
                   return (
                     <>
                       <div
@@ -770,6 +834,15 @@ const OrderCreateForm = ({
                         <span>Saldo pendiente</span>
                         <strong>${balance.toLocaleString("es-AR")}</strong>
                       </div>
+                      {invalidPartialPayment && (
+                        <small
+                          role="alert"
+                          className="payment-validation-error"
+                        >
+                          Ingresá un importe mayor a $0 para registrar un pago
+                          parcial.
+                        </small>
+                      )}
                     </>
                   );
                 })()}
@@ -777,36 +850,18 @@ const OrderCreateForm = ({
             )}
           </DataSection>
 
-          <OrderConfigurationModals
+          {showDetailsModal && (mode === "create" || activeDetails === "delivery") && <OrderConfigurationModals
             isOpen={showDetailsModal}
             activeDetails={activeDetails}
             values={values}
             selectedDay={selectedDay}
             setFieldValue={setFieldValue}
             onClose={() => setShowDetailsModal(false)}
-          />
+          />}
         </OrderData>
       </OrderOptionsColumn>
 
-      <DeliveryTimeRow>
-        <label>
-          <span aria-hidden="true">◷</span>
-          Tiempo de entrega (opcional)
-        </label>
-
-        <Field name="delivery_time">
-          {({ field, form }: FieldProps<string>) => (
-            <TimePicker
-              value={field.value || ""}
-              onChange={(value) => form.setFieldValue("delivery_time", value)}
-              placeholder="--:--"
-              ariaLabel="Tiempo de entrega"
-            />
-          )}
-        </Field>
-      </DeliveryTimeRow>
-
-      {/* Descuentos primero; subtotal y total en una misma fila. */}
+      
       <OrderFooter>
         <TotalSection>
           <DiscountRow
@@ -834,7 +889,7 @@ const OrderCreateForm = ({
                   onClick={() => setShowPromotions((previous) => !previous)}
                 >
                   <span aria-hidden="true">
-                    <SortDescending />
+                    <SortDescendingIcon />
                   </span>
                 </PromotionsToggle>
               )}
@@ -877,7 +932,7 @@ const OrderCreateForm = ({
           </TotalRow>
         </TotalSection>
       </OrderFooter>
-      {ingredientItemIndex !== null &&
+      {mode === "create" && ingredientItemIndex !== null &&
         values.items[ingredientItemIndex] &&
         (() => {
           const selectedItem = values.items[ingredientItemIndex];
@@ -1141,6 +1196,4 @@ const OrderCreateForm = ({
         })()}
     </OrderSection>
   );
-};
-
-export default OrderCreateForm;
+}

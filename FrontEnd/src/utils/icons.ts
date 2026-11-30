@@ -1,12 +1,12 @@
-/** API oficial completa de Phosphor Icons + apariencia global centralizada. */
+                                                                               
 import { createGlobalStyle } from "styled-components";
 
 export * from "@phosphor-icons/react";
 
-/**
- * Apariencia única de los iconos de la aplicación.
- * Los componentes se importan directamente desde @phosphor-icons/react.
- */
+   
+                                                   
+                                                                        
+   
 export const PhosphorIconStyles = createGlobalStyle`
   svg[viewBox="0 0 256 256"] {
     width: 25px;
@@ -19,6 +19,6 @@ export const PhosphorIconStyles = createGlobalStyle`
 
   button:hover:not(:disabled) > svg[viewBox="0 0 256 256"],
   a:hover > svg[viewBox="0 0 256 256"] {
-    color: var(--app-primary, #4A2818);
+    color: var(--color-primary, var(--color-primary));
   }
 `;

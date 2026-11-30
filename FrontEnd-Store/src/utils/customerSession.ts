@@ -46,8 +46,8 @@ export function saveCustomerSession(
     throw new Error("El servidor no devolvió un token de acceso válido.");
   }
 
-  // La sesión del Store dura como máximo 10 minutos, aunque el token del
-  // Backend tenga una vigencia mayor. El Backend sigue validando cada petición.
+                                                                         
+                                                                                
   const requestedDuration = Number.isFinite(expiresIn) && expiresIn > 0
     ? expiresIn
     : CUSTOMER_SESSION_DURATION_SECONDS;

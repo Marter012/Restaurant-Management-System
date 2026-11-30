@@ -3,7 +3,7 @@ import type { StoreProduct } from "../../types/store.ts";
 import { CatalogHeader } from "../CatalogHeader/CatalogHeader.tsx";
 import { CategoryFilter } from "../CategoryFilter/CategoryFilter.tsx";
 import { ProductGrid } from "../ProductGrid/ProductGrid.tsx";
-import { Content, CatalogToolbar, ResultCount, SortSelect, AvailabilityToggle, ClearFilters } from "./Catalog.styles.ts";
+import { Content, CatalogToolbar, ResultCount, SortSelect, AvailabilityToggle, ClearFilters } from "./CatalogStyles.ts";
 
 interface Props {
   products: StoreProduct[];
@@ -41,8 +41,8 @@ export const Catalog = ({ products, getProductQuantity, onSelectProduct, onIncre
     const terms = normalizeSearch(search).split(/\s+/).filter(Boolean);
     const result = products.filter((product) => {
       const matchesCategory = category === "Todos" || (product.category || "Otros") === category;
-      // Indexa todos los valores del objeto producto: nombre, descripción, categoría,
-      // ingredientes, guarniciones, identificadores, etiquetas y campos futuros del API.
+                                                                                      
+                                                                                         
       const searchableText = normalizeSearch(collectSearchValues(product).join(" "));
       const matchesSearch = terms.length === 0 || terms.every((term) => searchableText.includes(term));
       return matchesCategory && matchesSearch && (!availableOnly || product.available);

@@ -1,525 +1,137 @@
 from app.utils.dateZone import DateUtils
-
 from app.services.base_service import BaseService
-
-from app.repositories.cash_register_repository import (
-    CashRegisterRepository
-)
-
-from app.repositories.cash_movement_repository import (
-    CashMovementRepository
-)
-
+from app.repositories.cash_register_repository import CashRegisterRepository
+from app.repositories.cash_movement_repository import CashMovementRepository
 from app.utils.exceptions import NotFoundException
-
 
 class CashRegisterService(BaseService):
 
     def __init__(self):
-
         self.repository = CashRegisterRepository()
-
         self.cash_movement_repository = CashMovementRepository()
-
-        super().__init__(
-            self.repository
-        )
-
-    # =========================================================
-    # CREAR CAJA
-    # =========================================================
+        super().__init__(self.repository)
 
     async def create(self, data, current_user_id):
-
-        # -----------------------------------------------------
-        # VALIDAR TURNO
-        # -----------------------------------------------------
-
-        if data.shift not in [
-            "morning",
-            "night"
-        ]:
-
-            raise NotFoundException(
-                "Turno no válido. Use: morning o night"
-            )
-
-        # -----------------------------------------------------
-        # VALIDAR MONTO DE APERTURA
-        # -----------------------------------------------------
-
+        if data.shift not in ['morning', 'night']:
+            raise NotFoundException('Turno no válido. Use: morning o night')
         if data.opening_amount < 0:
-
-            raise NotFoundException(
-                "El monto de apertura no puede ser negativo."
-            )
-
-        # -----------------------------------------------------
-        # VALIDAR QUE NO EXISTA OTRA CAJA ABIERTA
-        # -----------------------------------------------------
-
-        open_cash_register = (
-            await self.repository.get_open_register()
-        )
-
+            raise NotFoundException('El monto de apertura no puede ser negativo.')
+        open_cash_register = await self.repository.get_open_register()
         if open_cash_register:
-
-            open_date = open_cash_register.get(
-                "date",
-                "desconocida"
-            )
-
-            open_shift = open_cash_register.get(
-                "shift",
-                "desconocido"
-            )
-
-            open_id = open_cash_register.get(
-                "id",
-                open_cash_register.get(
-                    "_id",
-                    "desconocido"
-                )
-            )
-
-            raise NotFoundException(
-                "No se puede abrir una nueva caja porque "
-                "existe una caja abierta. "
-                f"Fecha: {open_date}. "
-                f"Turno: {open_shift}. "
-                f"ID: {open_id}. "
-                "Debe cerrar la caja anterior antes "
-                "de abrir una nueva."
-            )
-
-        # -----------------------------------------------------
-        # VALIDAR DUPLICADO DE FECHA + TURNO
-        # -----------------------------------------------------
-
-        existing_cash_register = (
-            await self.repository.get_by_date_and_shift(
-                data.date,
-                data.shift
-            )
-        )
-
+            open_date = open_cash_register.get('date', 'desconocida')
+            open_shift = open_cash_register.get('shift', 'desconocido')
+            open_id = open_cash_register.get('id', open_cash_register.get('_id', 'desconocido'))
+            raise NotFoundException(f'No se puede abrir una nueva caja porque existe una caja abierta. Fecha: {open_date}. Turno: {open_shift}. ID: {open_id}. Debe cerrar la caja anterior antes de abrir una nueva.')
+        existing_cash_register = await self.repository.get_by_date_and_shift(data.date, data.shift)
         if existing_cash_register:
+            existing_status = existing_cash_register.get('status_cash_register')
+            if existing_status == 'open':
+                existing_id = existing_cash_register.get('id', existing_cash_register.get('_id', 'desconocido'))
+                raise NotFoundException(f'La caja del día {data.date} del turno {data.shift} ya se encuentra abierta. ID: {existing_id}.')
+            raise NotFoundException(f'Ya existe una caja registrada para el día {data.date} del turno {data.shift}.')
+        cash_register_data = data.model_dump(exclude_none=True)
+        cash_register_data['opened_by_user_id'] = str(current_user_id)
+        return await self.repository.create(cash_register_data)
 
-            existing_status = (
-                existing_cash_register.get(
-                    "status_cash_register"
-                )
-            )
-
-            if existing_status == "open":
-
-                existing_id = (
-                    existing_cash_register.get(
-                        "id",
-                        existing_cash_register.get(
-                            "_id",
-                            "desconocido"
-                        )
-                    )
-                )
-
-                raise NotFoundException(
-                    f"La caja del día {data.date} "
-                    f"del turno {data.shift} ya se encuentra "
-                    f"abierta. ID: {existing_id}."
-                )
-
-            raise NotFoundException(
-                f"Ya existe una caja registrada para el día "
-                f"{data.date} del turno {data.shift}."
-            )
-
-        # -----------------------------------------------------
-        # CREAR CAJA
-        # -----------------------------------------------------
-
-        cash_register_data = data.model_dump(
-            exclude_none=True
-        )
-
-        cash_register_data["opened_by_user_id"] = str(
-            current_user_id
-        )
-
-        return await self.repository.create(
-            cash_register_data
-        )
-
-    # =========================================================
-    # ACTUALIZAR CAJA
-    # =========================================================
-
-    async def update(
-        self,
-        cash_register_id,
-        data,
-        current_user_id,
-        current_user_role=None
-    ):
-
-        # -----------------------------------------------------
-        # BUSCAR CAJA
-        # -----------------------------------------------------
-
-        cash_register = (
-            await self.repository.get_by_id(
-                cash_register_id
-            )
-        )
-
+    async def update(self, cash_register_id, data, current_user_id, current_user_role=None):
+        cash_register = await self.repository.get_by_id(cash_register_id)
         if not cash_register:
-
-            raise NotFoundException(
-                "Caja no encontrada"
-            )
-
-        # -----------------------------------------------------
-        # ESTADO ACTUAL
-        # -----------------------------------------------------
-
-        current_status = cash_register.get(
-            "status_cash_register"
-        )
-
+            raise NotFoundException('Caja no encontrada')
+        current_status = cash_register.get('status_cash_register')
         requested_status = data.status_cash_register
-
-        # -----------------------------------------------------
-        # UNA CAJA CERRADA SOLO ADMITE CORRECCIONES DE:
-        # TURNO, EFECTIVO DE APERTURA Y EFECTIVO CONTADO.
-        # Fecha, fechas horarias y estado permanecen inmutables.
-        # -----------------------------------------------------
-
-        if current_status == "close":
-
-            if current_user_role != "admin":
-                raise NotFoundException(
-                    "Solo un administrador puede modificar una caja cerrada."
-                )
-
-            if requested_status is not None and requested_status != "close":
-                raise NotFoundException(
-                    "El estado de una caja cerrada no puede modificarse ni reabrirse."
-                )
-
+        if current_status == 'close':
+            if current_user_role != 'admin':
+                raise NotFoundException('Solo un administrador puede modificar una caja cerrada.')
+            if requested_status is not None and requested_status != 'close':
+                raise NotFoundException('El estado de una caja cerrada no puede modificarse ni reabrirse.')
             if data.opening_amount is not None and data.opening_amount < 0:
-                raise NotFoundException(
-                    "El monto de apertura no puede ser negativo."
-                )
-
+                raise NotFoundException('El monto de apertura no puede ser negativo.')
             if data.closing_amount is not None and data.closing_amount < 0:
-                raise NotFoundException(
-                    "El efectivo de cierre no puede ser negativo."
-                )
-
-            update_data = data.model_dump(
-                exclude_none=True,
-                exclude_unset=True
-            )
-
-            # Nunca modificar estado, fecha, opened_at ni closed_at.
-            update_data.pop("status_cash_register", None)
-
-            new_shift = update_data.get("shift", cash_register.get("shift"))
-            if new_shift not in ["morning", "night"]:
-                raise NotFoundException(
-                    "Turno no válido. Use: morning o night"
-                )
-
-            if new_shift != cash_register.get("shift"):
-                existing = await self.repository.get_by_date_and_shift(
-                    cash_register.get("date"),
-                    new_shift
-                )
-                if existing and str(existing.get("id")) != str(cash_register_id):
-                    raise NotFoundException(
-                        f"Ya existe una caja registrada para el día "
-                        f"{cash_register.get('date')} del turno {new_shift}."
-                    )
-
-            # Recalcular SIEMPRE el resumen con los valores vigentes,
-            # aunque solo se haya modificado uno de los dos importes.
-            opening_amount = update_data.get(
-                "opening_amount",
-                cash_register.get("opening_amount", 0)
-            ) or 0
-            closing_amount = update_data.get(
-                "closing_amount",
-                cash_register.get("closing_amount")
-            )
-
+                raise NotFoundException('El efectivo de cierre no puede ser negativo.')
+            update_data = data.model_dump(exclude_none=True, exclude_unset=True)
+            update_data.pop('status_cash_register', None)
+            new_shift = update_data.get('shift', cash_register.get('shift'))
+            if new_shift not in ['morning', 'night']:
+                raise NotFoundException('Turno no válido. Use: morning o night')
+            if new_shift != cash_register.get('shift'):
+                existing = await self.repository.get_by_date_and_shift(cash_register.get('date'), new_shift)
+                if existing and str(existing.get('id')) != str(cash_register_id):
+                    raise NotFoundException(f"Ya existe una caja registrada para el día {cash_register.get('date')} del turno {new_shift}.")
+            opening_amount = update_data.get('opening_amount', cash_register.get('opening_amount', 0)) or 0
+            closing_amount = update_data.get('closing_amount', cash_register.get('closing_amount'))
             if closing_amount is None:
-                raise NotFoundException(
-                    "La caja cerrada no tiene un efectivo contado de cierre válido."
-                )
-
-            summary = await self._calculate_cash_register_summary(
-                cash_register_id,
-                opening_amount,
-                closing_amount
-            )
+                raise NotFoundException('La caja cerrada no tiene un efectivo contado de cierre válido.')
+            summary = await self._calculate_cash_register_summary(cash_register_id, opening_amount, closing_amount)
             update_data.update(summary)
-            update_data["updated_by_user_id"] = str(current_user_id)
-
+            update_data['updated_by_user_id'] = str(current_user_id)
             return await self.repository.update(cash_register_id, update_data)
-
-        # -----------------------------------------------------
-        # NO PERMITIR REABRIR
-        # -----------------------------------------------------
-
-        if (
-            current_status == "close"
-            and requested_status == "open"
-        ):
-
-            raise NotFoundException(
-                "Una caja cerrada no puede volver a abrirse."
-            )
-
-        # -----------------------------------------------------
-        # NO PERMITIR CERRAR UNA CAJA YA CERRADA
-        # -----------------------------------------------------
-
-        if (
-            current_status == "close"
-            and requested_status == "close"
-            and current_user_role != "admin"
-        ):
-            raise NotFoundException(
-                "Solo un administrador puede corregir una caja cerrada."
-            )
-
-        # -----------------------------------------------------
-        # PREPARAR ACTUALIZACIÓN
-        # -----------------------------------------------------
-
-        update_data = data.model_dump(
-            exclude_none=True,
-            exclude_unset=True
-        )
-
-        update_data["updated_by_user_id"] = str(current_user_id)
-        if data.status_cash_register == "close":
-            update_data["closed_by_user_id"] = str(current_user_id)
-
-        # -----------------------------------------------------
-        # VALIDAR TURNO
-        # -----------------------------------------------------
-
-        if "shift" in update_data:
-
-            if update_data["shift"] not in [
-                "morning",
-                "night"
-            ]:
-
-                raise NotFoundException(
-                    "Turno no válido. "
-                    "Use: morning o night"
-                )
-
-        # -----------------------------------------------------
-        # VALIDAR MONTO DE APERTURA
-        # -----------------------------------------------------
-
-        if "opening_amount" in update_data:
-
-            if update_data["opening_amount"] < 0:
-
-                raise NotFoundException(
-                    "El monto de apertura no puede ser negativo."
-                )
-
-        # -----------------------------------------------------
-        # DETERMINAR ESTADO FINAL
-        # -----------------------------------------------------
-
-        status_cash_register = update_data.get(
-            "status_cash_register",
-            current_status
-        )
-
-        # =====================================================
-        # CERRAR CAJA
-        # =====================================================
-
-        if (
-            status_cash_register == "close"
-            and current_status == "open"
-        ):
-
-            # -------------------------------------------------
-            # VALIDAR MONTO DE CIERRE
-            # -------------------------------------------------
-
-            closing_amount = update_data.get(
-                "closing_amount"
-            )
-
+        if current_status == 'close' and requested_status == 'open':
+            raise NotFoundException('Una caja cerrada no puede volver a abrirse.')
+        if current_status == 'close' and requested_status == 'close' and (current_user_role != 'admin'):
+            raise NotFoundException('Solo un administrador puede corregir una caja cerrada.')
+        update_data = data.model_dump(exclude_none=True, exclude_unset=True)
+        update_data['updated_by_user_id'] = str(current_user_id)
+        if data.status_cash_register == 'close':
+            update_data['closed_by_user_id'] = str(current_user_id)
+        if 'shift' in update_data:
+            if update_data['shift'] not in ['morning', 'night']:
+                raise NotFoundException('Turno no válido. Use: morning o night')
+        if 'opening_amount' in update_data:
+            if update_data['opening_amount'] < 0:
+                raise NotFoundException('El monto de apertura no puede ser negativo.')
+        status_cash_register = update_data.get('status_cash_register', current_status)
+        if status_cash_register == 'close' and current_status == 'open':
+            closing_amount = update_data.get('closing_amount')
             if closing_amount is None:
-
-                raise NotFoundException(
-                    "Debe indicar el efectivo contado "
-                    "al cerrar la caja."
-                )
-
+                raise NotFoundException('Debe indicar el efectivo contado al cerrar la caja.')
             if closing_amount < 0:
-
-                raise NotFoundException(
-                    "El efectivo de cierre no puede ser negativo."
-                )
-
-            # -------------------------------------------------
-            # RECALCULAR EL RESUMEN FINANCIERO
-            # -------------------------------------------------
-
-            opening_amount = cash_register.get("opening_amount", 0) or 0
-            summary = await self._calculate_cash_register_summary(
-                cash_register_id,
-                opening_amount,
-                closing_amount
-            )
+                raise NotFoundException('El efectivo de cierre no puede ser negativo.')
+            opening_amount = cash_register.get('opening_amount', 0) or 0
+            summary = await self._calculate_cash_register_summary(cash_register_id, opening_amount, closing_amount)
             update_data.update(summary)
+            if current_status == 'open':
+                update_data['closed_at'] = DateUtils.now_argentina()
+                update_data['closed_by_user_id'] = str(current_user_id)
+        if current_status == 'open':
+            new_date = update_data.get('date', cash_register.get('date'))
+            new_shift = update_data.get('shift', cash_register.get('shift'))
+            if new_date != cash_register.get('date') or new_shift != cash_register.get('shift'):
+                existing_cash_register = await self.repository.get_by_date_and_shift(new_date, new_shift)
+                if existing_cash_register and existing_cash_register.get('id') != cash_register_id:
+                    raise NotFoundException(f'Ya existe una caja registrada para el día {new_date} del turno {new_shift}.')
+        update_data['updated_by_user_id'] = str(current_user_id)
+        return await self.repository.update(cash_register_id, update_data)
 
-            # =====================================================
-            # FECHA DE CIERRE
-            # =====================================================
-
-            # La fecha de cierre se fija solo en el primer cierre.
-            # En correcciones posteriores nunca se recalcula ni modifica.
-            if current_status == "open":
-                update_data["closed_at"] = DateUtils.now_argentina()
-                update_data["closed_by_user_id"] = str(current_user_id)
-
-        # =====================================================
-        # CAMBIAR UNA CAJA ABIERTA
-        # =====================================================
-
-        if current_status == "open":
-
-            new_date = update_data.get(
-                "date",
-                cash_register.get("date")
-            )
-
-            new_shift = update_data.get(
-                "shift",
-                cash_register.get("shift")
-            )
-
-            # -------------------------------------------------
-            # SI CAMBIA FECHA O TURNO
-            # -------------------------------------------------
-
-            if (
-                new_date != cash_register.get("date")
-                or new_shift != cash_register.get("shift")
-            ):
-
-                existing_cash_register = (
-                    await self.repository
-                    .get_by_date_and_shift(
-                        new_date,
-                        new_shift
-                    )
-                )
-
-                if (
-                    existing_cash_register
-                    and existing_cash_register.get("id")
-                    != cash_register_id
-                ):
-
-                    raise NotFoundException(
-                        f"Ya existe una caja registrada "
-                        f"para el día {new_date} "
-                        f"del turno {new_shift}."
-                    )
-
-        # =====================================================
-        # ACTUALIZAR
-        # =====================================================
-
-        update_data["updated_by_user_id"] = str(
-            current_user_id
-        )
-
-        return await self.repository.update(
-            cash_register_id,
-            update_data
-        )
-
-    async def _calculate_cash_register_summary(
-        self,
-        cash_register_id,
-        opening_amount,
-        closing_amount
-    ):
-        """Recalcula el resumen financiero a partir de los movimientos actuales."""
-        movements = await self.cash_movement_repository.get_by_cash_register_id(
-            cash_register_id
-        )
-
-        totals = {
-            "sales_total": 0,
-            "sales_cash": 0,
-            "sales_transfer": 0,
-            "sales_qr": 0,
-            "sales_debit_card": 0,
-            "manual_income": 0,
-            "manual_expense": 0,
-            "manual_income_cash": 0,
-            "manual_expense_cash": 0,
-        }
-
+    async def _calculate_cash_register_summary(self, cash_register_id, opening_amount, closing_amount):
+        movements = await self.cash_movement_repository.get_by_cash_register_id(cash_register_id)
+        totals = {'sales_total': 0, 'sales_cash': 0, 'sales_transfer': 0, 'sales_qr': 0, 'sales_debit_card': 0, 'manual_income': 0, 'manual_expense': 0, 'manual_income_cash': 0, 'manual_expense_cash': 0}
         for movement in movements:
-            amount = movement.get("amount", 0) or 0
-            movement_type = movement.get("type")
-            method_payment = movement.get("method_payment")
-            is_sale = bool(movement.get("order_id"))
-
+            amount = movement.get('amount', 0) or 0
+            movement_type = movement.get('type')
+            method_payment = movement.get('method_payment')
+            is_sale = bool(movement.get('order_id'))
             if is_sale:
-                if movement_type == "outflow" and movement.get("category") == "refund":
-                    totals["manual_expense"] += amount
-                    if method_payment == "cash":
-                        totals["manual_expense_cash"] += amount
+                if movement_type == 'outflow' and movement.get('category') == 'refund':
+                    totals['manual_expense'] += amount
+                    if method_payment == 'cash':
+                        totals['manual_expense_cash'] += amount
                     continue
-
-                if movement_type != "inflow":
+                if movement_type != 'inflow':
                     continue
-
-                totals["sales_total"] += amount
-                payment_key = {
-                    "cash": "sales_cash",
-                    "transfer": "sales_transfer",
-                    "qr": "sales_qr",
-                    "debit_card": "sales_debit_card",
-                }.get(method_payment)
+                totals['sales_total'] += amount
+                payment_key = {'cash': 'sales_cash', 'transfer': 'sales_transfer', 'qr': 'sales_qr', 'debit_card': 'sales_debit_card'}.get(method_payment)
                 if payment_key:
                     totals[payment_key] += amount
                 continue
-
-            if movement_type == "inflow":
-                totals["manual_income"] += amount
-                if method_payment == "cash":
-                    totals["manual_income_cash"] += amount
-            elif movement_type == "outflow":
-                totals["manual_expense"] += amount
-                if method_payment == "cash":
-                    totals["manual_expense_cash"] += amount
-
-        expected_amount = (
-            opening_amount
-            + totals["sales_cash"]
-            + totals["manual_income_cash"]
-            - totals["manual_expense_cash"]
-        )
-
-        totals["expected_amount"] = expected_amount
-        totals["difference"] = closing_amount - expected_amount
+            if movement_type == 'inflow':
+                totals['manual_income'] += amount
+                if method_payment == 'cash':
+                    totals['manual_income_cash'] += amount
+            elif movement_type == 'outflow':
+                totals['manual_expense'] += amount
+                if method_payment == 'cash':
+                    totals['manual_expense_cash'] += amount
+        expected_amount = opening_amount + totals['sales_cash'] + totals['manual_income_cash'] - totals['manual_expense_cash']
+        totals['expected_amount'] = expected_amount
+        totals['difference'] = closing_amount - expected_amount
         return totals
-

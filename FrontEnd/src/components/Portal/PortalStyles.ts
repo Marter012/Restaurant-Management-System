@@ -20,7 +20,7 @@ export const ModalOverlay = styled.div`
   overflow-y: auto;
   overscroll-behavior: contain;
 
-  background: var(--modal-overlay);
+  background: var(rgb(from var(--color-text) r g b / 0.55));
 
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
@@ -52,7 +52,7 @@ export const ModalSurface = styled.div`
 
   overflow: visible;
 
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   border: none;
   border-radius: 0;
   box-shadow: none;

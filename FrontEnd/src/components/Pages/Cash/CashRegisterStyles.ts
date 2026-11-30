@@ -9,7 +9,7 @@ export const CashBlockedOverlay = styled.div`
   justify-content: center;
   padding: 20px;
   box-sizing: border-box;
-  background: var(--modal-overlay);
+  background: var(rgb(from var(--color-text) r g b / 0.55));
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
 
@@ -24,10 +24,10 @@ export const CashBlockedModal = styled.section`
   display: flex;
   flex-direction: column;
   overflow: auto;
-  background: var(--modal-background);
-  border: 1px solid var(--modal-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   animation: modalAppear 0.22s ease-out;
 
   @keyframes modalAppear {
@@ -314,7 +314,7 @@ export const CashBlockedConfirmButton = styled.button`
   font-size: 0.92rem;
   font-weight: 800;
   cursor: pointer;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   transition: transform 0.2s ease;
 
   &:hover {

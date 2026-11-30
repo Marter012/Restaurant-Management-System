@@ -1,123 +1,77 @@
 import { createGlobalStyle, css } from "styled-components";
 
 export const GlobalStyles = createGlobalStyle`
-
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
-  /* =====================================================
-     DESIGN SYSTEM — PETROLEUM MINIMAL
-  ===================================================== */
-:root {
-  color-scheme: light;
+  :root {
+    
 
-  /* ================= BRAND ================= */
+    
+    --color-background: #F4F6F9;
+    --color-surface: #FFFFFF;
+    --color-surface-hover: #F0F3F6;
+    --color-surface-muted: #E8EDF2;
 
-  --color-primary: #294C60;
-  --color-primary-hover: #203D4E;
-  --color-primary-soft: #E8F0F4;
-  --color-accent: #4B8DA8;
+    
+    --color-text: #25313C;
+    --color-text-secondary: #657482;
+    --color-text-light: #929EAA;
+    --color-white: #FFFFFF;
 
-  /* ================= SIDEBAR ================= */
+    
+    --color-primary: #294C60;
+    --color-primary-hover: #203D4E;
+    --color-primary-soft: #E8F0F4;
+    --color-accent: #4B8DA8;
 
-  --color-sidebar: #1D3547;
-  --color-sidebar-deep: #172B3A;
-  --color-sidebar-surface: #29475C;
-  --color-sidebar-active: #345B72;
-  --color-sidebar-border: rgba(255, 255, 255, 0.10);
-  --color-sidebar-text: #FFFFFF;
-  --color-sidebar-muted: #B3C2CC;
+    
+    --color-border: #E0E6EC;
+    --color-border-strong: #C9D3DC;
 
-  /* ================= BACKGROUNDS ================= */
+    
+    --color-success: #23845B;
+    --color-success-soft: #E4F3EB;
 
-  --color-background: #F4F6F9;
-  --color-surface: #FFFFFF;
-  --color-surface-hover: #F0F3F6;
-  --color-surface-muted: #E8EDF2;
+    --color-danger: #C65353;
+    --color-danger-soft: #FBEAEA;
 
-  /* ================= TEXT ================= */
+    --color-warning: #B77932;
+    --color-warning-soft: #FBF0DF;
 
-  --color-text: #25313C;
-  --color-text-secondary: #657482;
-  --color-text-light: #929EAA;
-  --color-white: #FFFFFF;
 
-  /* ================= BORDERS ================= */
+    
 
-  --color-border: #E0E6EC;
-  --color-border-strong: #C9D3DC;
+    --font-family-base: 'Inter', sans-serif;
+    --font-family-heading: 'Manrope', sans-serif;
+    --font-family-description: 'Source Sans 3', sans-serif;
 
-  /* ================= BUTTON STATES ================= */
+    --font-size-xs: 0.75rem;
+    --font-size-sm: 0.875rem;
+    --font-size-md: 1rem;
+    --font-size-lg: 1.125rem;
+    --font-size-xl: 1.375rem;
+    --font-size-2xl: 1.75rem;
+    --font-size-3xl: 2.25rem;
 
-  --color-active: #23845B;
-  --color-active-soft: #E4F3EB;
 
-  --color-inactive: #C65353;
-  --color-inactive-soft: #FBEAEA;
+    
 
-  /* ================= OPERATIONAL STATUS ================= */
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
 
-  --color-success: #23845B;
-  --color-success-soft: #E4F3EB;
+    --transition-fast: 150ms ease;
+    --transition-normal: 200ms ease;
+    --transition-slow: 300ms ease;
 
-  --color-danger: #C65353;
-  --color-danger-soft: #FBEAEA;
+    --sidebar-width: 258px;
+    --sidebar-width-tablet: 82px;
+    --sidebar-width-mobile: 100%;
+  }
 
-  --color-partial: #B77932;
-  --color-partial-soft: #FBF0DF;
 
-  --color-pending: #A88A28;
-  --color-pending-soft: #F9F3D9;
-
-  /* ================= MODALS ================= */
-
-  --modal-background: #FFFFFF;
-  --modal-overlay: rgba(24, 39, 53, 0.55);
-  --modal-border: #E0E6EC;
-  --modal-shadow: 0 20px 60px rgba(31, 48, 64, 0.14);
-
-  /* ================= SHADOWS ================= */
-
-  --shadow-sm: 0 2px 8px rgba(31, 48, 64, 0.04);
-  --shadow-md: 0 6px 20px rgba(31, 48, 64, 0.07);
-  --shadow-lg: 0 16px 40px rgba(31, 48, 64, 0.12);
-
-  /* ================= BORDER RADIUS ================= */
-
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --radius-xl: 20px;
-
-  /* ================= FONT FAMILIES ================= */
-
-  --font-family-base: 'Inter', sans-serif;
-  --font-family-heading: 'Manrope', sans-serif;
-  --font-family-description: 'Source Sans 3', sans-serif;
-
-  /* ================= FONT SIZES ================= */
-
-  --font-size-xs: 0.75rem;
-  --font-size-sm: 0.875rem;
-  --font-size-md: 1rem;
-  --font-size-lg: 1.125rem;
-  --font-size-xl: 1.375rem;
-  --font-size-2xl: 1.75rem;
-  --font-size-3xl: 2.25rem;
-
-  /* ================= TRANSITIONS ================= */
-
-  --transition-fast: 150ms ease;
-  --transition-normal: 200ms ease;
-  --transition-slow: 300ms ease;
-
-    /* LAYOUT */
-  --sidebar-width: 258px;
-  --sidebar-width-tablet: 82px;
-  --sidebar-width-mobile: 100%;
-}
-  /* =====================================================
-     RESET
-  ===================================================== */
+  
 
   *,
   *::before,
@@ -142,13 +96,10 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     BODY
-  ===================================================== */
+  
 
   body {
     min-width: 320px;
-
     background: var(--color-background);
     color: var(--color-text);
 
@@ -164,9 +115,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     HEADINGS
-  ===================================================== */
+  
 
   h1,
   h2,
@@ -175,10 +124,8 @@ export const GlobalStyles = createGlobalStyle`
   h5,
   h6 {
     margin-top: 0;
-
     color: var(--color-text);
     font-family: var(--font-family-heading);
-
     font-weight: 700;
     letter-spacing: -0.035em;
     line-height: 1.25;
@@ -197,9 +144,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     DESCRIPTIONS
-  ===================================================== */
+  
 
   p,
   small,
@@ -213,16 +158,12 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     BUTTONS
-  ===================================================== */
+  
 
   button {
     font-family: var(--font-family-base);
     font-size: var(--font-size-sm);
-
     cursor: pointer;
-
     border-radius: var(--radius-sm);
 
     transition:
@@ -239,14 +180,11 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     LINKS
-  ===================================================== */
+  
 
   a {
     color: var(--color-primary);
     text-decoration: none;
-
     transition: color var(--transition-fast);
   }
 
@@ -255,9 +193,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     FORMS
-  ===================================================== */
+  
 
   input,
   select,
@@ -295,9 +231,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     TABLES
-  ===================================================== */
+  
 
   table {
     width: 100%;
@@ -320,9 +254,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     MEDIA
-  ===================================================== */
+  
 
   img,
   svg {
@@ -330,9 +262,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     SELECTION
-  ===================================================== */
+  
 
   ::selection {
     background: var(--color-primary-soft);
@@ -340,9 +270,7 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     SCROLLBARS
-  ===================================================== */
+  
 
   * {
     scrollbar-width: thin;
@@ -368,12 +296,9 @@ export const GlobalStyles = createGlobalStyle`
   }
 
 
-  /* =====================================================
-     RESPONSIVE
-  ===================================================== */
+  
 
   @media (max-width: 620px) {
-
     body {
       font-size: var(--font-size-sm);
     }
@@ -385,16 +310,12 @@ export const GlobalStyles = createGlobalStyle`
     h2 {
       font-size: var(--font-size-xl);
     }
-
   }
 
 
-  /* =====================================================
-     ACCESSIBILITY
-  ===================================================== */
+  
 
   @media (prefers-reduced-motion: reduce) {
-
     *,
     *::before,
     *::after {
@@ -403,14 +324,8 @@ export const GlobalStyles = createGlobalStyle`
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
     }
-
   }
-
 `;
-
-/* =====================================================
-   INPUT STYLES
-===================================================== */
 
 export const InputStyles = css`
   input,

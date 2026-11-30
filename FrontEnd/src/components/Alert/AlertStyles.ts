@@ -43,7 +43,7 @@ export const AlertContainer = styled.div<{
 
   color: var(--color-white);
 
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   animation: ${slideIn} 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
 
@@ -83,7 +83,7 @@ export const AlertMessage = styled.p`
   line-height: 1.45;
 
   overflow-wrap: anywhere;
-  color: white;
+  color: var(--color-white);
 `;
 
 export const CloseButton = styled.button`
@@ -99,7 +99,7 @@ export const CloseButton = styled.button`
   border: none;
   border-radius: var(--radius-sm);
 
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: inherit;
 
   cursor: pointer;
@@ -108,6 +108,6 @@ export const CloseButton = styled.button`
   transition: background var(--transition-fast);
 
   &:hover {
-    background: var(--color-sidebar-border);
+    background: var(--color-border);
   }
 `;

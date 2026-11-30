@@ -1,6 +1,17 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
-import { ArrowsClockwise, Receipt, SignOut, UserCircle, WarningCircle, X, Clock, CreditCard, Basket, Check } from "../../utils/icons.ts";
+import {
+  ArrowsClockwiseIcon,
+  ReceiptIcon,
+  SignOutIcon,
+  UserCircleIcon,
+  WarningCircleIcon,
+  XIcon,
+  ClockIcon,
+  CreditCardIcon,
+  BasketIcon,
+  CheckIcon
+} from "../../utils/icons.ts";
 import { accessCustomer, getCustomerOrders, requestCustomerOrderRefund, updateCustomerMe, type CustomerOrder, type CustomerProfile } from "../../services/publicApi.ts";
 import { money } from "../../utils/money.ts";
 import { clearCustomerSession, readCustomerSession, saveCustomerSession } from "../../utils/customerSession.ts";
@@ -58,9 +69,9 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
     } catch (error) {
       const message = getApiError(error);
       setOrdersError(message);
-      // El acceso ya fue confirmado por POST /customers/access. Un error al
-      // consultar el historial no debe devolver al cliente al formulario de login.
-      // Se conserva la sesión local hasta su vencimiento de 10 minutos.
+                                                                            
+                                                                                   
+                                                                        
       onToast(`No pudimos cargar el historial: ${message}`, "error");
     } finally { setLoadingOrders(false); }
   }, [onToast]);
@@ -136,7 +147,7 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
       <AccountHeading><span>MI CUENTA</span><h1>Tu espacio en {storeName}</h1><p>Consultá tus datos y revisá el estado de tus pedidos.</p></AccountHeading>
       {!session ? (
         <LoginPanel>
-          <div className="login-icon"><UserCircle size={34} weight="duotone" /></div>
+          <div className="login-icon"><UserCircleIcon size={34} weight="duotone" /></div>
           <h2>Estás por iniciar sesión</h2>
           <p>Ingresá el número de teléfono que utilizaste al realizar tus compras. Si todavía no tenés una cuenta, la crearemos con ese número.</p>
           <LoginField> Número de teléfono
@@ -148,7 +159,7 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
       ) : (
         <AccountGrid>
           <ProfileCard>
-            <ProfileAvatar><UserCircle size={42} weight="duotone" /></ProfileAvatar>
+            <ProfileAvatar><UserCircleIcon size={42} weight="duotone" /></ProfileAvatar>
             <span className="eyebrow">DATOS DEL CLIENTE</span>
             <h2>{[profile?.first_name, profile?.last_name].filter(Boolean).join(" ") || "Cliente"}</h2>
             <ProfileEditFields>
@@ -157,17 +168,17 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
               <label>Apellido<input value={profileDraft.last_name} onChange={event => setProfileDraft(current => ({ ...current, last_name: event.target.value }))} maxLength={80} placeholder="Tu apellido" /></label>
               <label>Dirección<input value={profileDraft.location} onChange={event => setProfileDraft(current => ({ ...current, location: event.target.value }))} maxLength={300} placeholder="Tu dirección (opcional)" /></label>
             </ProfileEditFields>
-            {profileChanged && <SaveProfileButton type="button" onClick={() => void saveProfile()} disabled={savingProfile}><Check size={17}/>{savingProfile ? "Guardando datos…" : "Guardar datos"}</SaveProfileButton>}
+            {profileChanged && <SaveProfileButton type="button" onClick={() => void saveProfile()} disabled={savingProfile}><CheckIcon size={17}/>{savingProfile ? "Guardando datos…" : "Guardar datos"}</SaveProfileButton>}
             <p className="profile-note">Tus compras se asocian al número de teléfono de esta cuenta.</p>
-            <Logout type="button" onClick={logout}><SignOut size={18} /> Cerrar sesión</Logout>
+            <Logout type="button" onClick={logout}><SignOutIcon size={18} /> Cerrar sesión</Logout>
           </ProfileCard>
           <OrdersPanel>
-            <OrdersHeader><div><span>ACTIVIDAD</span><h2>Mis pedidos</h2><p>Consultá el pago, la preparación y el detalle de cada compra.</p></div><button type="button" onClick={() => session && void loadOrders(session.token)} disabled={loadingOrders}><ArrowsClockwise className={loadingOrders ? "spin" : ""} size={18} /> Actualizar</button></OrdersHeader>
-            {loadingOrders && orders.length === 0 ? <EmptyOrders><ArrowsClockwise className="spin" size={28}/><strong>Cargando tus pedidos…</strong></EmptyOrders> : ordersError && orders.length === 0 ? <EmptyOrders><WarningCircle size={30}/><strong>No pudimos cargar tu historial</strong><span>{ordersError}</span><button type="button" onClick={() => session && void loadOrders(session.token)}>Reintentar</button></EmptyOrders> : orders.length === 0 ? <EmptyOrders><Receipt size={30}/><strong>Todavía no tenés pedidos</strong><span>Cuando realices una compra con este teléfono, aparecerá acá.</span></EmptyOrders> : (
+            <OrdersHeader><div><span>ACTIVIDAD</span><h2>Mis pedidos</h2><p>Consultá el pago, la preparación y el detalle de cada compra.</p></div><button type="button" onClick={() => session && void loadOrders(session.token)} disabled={loadingOrders}><ArrowsClockwiseIcon className={loadingOrders ? "spin" : ""} size={18} /> Actualizar</button></OrdersHeader>
+            {loadingOrders && orders.length === 0 ? <EmptyOrders><ArrowsClockwiseIcon className="spin" size={28}/><strong>Cargando tus pedidos…</strong></EmptyOrders> : ordersError && orders.length === 0 ? <EmptyOrders><WarningCircleIcon size={30}/><strong>No pudimos cargar tu historial</strong><span>{ordersError}</span><button type="button" onClick={() => session && void loadOrders(session.token)}>Reintentar</button></EmptyOrders> : orders.length === 0 ? <EmptyOrders><ReceiptIcon size={30}/><strong>Todavía no tenés pedidos</strong><span>Cuando realices una compra con este teléfono, aparecerá acá.</span></EmptyOrders> : (
               <OrderCards>{orders.map(order => <OrderMiniCard key={order.order_number} type="button" onClick={() => setSelectedOrder(order)}>
                 <OrderMiniTop><div><span className="order-number">PEDIDO #{order.order_number}</span><strong>{money(order.total)}</strong></div><span className="date">{new Date(order.created_at).toLocaleString("es-AR", { dateStyle: "medium", timeStyle: "short" })}</span></OrderMiniTop>
-                <OrderBadges><Badge $kind={order.payment_status === "approved" ? "success" : order.payment_status === "refunded" ? "muted" : "warning"}><CreditCard size={14}/>{paymentLabel(order.payment_status)}</Badge><Badge $kind="neutral">{orderStatusLabel(order.status)}</Badge></OrderBadges>
-                <OrderMiniMeta><span><CreditCard size={15}/>{order.payment_method || (order.payment_provider === "mercadopago" ? "Mercado Pago" : "Medio de pago pendiente")}</span><span><Clock size={15}/>{order.fulfillment === "delivery" ? "Envío" : "Retiro"}</span></OrderMiniMeta>
+                <OrderBadges><Badge $kind={order.payment_status === "approved" ? "success" : order.payment_status === "refunded" ? "muted" : "warning"}><CreditCardIcon size={14}/>{paymentLabel(order.payment_status)}</Badge><Badge $kind="neutral">{orderStatusLabel(order.status)}</Badge></OrderBadges>
+                <OrderMiniMeta><span><CreditCardIcon size={15}/>{order.payment_method || (order.payment_provider === "mercadopago" ? "Mercado Pago" : "Medio de pago pendiente")}</span><span><ClockIcon size={15}/>{order.fulfillment === "delivery" ? "Envío" : "Retiro"}</span></OrderMiniMeta>
                 <span className="open-detail">{order.payment_status === "pending" && order.checkout_url && order.payment_expires_at && new Date(order.payment_expires_at).getTime() > Date.now() ? "Pendiente · Continuar pago →" : "Ver detalle del pedido →"}</span>
               </OrderMiniCard>)}</OrderCards>
             )}
@@ -175,7 +186,7 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
         </AccountGrid>
       )}
       {selectedOrder && <DetailShade onMouseDown={event => { if (event.target === event.currentTarget) setSelectedOrder(null); }}><DetailModal role="dialog" aria-modal="true" aria-labelledby="order-detail-title">
-        <DetailHeader><div><span>DETALLE DE COMPRA</span><h2 id="order-detail-title">Pedido #{selectedOrder.order_number}</h2></div><button type="button" onClick={() => setSelectedOrder(null)} aria-label="Cerrar"><X size={21}/></button></DetailHeader>
+        <DetailHeader><div><span>DETALLE DE COMPRA</span><h2 id="order-detail-title">Pedido #{selectedOrder.order_number}</h2></div><button type="button" onClick={() => setSelectedOrder(null)} aria-label="Cerrar"><XIcon size={21}/></button></DetailHeader>
         <DetailContent>
           <DetailGrid>
             <DetailBlock><span>Fecha y horario</span><strong>{new Date(selectedOrder.created_at).toLocaleString("es-AR", { dateStyle: "full", timeStyle: "short" })}</strong></DetailBlock>
@@ -186,7 +197,7 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
             {selectedOrder.address && <DetailBlock><span>Dirección de entrega</span><strong>{selectedOrder.address}</strong></DetailBlock>}
             {selectedOrder.pickup_time && <DetailBlock><span>Horario solicitado</span><strong>{selectedOrder.pickup_time}</strong></DetailBlock>}
           </DetailGrid>
-          <h3><Basket size={19}/> Productos</h3>
+          <h3><BasketIcon size={19}/> Productos</h3>
           <DetailItems>{selectedOrder.items.map((item, index) => <DetailItem key={`${selectedOrder.order_number}-${index}`}><div><strong>{item.quantity} × {item.name}</strong>{item.garnish && <span>Guarnición: {item.garnish}</span>}{item.removed_ingredients?.length ? <span>Sin: {item.removed_ingredients.join(", ")}</span> : null}{item.note && <span>Nota: {item.note}</span>}</div><b>{money(item.line_total ?? (item.unit_price ?? 0) * item.quantity)}</b></DetailItem>)}</DetailItems>
           {selectedOrder.note && <DetailBlock><span>Comentarios del pedido</span><strong>{selectedOrder.note}</strong></DetailBlock>}
           {selectedOrder.applied_promotions?.length ? <DetailBlock><span>Promociones aplicadas</span><strong>{selectedOrder.applied_promotions.map(item => item.name).join(", ")}</strong></DetailBlock> : null}

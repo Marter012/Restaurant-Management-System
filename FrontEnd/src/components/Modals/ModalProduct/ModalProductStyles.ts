@@ -1,8 +1,8 @@
 import styled from "styled-components";
 
-/* =========================================================
-   CONTENEDOR GENERAL
-========================================================= */
+                                                            
+                     
+                                                            
 
 export const ProductOptionsContainer = styled.div`
   display: flex;
@@ -21,12 +21,12 @@ export const ProductOptionsContainer = styled.div`
   }
 `;
 
-/* =========================================================
-   BLOQUE PRINCIPAL
-   Escritorio: imagen + información en dos columnas.
-   Hasta 900px: imagen + nombre/etiquetas arriba;
-   métricas debajo ocupando todo el ancho.
-========================================================= */
+                                                            
+                   
+                                                    
+                                                 
+                                          
+                                                            
 
 export const ProductMain = styled.section`
   display: grid;
@@ -54,9 +54,9 @@ export const ProductMain = styled.section`
   }
 `;
 
-/* =========================================================
-   IMAGEN
-========================================================= */
+                                                            
+         
+                                                            
 
 export const ProductImageWrapper = styled.div`
   position: relative;
@@ -115,10 +115,10 @@ export const ProductImageOverlay = styled.div`
 
   width: 38px;
   height: 38px;
-  border: 1px solid color-mix(in srgb, var(--color-text) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-text) 12%, rgb(from var(--color-surface) r g b / 0));
   border-radius: 11px;
 
-  background: var(--color-sidebar);
+  background: var(--color-primary);
   color: var(--color-white);
   font-size: 17px;
   pointer-events: none;
@@ -133,11 +133,11 @@ export const ProductImageOverlay = styled.div`
   }
 `;
 
-/* =========================================================
-   IDENTIDAD DEL PRODUCTO
-   display: contents permite ubicar métricas debajo de
-   imagen/identidad sin modificar el JSX ni duplicar datos.
-========================================================= */
+                                                            
+                         
+                                                      
+                                                           
+                                                            
 
 export const ProductInformation = styled.div`
   display: flex;
@@ -266,9 +266,9 @@ export const ProductDescriptionText = styled.p`
   }
 `;
 
-/* =========================================================
-   MÉTRICAS
-========================================================= */
+                                                            
+           
+                                                            
 
 export const ProductMetrics = styled.div`
   display: grid;
@@ -369,9 +369,9 @@ export const MetricValue = styled.span<MetricValueProps>`
   }
 `;
 
-/* =========================================================
-   DETALLES: INGREDIENTES, GUARNICIONES Y DESCRIPCIÓN
-========================================================= */
+                                                            
+                                                     
+                                                            
 
 export const ProductDetailsGrid = styled.section`
   display: grid;
@@ -513,11 +513,11 @@ export const ProductDescriptionCard = styled(ProductDetailCard)`
   }
 `;
 
-/* =========================================================
-   ACCIONES Y MODAL DE ELIMINACIÓN
-   Se conservan estos exports para compatibilidad con otros
-   componentes del módulo.
-========================================================= */
+                                                            
+                                  
+                                                           
+                          
+                                                            
 
 export const ProductActions = styled.footer`
   display: grid;
@@ -684,7 +684,7 @@ export const DeleteCancelButton = styled.button`
 
   border: 1px solid var(--color-border);
   border-radius: 11px;
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: var(--color-primary);
   font: inherit;
   font-size: 0.86rem;

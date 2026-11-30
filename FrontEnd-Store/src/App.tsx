@@ -92,7 +92,6 @@ const App = () => {
           setRefreshRequired(true);
         }
       } catch {
-        // Un fallo temporal de red no debe interrumpir la navegación del cliente.
       }
     };
     const interval = window.setInterval(checkOperationalConfiguration, 5000);
@@ -116,8 +115,8 @@ const App = () => {
     return () => window.removeEventListener("message", receivePreview);
   }, []);
 
-  // Mercado Pago vuelve a la URL pública del Store con payment=success.
-  // Si existe una sesión válida, abrimos directamente el historial de compras.
+                                                                        
+                                                                               
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     const paymentResult = params.get("payment");
@@ -188,7 +187,6 @@ const App = () => {
     setPromotionChoiceOpen(eligiblePromotions.length > 1);
     if (eligiblePromotions.length === 1)
       setSelectedPromotionId(eligiblePromotions[0].id);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cartSignature, eligibilitySignature]);
   const cartSubtotalBeforeDiscount = cart.reduce(
     (sum, item) => sum + item.quantity * item.product.price,
@@ -256,8 +254,8 @@ const App = () => {
     setCheckoutFields(profile);
     setCustomerSession(readCustomerSession());
     setLoginPromptOpen(false);
-    // Iniciar sesión desde "Mi cuenta" no debe abrir un carrito vacío.
-    // Solo continuamos al checkout automáticamente si el cliente ya eligió productos.
+                                                                       
+                                                                                      
     if (cart.length > 0) {
       navigate("home");
       openCheckout();

@@ -4,18 +4,19 @@ export const StoreSettingsWrap = styled.div`
   display: flex;
   flex-direction: column;
   gap: 20px;
-  width: 100%;
+  width: min(100%, 1120px);
+  margin: 0 auto;
   min-width: 0;
   color: var(--color-text);
 
   .store-page-header {
-    padding: 4px 0 2px;
+    padding: 5px 2px 8px;
     span { color: var(--color-accent); font-size: .7rem; font-weight: 900; letter-spacing: .13em; }
     h2 { margin: 7px 0; font-size: clamp(1.45rem, 2.5vw, 2rem); }
     p { max-width: 780px; margin: 0; color: var(--color-text-secondary); line-height: 1.55; }
   }
 
-  iframe { width: 100%; min-height: 560px; border: 1px solid var(--color-border); border-radius: 14px; background: white; }
+  iframe { width: 100%; min-height: 560px; border: 1px solid var(--color-border); border-radius: 16px; background: var(--color-white); box-shadow: 0 8px 24px var(--color-text); }
   .store-color-control { display: flex; align-items: center; gap: 10px; }
   .store-color-control input { width: 48px; height: 40px; padding: 2px; border: 1px solid var(--color-border); border-radius: 9px; background: var(--color-surface); cursor: pointer; }
   .store-color-control code { color: var(--color-text-secondary); font-size: .78rem; }
@@ -25,7 +26,7 @@ export const StoreSettingsWrap = styled.div`
   .store-filter-toolbar, .store-discount-tools { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(170px, 220px) minmax(150px, 190px); gap: 10px; }
   .store-search, .store-filter-select { display: flex; align-items: center; gap: 9px; min-width: 0; min-height: 42px; padding: 0 11px; border: 1px solid var(--color-border); border-radius: 10px; background: var(--color-surface); color: var(--color-text-secondary); box-sizing: border-box; }
   .store-search:focus-within, .store-filter-select:focus-within { border-color: var(--color-accent); outline: 2px solid var(--color-primary-soft); }
-  .store-search input, .store-filter-select select { width: 100%; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--color-text); font: inherit; font-size: .8rem; }
+  .store-search input, .store-filter-select select { width: 100%; min-width: 0; border: 0; outline: 0; background: rgb(from var(--color-surface) r g b / 0); color: var(--color-text); font: inherit; font-size: .8rem; }
   .store-filter-select select { cursor: pointer; }
   .store-search button { display: grid; place-items: center; flex: 0 0 auto; width: 27px; height: 27px; border: 0; border-radius: 7px; background: var(--color-surface-hover); color: var(--color-text-secondary); cursor: pointer; }
   .store-bulk-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -85,9 +86,9 @@ export const StoreSettingsSection = styled.section`
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--color-border);
-  border-radius: 16px;
+  border-radius: 17px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 8px 24px var(--color-text);
 
   h3 { margin: 0; color: var(--color-text); font-size: 1rem; }
   p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: .78rem; line-height: 1.5; }
@@ -228,8 +229,8 @@ export const StoreSettingsLoading = styled.div`
   padding: 32px 18px;
   box-sizing: border-box;
   background:
-    radial-gradient(circle at 15% 15%, rgba(183, 131, 78, .10), transparent 32%),
-    radial-gradient(circle at 85% 85%, rgba(74, 40, 24, .07), transparent 34%);
+    radial-gradient(circle at 15% 15%, var(--color-danger), rgb(from var(--color-surface) r g b / 0) 32%),
+    radial-gradient(circle at 85% 85%, var(--color-danger), rgb(from var(--color-surface) r g b / 0) 34%);
 
   .loading-card {
     display: flex;
@@ -240,7 +241,7 @@ export const StoreSettingsLoading = styled.div`
     border: 1px solid var(--color-border);
     border-radius: 24px;
     background: var(--color-surface);
-    box-shadow: 0 22px 60px rgba(45, 29, 18, .09);
+    box-shadow: 0 22px 60px var(--color-text);
     text-align: center;
     box-sizing: border-box;
     animation: store-card-enter .45s ease both;
@@ -252,9 +253,9 @@ export const StoreSettingsLoading = styled.div`
     width: 62px;
     height: 62px;
     margin-bottom: 23px;
-    border: 1px solid rgba(183, 131, 78, .28);
+    border: 1px solid var(--color-danger);
     border-radius: 19px;
-    background: rgba(183, 131, 78, .12);
+    background: var(--color-danger);
     color: var(--color-primary);
     font-size: 1.55rem;
   }

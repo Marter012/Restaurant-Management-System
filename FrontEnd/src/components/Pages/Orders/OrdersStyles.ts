@@ -24,7 +24,7 @@ export const NewOrderButton = styled.button`
   font-size: 0.95rem;
   font-weight: 750;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   transition:
     transform 0.2s ease,
     filter 0.2s ease;
@@ -39,9 +39,9 @@ export const NewOrderButton = styled.button`
   }
 `;
 
-/* =========================================================
-ESTADO SIN CAJA DISPONIBLE
-========================================================= */
+                                                            
+                          
+                                                            
 
 export const CashMessageLink = styled(Link)`
   display: block;
@@ -67,13 +67,13 @@ export const CashMessage = styled.div`
   border-left: 6px solid var(--color-accent);
   border-radius: var(--radius-xl);
 
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     transform 0.2s ease,
     box-shadow 0.2s ease;
 
-  /* Icono */
+             
   svg {
     position: absolute;
     left: 40px;
@@ -89,7 +89,7 @@ export const CashMessage = styled.div`
     border-radius: var(--radius-xl);
   }
 
-  /* Separador vertical */
+                          
   &::before {
     content: "";
     position: absolute;
@@ -131,7 +131,7 @@ export const CashMessage = styled.div`
 
   ${CashMessageLink}:hover & {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
+    box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   @media (max-width: 900px) {
@@ -197,7 +197,7 @@ export const CashBlockedOverlay = styled.div`
   justify-content: center;
   padding: 20px;
   box-sizing: border-box;
-  background: var(--modal-overlay);
+  background: var(rgb(from var(--color-text) r g b / 0.55));
   backdrop-filter: blur(6px);
 
   @media (max-width: 600px) {
@@ -214,7 +214,7 @@ export const CashBlockedModal = styled.section`
   background: var(--color-white);
   border: 1px solid var(--color-primary-soft);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const CashBlockedHeader = styled.header`
@@ -409,7 +409,7 @@ export const CashBlockedConfirmButton = styled.button`
   }
 `;
 
-/* AVISO INFORMATIVO EN COMANDAS */
+                                   
 
 export const OrderNotice = styled.section`
   width: 100%;
@@ -423,9 +423,9 @@ export const OrderNotice = styled.section`
   border-left: 5px solid var(--color-danger);
   border-radius: var(--radius-lg);
   background: var(--color-white);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
-  /* TABLET Y ESCRITORIO: aviso vertical, centrado y consistente. */
+                                                                    
   @media (min-width: 601px) {
     flex-direction: column;
     align-items: center;
@@ -444,7 +444,7 @@ export const OrderNotice = styled.section`
     }
   }
 
-  /* CELULAR: misma composición, con dimensiones más compactas. */
+                                                                  
   @media (max-width: 600px) {
     flex-direction: column;
     align-items: center;
@@ -454,7 +454,7 @@ export const OrderNotice = styled.section`
     border-left: 0;
     border-top: 4px solid var(--color-danger);
     border-radius: var(--radius-md);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     text-align: center;
 
     & > button {

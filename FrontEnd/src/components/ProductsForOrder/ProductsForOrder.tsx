@@ -206,6 +206,11 @@ const ProductsForOrder = ({
                   )}
 
                   <div className="product-header">
+                    {Number(product.effective_discount_percentage ?? product.discount_percentage ?? 0) > 0 && (
+                      <span className="product-discount-badge">
+                        -{Math.min(100, Number(product.effective_discount_percentage ?? product.discount_percentage ?? 0))}%
+                      </span>
+                    )}
                     <img
                       className="product-image"
                       src={getProductImage(
@@ -236,9 +241,16 @@ const ProductsForOrder = ({
                       Stock: {product.quantity}
                     </small>
 
-                    <span className="product-price">
-                      ${product.price.toLocaleString("es-AR")}
-                    </span>
+                    <div className="product-price-group">
+                      {Number(product.effective_discount_percentage ?? product.discount_percentage ?? 0) > 0 && (
+                        <span className="product-original-price">
+                          ${product.price.toLocaleString("es-AR")}
+                        </span>
+                      )}
+                      <span className="product-price">
+                        ${Number(product.final_price ?? product.price).toLocaleString("es-AR")}
+                      </span>
+                    </div>
                   </div>
 
                   {hasGarnishChoices ? (
@@ -381,11 +393,11 @@ const ProductsForOrder = ({
                       className="product-image"
                       src={promotion.image}
                       alt={promotion.name}
-                      onError={(event) => { event.currentTarget.src = "/images/Products.png"; }}
+                      onError={(event) => { event.currentTarget.src = promotionProducts[0] ? getProductImage(promotionProducts[0].image, promotionProducts[0].category) : "/images/Products.png"; }}
                     />
                   ) : (
-                    <PromotionCategoryCollage $count={promotionProducts.length} aria-label={`Categorías y productos incluidos en ${promotion.name}`}>
-                      {promotionProducts.length ? promotionProducts.slice(0, 4).map((product) => (
+                    <PromotionCategoryCollage $count={Math.min(promotionProducts.length, 6)} aria-label={`Categorías y productos incluidos en ${promotion.name}`}>
+                      {promotionProducts.length ? promotionProducts.slice(0, 6).map((product) => (
                         <img
                           key={product.id}
                           src={getProductImage(product.image, product.category)}

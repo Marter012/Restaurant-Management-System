@@ -1,8 +1,12 @@
-import CardLoading from "../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
 import { useEffect, useState, type FormEvent } from "react";
 import { useDispatch } from "react-redux";
 import { useNavigate } from "react-router-dom";
-import { Lock, ShieldCheck, CheckCircle } from "@phosphor-icons/react";
+import {
+  LockIcon,
+  ShieldCheckIcon,
+  CheckCircleIcon
+} from "@phosphor-icons/react";
 
 import type { AppDispatch } from "../../store/store.ts";
 import { clearUserCache, getMe } from "../../services/authService.ts";
@@ -110,10 +114,10 @@ const InitialAdminCredentials = () => {
         password,
       });
 
-      // Invalidar los datos anteriores del usuario.
+                                                    
       clearUserCache();
 
-      // Consultar nuevamente el estado actualizado en el backend.
+                                                                  
       const updatedUser = (await getMe()) as CurrentUser;
 
       if (updatedUser.must_change_credentials) {
@@ -145,7 +149,7 @@ const InitialAdminCredentials = () => {
       isOpen={!loading}
       title="Protegé tu cuenta administradora"
       description="Actualizá tus credenciales para habilitar el acceso al sistema."
-      icon={<ShieldCheck />}
+      icon={<ShieldCheckIcon />}
       onClose={() => {}}
       size="small"
       closeOnOverlayClick={false}
@@ -155,13 +159,13 @@ const InitialAdminCredentials = () => {
     >
       {loading ? (
         <InitialCredentialsLoading>
-          <CardLoading icon={<Lock />} text="Cargando datos de la cuenta..." />
+          <ProcessingOverlay title="Cargando datos de la cuenta" message="Estamos verificando la información de la cuenta." />
         </InitialCredentialsLoading>
       ) : (
         <InitialCredentialsCard>
           <InitialCredentialsInfo>
             <InitialCredentialsInfoIcon>
-              <ShieldCheck />
+              <ShieldCheckIcon />
             </InitialCredentialsInfoIcon>
 
             <InitialCredentialsInfoText>
@@ -176,7 +180,7 @@ const InitialAdminCredentials = () => {
 
           {success && (
             <InitialCredentialsSuccess>
-              <CheckCircle />
+              <CheckCircleIcon />
               <span>{success}</span>
             </InitialCredentialsSuccess>
           )}
@@ -238,7 +242,7 @@ const InitialAdminCredentials = () => {
               </InitialCredentialsGrid>
 
               <InitialCredentialsButton type="submit" disabled={saving}>
-                <Lock />
+                <LockIcon />
                 {saving
                   ? "Actualizando credenciales..."
                   : "Actualizar credenciales"}

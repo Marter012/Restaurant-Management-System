@@ -1,10 +1,12 @@
 import CardLoading from "../CardLoading/CardLoading.tsx";
-import { Storefront } from "../../utils/icons.ts";
-import { LoadingPage } from "./LoadingScreen.styles.ts";
+import {
+  StorefrontIcon
+} from "../../utils/icons.ts";
+import { LoadingPage } from "./LoadingScreenStyles.ts";
 export const LoadingScreen = () => (
   <LoadingPage>
     <CardLoading
-      icon={<Storefront />}
+      icon={<StorefrontIcon />}
       text="Estamos preparando la carta para vos…"
       progress={72}
     />

@@ -1,12 +1,12 @@
 import {
-  ArrowRight,
-  CheckCircle,
-  Clock,
-  CreditCard,
-  ForkKnife,
-  ShoppingBag,
-  User,
-  WhatsappLogo,
+  ArrowRightIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  CreditCardIcon,
+  ForkKnifeIcon,
+  ShoppingBagIcon,
+  UserIcon,
+  WhatsappLogoIcon
 } from "../../utils/icons.ts";
 import type { StoreConfiguration } from "../../types/store.ts";
 import {
@@ -30,7 +30,7 @@ import {
   StepText,
   StepIndex,
   CardFootnote,
-} from "./HeroSection.styles.ts";
+} from "./HeroSectionStyles.ts";
 
 interface HeroSectionProps {
   config?: StoreConfiguration;
@@ -71,7 +71,7 @@ export const HeroSection = ({
               <strong>{salesAvailable ? "¡Estamos tomando pedidos!" : "Por ahora estamos cerrados"}</strong>
               <small>{salesAvailable ? "Prepará tus favoritos, estamos listos para recibirte." : "Podés recorrer el menú y consultar por WhatsApp."}</small>
             </span>
-            <CheckCircle weight="fill" className="status-check" />
+            <CheckCircleIcon weight="fill" className="status-check" />
           </StoreStatusBadge>
 
           <HeroEyebrow>
@@ -88,26 +88,26 @@ export const HeroSection = ({
           <HeroActions>
             <PrimaryAction type="button" onClick={onBrowse}>
               {salesAvailable ? "Hacer tu pedido" : "Explorar el menú"}
-              <ArrowRight weight="bold" />
+              <ArrowRightIcon weight="bold" />
             </PrimaryAction>
 
             {whatsappUrl ? (
               <WhatsAppAction href={whatsappUrl} target="_blank" rel="noopener noreferrer">
-                <WhatsappLogo weight="fill" />
+                <WhatsappLogoIcon weight="fill" />
                 <span>Hablar por WhatsApp</span>
               </WhatsAppAction>
             ) : (
               <WhatsAppAction as="span" $disabled title="El comercio todavía no configuró su WhatsApp">
-                <WhatsappLogo weight="fill" />
+                <WhatsappLogoIcon weight="fill" />
                 <span>WhatsApp no disponible</span>
               </WhatsAppAction>
             )}
           </HeroActions>
 
           <HeroTrustLine>
-            <span><CheckCircle weight="fill" /> Fácil y rápido</span>
-            <span><ShoppingBag weight="fill" /> Elegís a tu manera</span>
-            <span><Clock weight="fill" /> Sin llamadas ni esperas</span>
+            <span><CheckCircleIcon weight="fill" /> Fácil y rápido</span>
+            <span><ShoppingBagIcon weight="fill" /> Elegís a tu manera</span>
+            <span><ClockIcon weight="fill" /> Sin llamadas ni esperas</span>
           </HeroTrustLine>
         </HeroMain>
 
@@ -121,7 +121,7 @@ export const HeroSection = ({
           <StepsList>
             <Step>
               <StepIndex>01</StepIndex>
-              <StepIcon $tone="orange"><ForkKnife weight="duotone" /></StepIcon>
+              <StepIcon $tone="orange"><ForkKnifeIcon weight="duotone" /></StepIcon>
               <StepText>
                 <strong>Explorá el menú</strong>
                 <span>Conocé productos y promociones.</span>
@@ -129,7 +129,7 @@ export const HeroSection = ({
             </Step>
             <Step>
               <StepIndex>02</StepIndex>
-              <StepIcon $tone="yellow"><ShoppingBag weight="duotone" /></StepIcon>
+              <StepIcon $tone="yellow"><ShoppingBagIcon weight="duotone" /></StepIcon>
               <StepText>
                 <strong>Elegí tus favoritos</strong>
                 <span>Personalizá y agregá al carrito.</span>
@@ -137,7 +137,7 @@ export const HeroSection = ({
             </Step>
             <Step>
               <StepIndex>03</StepIndex>
-              <StepIcon $tone="pink"><User weight="duotone" /></StepIcon>
+              <StepIcon $tone="pink"><UserIcon weight="duotone" /></StepIcon>
               <StepText>
                 <strong>Completá tus datos</strong>
                 <span>Indicá teléfono y entrega o retiro.</span>
@@ -145,7 +145,7 @@ export const HeroSection = ({
             </Step>
             <Step>
               <StepIndex>04</StepIndex>
-              <StepIcon $tone="green"><CreditCard weight="duotone" /></StepIcon>
+              <StepIcon $tone="green"><CreditCardIcon weight="duotone" /></StepIcon>
               <StepText>
                 <strong>Elegí cómo pagar</strong>
                 <span>Mercado Pago o coordiná con el negocio.</span>
@@ -154,7 +154,7 @@ export const HeroSection = ({
           </StepsList>
 
           <CardFootnote>
-            <WhatsappLogo weight="fill" /> ¿Tenés dudas? Escribinos y te ayudamos.
+            <WhatsappLogoIcon weight="fill" /> ¿Tenés dudas? Escribinos y te ayudamos.
           </CardFootnote>
         </HowToCard>
       </HeroLayout>

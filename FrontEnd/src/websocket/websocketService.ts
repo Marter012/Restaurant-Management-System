@@ -93,10 +93,10 @@ const getWebSocketURL = (): string => {
   return `${websocketBaseUrl}/ws`;
 };
 
-/**
- * Mantiene la selección existente de la pestaña que imprime comandas creadas
- * por otros clientes. El Print Agent real se registra por separado desde Python.
- */
+   
+                                                                             
+                                                                                 
+   
 export const isPrintServer = (): boolean => {
   const configured = localStorage.getItem(PRINT_SERVER_STORAGE_KEY);
   if (configured === "true") return true;
@@ -189,7 +189,7 @@ const waitForSocketOpen = async (timeoutMs: number): Promise<WebSocket> => {
   );
 };
 
-/** Ejecuta una operación por WebSocket; nunca llama al Print Agent por HTTP. */
+                                                                                
 export const requestPrintAgentCommand = async <T = unknown>(
   action: string,
   payload: Record<string, unknown> = {},
@@ -282,8 +282,8 @@ const hasRecentlyClaimedOrderPrint = (order: IOrder): boolean => {
     return true;
   }
 
-  // localStorage comparte esta marca entre pestañas del mismo navegador.
-  // Se registra antes de enviar el trabajo para evitar impresiones repetidas.
+                                                                         
+                                                                              
   claims[key] = now;
   try {
     localStorage.setItem(PRINTED_ORDER_STORAGE_KEY, JSON.stringify(claims));

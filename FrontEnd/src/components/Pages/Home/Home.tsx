@@ -1,5 +1,17 @@
 import { useEffect, useMemo, useState } from "react";
-import { Lightning, Package, CashRegister, ClipboardText, Clock, ClockCounterClockwise, Printer, SignOut, ShoppingCart, Tag, Users } from "@phosphor-icons/react";
+import {
+  LightningIcon,
+  PackageIcon,
+  CashRegisterIcon,
+  ClipboardTextIcon,
+  ClockIcon,
+  ClockCounterClockwiseIcon,
+  PrinterIcon,
+  SignOutIcon,
+  ShoppingCartIcon,
+  TagIcon,
+  UsersIcon
+} from "@phosphor-icons/react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 
@@ -375,11 +387,11 @@ const Home = () => {
         }));
 
   const activityIcon = (tone: ActivityTone) => {
-    if (tone === "orders") return <ShoppingCart />;
-    if (tone === "cash") return <CashRegister />;
-    if (tone === "promotions") return <Tag />;
-    if (tone === "products") return <Package />;
-    return <ClockCounterClockwise />;
+    if (tone === "orders") return <ShoppingCartIcon />;
+    if (tone === "cash") return <CashRegisterIcon />;
+    if (tone === "promotions") return <TagIcon />;
+    if (tone === "products") return <PackageIcon />;
+    return <ClockCounterClockwiseIcon />;
   };
 
   const greeting = getGreeting(currentTime);
@@ -410,7 +422,7 @@ const Home = () => {
               aria-label="Cerrar sesión"
               className="buttonExit"
             >
-              <SignOut />
+              <SignOutIcon />
             </LogoutButton>
           </Profile>
         </HeaderTools>
@@ -421,7 +433,7 @@ const Home = () => {
           <StatTopline>
             <StatLabel>Ventas de hoy</StatLabel>
             <StatIcon>
-              <ShoppingCart />
+              <ShoppingCartIcon />
             </StatIcon>
           </StatTopline>
           <StatValue>{currency(daySales)}</StatValue>
@@ -432,7 +444,7 @@ const Home = () => {
           <StatTopline>
             <StatLabel>Comandas</StatLabel>
             <StatIcon>
-              <ClipboardText />
+              <ClipboardTextIcon />
             </StatIcon>
           </StatTopline>
           <StatValue>{dayOrders.length}</StatValue>
@@ -443,7 +455,7 @@ const Home = () => {
           <StatTopline>
             <StatLabel>Promociones</StatLabel>
             <StatIcon>
-              <Tag />
+              <TagIcon />
             </StatIcon>
           </StatTopline>
           <StatValue>{activePromotions.length} activas</StatValue>
@@ -454,7 +466,7 @@ const Home = () => {
           <StatTopline>
             <StatLabel>Productos</StatLabel>
             <StatIcon>
-              <Package />
+              <PackageIcon />
             </StatIcon>
           </StatTopline>
           <StatValue>{activeProducts.length}</StatValue>
@@ -465,7 +477,7 @@ const Home = () => {
           <StatTopline>
             <StatLabel>Caja actual</StatLabel>
             <StatIcon>
-              <CashRegister />
+              <CashRegisterIcon />
             </StatIcon>
           </StatTopline>
           <StatValue $compact>{cashStatusLabel}</StatValue>
@@ -577,7 +589,7 @@ const Home = () => {
               ))
             ) : (
               <EmptyState>
-                <Clock />
+                <ClockIcon />
                 Todavía no hay actividad registrada para esta fecha.
               </EmptyState>
             )}
@@ -589,7 +601,7 @@ const Home = () => {
         <QuickAccessHeader>
           <div>
             <QuickAccessTitle>
-              <Lightning /> Accesos rápidos
+              <LightningIcon /> Accesos rápidos
             </QuickAccessTitle>
             <QuickAccessDescription>
               Acciones frecuentes para administrar el negocio.
@@ -600,7 +612,7 @@ const Home = () => {
         <QuickAccessGrid>
           <QuickAccessButton type="button" onClick={handleNewOrder}>
             <QuickAccessIcon>
-              <ShoppingCart />
+              <ShoppingCartIcon />
             </QuickAccessIcon>
             <QuickAccessText>Nueva comanda</QuickAccessText>
           </QuickAccessButton>
@@ -609,7 +621,7 @@ const Home = () => {
             onClick={() => navigate("/products")}
           >
             <QuickAccessIcon>
-              <Package />
+              <PackageIcon />
             </QuickAccessIcon>
             <QuickAccessText>Gestionar productos</QuickAccessText>
           </QuickAccessButton>
@@ -618,7 +630,7 @@ const Home = () => {
             onClick={() => navigate("/promotions")}
           >
             <QuickAccessIcon>
-              <Tag />
+              <TagIcon />
             </QuickAccessIcon>
             <QuickAccessText>Administrar promociones</QuickAccessText>
           </QuickAccessButton>
@@ -627,7 +639,7 @@ const Home = () => {
             onClick={() => navigate("/cashRegister")}
           >
             <QuickAccessIcon>
-              <CashRegister />
+              <CashRegisterIcon />
             </QuickAccessIcon>
             <QuickAccessText>Ver caja</QuickAccessText>
           </QuickAccessButton>
@@ -638,7 +650,7 @@ const Home = () => {
             }
           >
             <QuickAccessIcon>
-              <Users />
+              <UsersIcon />
             </QuickAccessIcon>
             <QuickAccessText>Usuarios</QuickAccessText>
           </QuickAccessButton>
@@ -649,7 +661,7 @@ const Home = () => {
             }
           >
             <QuickAccessIcon>
-              <Printer />
+              <PrinterIcon />
             </QuickAccessIcon>
             <QuickAccessText>Impresión</QuickAccessText>
           </QuickAccessButton>

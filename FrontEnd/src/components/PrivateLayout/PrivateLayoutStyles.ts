@@ -34,8 +34,8 @@ export const SessionContainer = styled.main`
   box-sizing: border-box;
 
   background:
-    radial-gradient(circle at top left, var(--color-primary-soft), transparent 40%),
-    radial-gradient(circle at bottom right, var(--color-surface-muted), transparent 40%),
+    radial-gradient(circle at top left, var(--color-primary-soft), rgb(from var(--color-surface) r g b / 0) 40%),
+    radial-gradient(circle at bottom right, var(--color-surface-muted), rgb(from var(--color-surface) r g b / 0) 40%),
     var(--color-background);
 
   position: relative;
@@ -72,7 +72,7 @@ export const SessionCard = styled.section`
   background: var(--color-surface);
   border: 1px solid var(--color-primary-soft);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   animation: ${fadeIn} 0.4s ease both;
 
@@ -102,14 +102,14 @@ export const SessionLogo = styled.div`
   justify-content: center;
 
   border-radius: 50%;
-  background: var(--color-partial-soft);
+  background: var(--color-warning-soft);
   color: var(--color-primary);
   border: 1px solid var(--color-border);
 
   font-size: 22px;
   font-weight: 800;
   letter-spacing: 1px;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const SessionTitle = styled.h1`

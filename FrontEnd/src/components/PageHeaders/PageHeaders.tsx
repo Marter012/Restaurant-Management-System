@@ -85,18 +85,18 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
 
   return (
     <PageHeaderContainer>
-      {/* 1. TÍTULO */}
+      
       <TitleContainer>
         <h2>{title}</h2>
         <p>{description}</p>
       </TitleContainer>
 
-      {/* 2. ESTADO DE CAJA */}
+      
       <CashStatusHeaderSlot>
         <CashStatus viewMode="mobile" />
       </CashStatusHeaderSlot>
 
-      {/* 3. PERFIL */}
+      
       <ProfileContainer ref={profileRef}>
         <ProfileButton
           type="button"
@@ -104,9 +104,7 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
           aria-expanded={isOpen}
           aria-label="Opciones de usuario"
         >
-          <ProfileAvatar>
-            {username.charAt(0).toUpperCase()}
-          </ProfileAvatar>
+          <ProfileAvatar>{username.charAt(0).toUpperCase()}</ProfileAvatar>
 
           <ProfileInfo>
             <strong>{username}</strong>
@@ -126,7 +124,7 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
         )}
       </ProfileContainer>
 
-      {/* 4. ACCIONES */}
+      
       {children && <Actions>{children}</Actions>}
     </PageHeaderContainer>
   );

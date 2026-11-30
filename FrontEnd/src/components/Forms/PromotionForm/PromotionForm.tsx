@@ -1,9 +1,17 @@
-import { useMemo, useState, type FocusEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FocusEvent } from "react";
 import ModalForm from "../../ModalForm/ModalForm.tsx";
-import { Warning } from "@phosphor-icons/react";
-import { Formik, Form, Field, ErrorMessage, FieldArray } from "formik";
+import {
+  WarningIcon
+} from "@phosphor-icons/react";
+import { Formik, Form, Field, FieldArray, useFormikContext } from "formik";
 import { useDispatch, useSelector } from "react-redux";
-import { Image, Plus, Trash, Check, Minus } from "@phosphor-icons/react";
+import {
+  ImageIcon,
+  PlusIcon,
+  TrashIcon,
+  CheckIcon,
+  MinusIcon
+} from "@phosphor-icons/react";
 
 import {
   FormContainer,
@@ -12,11 +20,11 @@ import {
   PromotionCompositionColumn,
   SectionTitle,
   FormGroup,
-  ErrorText,
   PromotionImagePanel,
   PromotionImagePreview,
   PromotionImagePlaceholder,
   PromotionImageUpload,
+  PromotionSelectedFile,
   ItemsContainer,
   PromotionItem,
   ItemHeader,
@@ -53,6 +61,37 @@ import {
 } from "../../Schemas/PromotionSchema.tsx";
 import { getAxiosErrorMessage } from "../../Utils/ErrorAxios.tsx";
 import { useAlert } from "../../context/AlertContext.tsx";
+import {
+  deleteImageAPI,
+  uploadImageAPI,
+} from "../../../services/mediaService.ts";
+
+const PromotionValidationAlert = () => {
+  const { errors, submitCount } = useFormikContext<any>();
+  const { showAlert } = useAlert();
+  const lastSubmit = useRef(0);
+
+  useEffect(() => {
+    if (submitCount <= lastSubmit.current) return;
+    lastSubmit.current = submitCount;
+
+    const firstError = (value: any): string | null => {
+      if (typeof value === "string") return value;
+      if (value && typeof value === "object") {
+        for (const item of Object.values(value)) {
+          const message = firstError(item);
+          if (message) return message;
+        }
+      }
+      return null;
+    };
+
+    const message = firstError(errors);
+    if (message) showAlert(message, "error");
+  }, [errors, submitCount, showAlert]);
+
+  return null;
+};
 
 const PromotionForm = ({
   mode,
@@ -94,6 +133,15 @@ const PromotionForm = ({
     data: Parameters<typeof createPromotionAPI>[0];
   } | null>(null);
   const [savingDuplicate, setSavingDuplicate] = useState(false);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [selectedImageName, setSelectedImageName] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewImageUrl) URL.revokeObjectURL(previewImageUrl);
+    };
+  }, [previewImageUrl]);
 
   const getGroupName = (productIds: string[]) => {
     const selected = activeProducts.filter((product) =>
@@ -128,13 +176,40 @@ const PromotionForm = ({
   const confirmDuplicatePromotion = async () => {
     if (!duplicateWarning || savingDuplicate) return;
     setSavingDuplicate(true);
+    let newlyUploadedPublicId: string | null = null;
     try {
-      const created = await createPromotionAPI(duplicateWarning.data);
+      let dataToCreate = { ...duplicateWarning.data };
+      if (pendingImageFile) {
+        const uploaded = await uploadImageAPI(
+          pendingImageFile,
+          "boutique-sabores/promociones",
+        );
+        newlyUploadedPublicId = uploaded.image_public_id;
+        dataToCreate = {
+          ...dataToCreate,
+          image: uploaded.image,
+          image_public_id: uploaded.image_public_id,
+        };
+      }
+      const created = await createPromotionAPI(dataToCreate);
       dispatch(addPromotion(created));
+      setPendingImageFile(null);
+      setPreviewImageUrl(null);
+      setSelectedImageName("");
       setDuplicateWarning(null);
       showAlert("Promoción creada correctamente", "success");
       await onSuccess();
     } catch (error) {
+      if (newlyUploadedPublicId) {
+        try {
+          await deleteImageAPI(newlyUploadedPublicId);
+        } catch (cleanupError) {
+          console.error(
+            "No se pudo limpiar la nueva imagen de la promoción:",
+            cleanupError,
+          );
+        }
+      }
       showAlert(getAxiosErrorMessage(error), "error");
     } finally {
       setSavingDuplicate(false);
@@ -148,11 +223,15 @@ const PromotionForm = ({
       validationSchema={PromotionSchema}
       onSubmit={async (values, { setSubmitting }) => {
         onSubmittingChange?.(true);
+        let newlyUploadedPublicId: string | null = null;
+        const previousImagePublicId =
+          promotion?.image_public_id ?? values.image_public_id ?? null;
 
         try {
-          const promotionData = {
+          let promotionData = {
             name: values.name.trim(),
             image: values.image || null,
+            image_public_id: values.image_public_id || null,
             description: values.items
               .map((item) => {
                 const groupName =
@@ -233,9 +312,33 @@ const PromotionForm = ({
               });
               return;
             }
+            if (pendingImageFile) {
+              const uploaded = await uploadImageAPI(
+                pendingImageFile,
+                "boutique-sabores/promociones",
+              );
+              newlyUploadedPublicId = uploaded.image_public_id;
+              promotionData = {
+                ...promotionData,
+                image: uploaded.image,
+                image_public_id: uploaded.image_public_id,
+              };
+            }
             const created = await createPromotionAPI(promotionData);
             dispatch(addPromotion(created));
           } else if (mode === "edit" && promotion) {
+            if (pendingImageFile) {
+              const uploaded = await uploadImageAPI(
+                pendingImageFile,
+                "boutique-sabores/promociones",
+              );
+              newlyUploadedPublicId = uploaded.image_public_id;
+              promotionData = {
+                ...promotionData,
+                image: uploaded.image,
+                image_public_id: uploaded.image_public_id,
+              };
+            }
             const updated = await updatePromotionAPI(
               promotion.id,
               promotionData,
@@ -243,6 +346,24 @@ const PromotionForm = ({
 
             dispatch(updatePromotion(updated));
           }
+
+          if (
+            newlyUploadedPublicId &&
+            previousImagePublicId &&
+            newlyUploadedPublicId !== previousImagePublicId
+          ) {
+            try {
+              await deleteImageAPI(previousImagePublicId);
+            } catch (cleanupError) {
+              console.error(
+                "No se pudo eliminar la imagen anterior de la promoción:",
+                cleanupError,
+              );
+            }
+          }
+          setPendingImageFile(null);
+          setPreviewImageUrl(null);
+          setSelectedImageName("");
 
           showAlert(
             mode === "create"
@@ -253,6 +374,16 @@ const PromotionForm = ({
 
           await onSuccess();
         } catch (error) {
+          if (newlyUploadedPublicId) {
+            try {
+              await deleteImageAPI(newlyUploadedPublicId);
+            } catch (cleanupError) {
+              console.error(
+                "No se pudo limpiar la nueva imagen de la promoción:",
+                cleanupError,
+              );
+            }
+          }
           console.error("Error guardando promoción:", error);
           showAlert(getAxiosErrorMessage(error), "error");
         } finally {
@@ -273,335 +404,364 @@ const PromotionForm = ({
 
         return (
           <>
-          <Form id="promotion-form">
-            <FormContainer>
-              <PromotionEditorLayout>
-                <PromotionMainColumn>
-                  <SectionTitle>Datos principales</SectionTitle>
+            <Form id="promotion-form">
+              <PromotionValidationAlert />
+              <FormContainer>
+                <PromotionEditorLayout>
+                  <PromotionMainColumn>
+                    <SectionTitle>Datos principales</SectionTitle>
 
-                  <PromotionImagePanel>
-                    {values.image ? (
-                      <PromotionImagePreview
-                        src={values.image}
-                        alt="Vista previa de la promoción"
+                    <PromotionImagePanel>
+                      {previewImageUrl || values.image ? (
+                        <PromotionImagePreview
+                          src={previewImageUrl || values.image || ""}
+                          alt="Vista previa de la promoción"
+                        />
+                      ) : (
+                        <PromotionImagePlaceholder>
+                          <ImageIcon />
+                          <strong>Imagen de la promoción</strong>
+                          <span>Seleccioná una fotografía</span>
+                        </PromotionImagePlaceholder>
+                      )}
+
+                      <PromotionImageUpload htmlFor="promotion-image">
+                        {previewImageUrl || values.image
+                          ? "Cambiar imagen"
+                          : "Agregar imagen"}
+                      </PromotionImageUpload>
+
+                      <input
+                        id="promotion-image"
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp"
+                        onChange={(event) => {
+                          const file = event.currentTarget.files?.[0];
+                          if (!file) return;
+
+                          if (file.size > 5 * 1024 * 1024) {
+                            showAlert(
+                              "La imagen no puede superar los 5 MB.",
+                              "error",
+                            );
+                            event.currentTarget.value = "";
+                            return;
+                          }
+
+                                                                      
+                                                                                     
+                          setPendingImageFile(file);
+                          setSelectedImageName(file.name);
+                          setPreviewImageUrl(URL.createObjectURL(file));
+                        }}
                       />
-                    ) : (
-                      <PromotionImagePlaceholder>
-                        <Image />
-                        <strong>Imagen de la promoción</strong>
-                        <span>Seleccioná una fotografía</span>
-                      </PromotionImagePlaceholder>
-                    )}
 
-                    <PromotionImageUpload htmlFor="promotion-image">
-                      {values.image ? "Cambiar imagen" : "Agregar imagen"}
-                    </PromotionImageUpload>
+                      {selectedImageName && (
+                        <PromotionSelectedFile title={selectedImageName}>
+                          <span>Archivo seleccionado</span>
+                          <strong>{selectedImageName}</strong>
+                        </PromotionSelectedFile>
+                      )}
 
-                    <input
-                      id="promotion-image"
-                      type="file"
-                      accept="image/png,image/jpeg,image/webp"
-                      onChange={(event) => {
-                        const file = event.currentTarget.files?.[0];
-                        if (!file) return;
+                      <small>
+                        JPG, PNG o WebP · Máximo 5 MB. La imagen se subirá al
+                        guardar.
+                      </small>
+                    </PromotionImagePanel>
 
-                        if (file.size > 5 * 1024 * 1024) {
-                          showAlert(
-                            "La imagen no puede superar los 5 MB.",
-                            "error",
-                          );
-                          setFieldValue("image", "");
-                          event.currentTarget.value = "";
-                          return;
+                    <FormGroup>
+                      <label htmlFor="promotion-name">Nombre</label>
+                      <Field
+                        id="promotion-name"
+                        name="name"
+                        type="text"
+                        placeholder="Ej. Promo Empanadas"
+                        data-capitalize-words="true"
+                      />
+                    </FormGroup>
+
+                    <FormGroup>
+                      <label htmlFor="promotion-price">Precio</label>
+                      <Field
+                        id="promotion-price"
+                        name="price"
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        placeholder="0,00"
+                        onFocus={(event: FocusEvent<HTMLInputElement>) =>
+                          event.target.select()
                         }
+                      />
+                    </FormGroup>
 
-                        const reader = new FileReader();
-                        reader.onload = () =>
-                          setFieldValue("image", String(reader.result || ""));
-                        reader.readAsDataURL(file);
-                      }}
-                    />
+                    <PromotionDescriptionPreview>
+                      <label>Descripción generada</label>
+                      <p>
+                        {generatedDescription ||
+                          "La descripción se completará automáticamente según los grupos y productos seleccionados."}
+                      </p>
+                    </PromotionDescriptionPreview>
 
-                    <small>JPG, PNG o WebP · Máximo 5 MB</small>
-                  </PromotionImagePanel>
+                    {mode === "edit" && (
+                      <PromotionStatusRow>
+                        <div>
+                          <strong>Promoción activa</strong>
+                          <span>Disponible para utilizar en ventas.</span>
+                        </div>
+                        <PromotionStatusSwitch
+                          type="button"
+                          $active={Boolean(values.status)}
+                          role="switch"
+                          aria-checked={Boolean(values.status)}
+                          onClick={() =>
+                            setFieldValue("status", !values.status)
+                          }
+                        >
+                          <span />
+                        </PromotionStatusSwitch>
+                      </PromotionStatusRow>
+                    )}
+                  </PromotionMainColumn>
 
-                  <FormGroup>
-                    <label htmlFor="promotion-name">Nombre</label>
-                    <Field
-                      id="promotion-name"
-                      name="name"
-                      type="text"
-                      placeholder="Ej. Promo Empanadas"
-                      data-capitalize-words="true"
-                    />
-                    <ErrorMessage name="name" component={ErrorText} />
-                  </FormGroup>
+                  <PromotionCompositionColumn>
+                    <div className="composition-heading">
+                      <SectionTitle>Productos incluidos</SectionTitle>
+                      <span>
+                        Definí los grupos y productos de la promoción.
+                      </span>
+                    </div>
 
-                  <FormGroup>
-                    <label htmlFor="promotion-price">Precio</label>
-                    <Field
-                      id="promotion-price"
-                      name="price"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      placeholder="0,00"
-                      onFocus={(event: FocusEvent<HTMLInputElement>) =>
-                        event.target.select()
-                      }
-                    />
-                    <ErrorMessage name="price" component={ErrorText} />
-                  </FormGroup>
+                    <FieldArray name="items">
+                      {({ push, remove }) => (
+                        <ItemsContainer>
+                          {values.items.map((item, index) => {
+                            const search = searchByGroup[index] ?? "";
+                            const category = categoryByGroup[index] ?? "";
 
-                  <PromotionDescriptionPreview>
-                    <label>Descripción generada</label>
-                    <p>
-                      {generatedDescription ||
-                        "La descripción se completará automáticamente según los grupos y productos seleccionados."}
-                    </p>
-                  </PromotionDescriptionPreview>
+                            const filtered = activeProducts.filter(
+                              (product) =>
+                                product.name
+                                  .toLowerCase()
+                                  .includes(search.toLowerCase()) &&
+                                (!category || product.category === category),
+                            );
 
-                  {mode === "edit" && (
-                    <PromotionStatusRow>
-                      <div>
-                        <strong>Promoción activa</strong>
-                        <span>Disponible para utilizar en ventas.</span>
-                      </div>
-                      <PromotionStatusSwitch
-                        type="button"
-                        $active={Boolean(values.status)}
-                        role="switch"
-                        aria-checked={Boolean(values.status)}
-                        onClick={() => setFieldValue("status", !values.status)}
-                      >
-                        <span />
-                      </PromotionStatusSwitch>
-                    </PromotionStatusRow>
-                  )}
-                </PromotionMainColumn>
-
-                <PromotionCompositionColumn>
-                  <div className="composition-heading">
-                    <SectionTitle>Productos incluidos</SectionTitle>
-                    <span>Definí los grupos y productos de la promoción.</span>
-                  </div>
-
-                  <FieldArray name="items">
-                    {({ push, remove }) => (
-                      <ItemsContainer>
-                        {values.items.map((item, index) => {
-                          const search = searchByGroup[index] ?? "";
-                          const category = categoryByGroup[index] ?? "";
-
-                          const filtered = activeProducts.filter(
-                            (product) =>
-                              product.name
-                                .toLowerCase()
-                                .includes(search.toLowerCase()) &&
-                              (!category || product.category === category),
-                          );
-
-                          return (
-                            <PromotionItem key={index}>
-                              <ItemHeader>
-                                <div>
-                                  <span className="group-index">
-                                    GRUPO {index + 1}
-                                  </span>
-                                  <strong>
-                                    {getGroupName(item.product_ids) ||
-                                      "Seleccioná productos"}
-                                  </strong>
-                                </div>
-
-                                <AddItemButton
-                                  type="button"
-                                  onClick={() => {
-                                    const nextIds = Array.from(new Set([
-                                      ...item.product_ids,
-                                      ...filtered.map((product) => product.id),
-                                    ]));
-                                    setFieldValue(`items.${index}.product_ids`, nextIds);
-                                    setFieldValue(`items.${index}.name`, getGroupName(nextIds));
-                                  }}
-                                  disabled={!filtered.length || filtered.every((product) => item.product_ids.includes(product.id))}
-                                >
-                                  <Check /> Seleccionar todos
-                                </AddItemButton>
-
-                                {values.items.length > 1 && (
-                                  <RemoveItemButton
-                                    type="button"
-                                    onClick={() => remove(index)}
-                                    aria-label={`Eliminar grupo ${index + 1}`}
-                                  >
-                                    <Trash />
-                                  </RemoveItemButton>
-                                )}
-                              </ItemHeader>
-
-                              <Field
-                                type="hidden"
-                                name={`items.${index}.name`}
-                              />
-
-                              <GroupControlsRow>
-                                <GroupQuantityControl>
-                                  <label>Cantidad incluida</label>
-                                  <div className="stepper">
-                                    <button
-                                      type="button"
-                                      aria-label="Disminuir cantidad"
-                                      disabled={Number(item.quantity) <= 1}
-                                      onClick={() =>
-                                        setFieldValue(
-                                          `items.${index}.quantity`,
-                                          Math.max(
-                                            1,
-                                            Number(item.quantity) - 1,
-                                          ),
-                                        )
-                                      }
-                                    >
-                                      <Minus />
-                                    </button>
-                                    <strong>{Number(item.quantity)}</strong>
-                                    <button
-                                      type="button"
-                                      aria-label="Aumentar cantidad"
-                                      onClick={() =>
-                                        setFieldValue(
-                                          `items.${index}.quantity`,
-                                          Number(item.quantity) + 1,
-                                        )
-                                      }
-                                    >
-                                      <Plus />
-                                    </button>
+                            return (
+                              <PromotionItem key={index}>
+                                <ItemHeader>
+                                  <div>
+                                    <span className="group-index">
+                                      GRUPO {index + 1}
+                                    </span>
+                                    <strong>
+                                      {getGroupName(item.product_ids) ||
+                                        "Seleccioná productos"}
+                                    </strong>
                                   </div>
-                                </GroupQuantityControl>
 
-                                <GroupProductsHeading>
-                                  <strong>Productos</strong>
-                                  <span>
-                                    {item.product_ids.length} seleccionados
-                                  </span>
-                                </GroupProductsHeading>
-
-                                <ProductToolbar>
-                                  <SearchInput
-                                    type="search"
-                                    placeholder="Buscar producto..."
-                                    value={search}
-                                    onChange={(event) =>
-                                      setSearchByGroup((old) => ({
-                                        ...old,
-                                        [index]: event.target.value,
-                                      }))
-                                    }
-                                  />
-                                  <CategorySelect
-                                    value={category}
-                                    onChange={(event) =>
-                                      setCategoryByGroup((old) => ({
-                                        ...old,
-                                        [index]: event.target.value,
-                                      }))
+                                  <AddItemButton
+                                    type="button"
+                                    onClick={() => {
+                                      const nextIds = Array.from(
+                                        new Set([
+                                          ...item.product_ids,
+                                          ...filtered.map(
+                                            (product) => product.id,
+                                          ),
+                                        ]),
+                                      );
+                                      setFieldValue(
+                                        `items.${index}.product_ids`,
+                                        nextIds,
+                                      );
+                                      setFieldValue(
+                                        `items.${index}.name`,
+                                        getGroupName(nextIds),
+                                      );
+                                    }}
+                                    disabled={
+                                      !filtered.length ||
+                                      filtered.every((product) =>
+                                        item.product_ids.includes(product.id),
+                                      )
                                     }
                                   >
-                                    <option value="">
-                                      Todas las categorías
-                                    </option>
-                                    {categories.map((cat) => (
-                                      <option key={cat} value={cat}>
-                                        {cat}
-                                      </option>
-                                    ))}
-                                  </CategorySelect>
-                                </ProductToolbar>
-                              </GroupControlsRow>
+                                    <CheckIcon /> Seleccionar todos
+                                  </AddItemButton>
 
-                              <ProductSelection>
-                                {filtered.length ? (
-                                  filtered.map((product) => {
-                                    const selected = item.product_ids.includes(
-                                      product.id,
-                                    );
+                                  {values.items.length > 1 && (
+                                    <RemoveItemButton
+                                      type="button"
+                                      onClick={() => remove(index)}
+                                      aria-label={`Eliminar grupo ${index + 1}`}
+                                    >
+                                      <TrashIcon />
+                                    </RemoveItemButton>
+                                  )}
+                                </ItemHeader>
 
-                                    return (
-                                      <ProductOption
-                                        key={product.id}
+                                <Field
+                                  type="hidden"
+                                  name={`items.${index}.name`}
+                                />
+
+                                <GroupControlsRow>
+                                  <GroupQuantityControl>
+                                    <label>Cantidad incluida</label>
+                                    <div className="stepper">
+                                      <button
                                         type="button"
-                                        $selected={selected}
+                                        aria-label="Disminuir cantidad"
+                                        disabled={Number(item.quantity) <= 1}
                                         onClick={() =>
-                                          toggleProduct(
-                                            product.id,
-                                            item.product_ids,
-                                            setFieldValue,
-                                            `items.${index}.product_ids`,
-                                            `items.${index}.name`,
+                                          setFieldValue(
+                                            `items.${index}.quantity`,
+                                            Math.max(
+                                              1,
+                                              Number(item.quantity) - 1,
+                                            ),
                                           )
                                         }
                                       >
-                                        <ProductCheck $selected={selected}>
-                                          {selected && <Check />}
-                                        </ProductCheck>
-                                        <span>{product.name}</span>
-                                      </ProductOption>
-                                    );
-                                  })
-                                ) : (
-                                  <EmptyProductsMessage>
-                                    {activeProducts.length
-                                      ? "No hay coincidencias."
-                                      : "No hay productos activos."}
-                                  </EmptyProductsMessage>
-                                )}
-                              </ProductSelection>
+                                        <MinusIcon />
+                                      </button>
+                                      <strong>{Number(item.quantity)}</strong>
+                                      <button
+                                        type="button"
+                                        aria-label="Aumentar cantidad"
+                                        onClick={() =>
+                                          setFieldValue(
+                                            `items.${index}.quantity`,
+                                            Number(item.quantity) + 1,
+                                          )
+                                        }
+                                      >
+                                        <PlusIcon />
+                                      </button>
+                                    </div>
+                                  </GroupQuantityControl>
 
-                              <ErrorMessage
-                                name={`items.${index}.product_ids`}
-                                component={ErrorText}
-                              />
-                            </PromotionItem>
-                          );
-                        })}
+                                  <GroupProductsHeading>
+                                    <strong>Productos</strong>
+                                    <span>
+                                      {item.product_ids.length} seleccionados
+                                    </span>
+                                  </GroupProductsHeading>
 
-                        <AddItemButton
-                          type="button"
-                          onClick={() =>
-                            push({ name: "", quantity: 1, product_ids: [] })
-                          }
-                        >
-                          <Plus /> Agregar grupo
-                        </AddItemButton>
-                      </ItemsContainer>
-                    )}
-                  </FieldArray>
-                </PromotionCompositionColumn>
-              </PromotionEditorLayout>
-            </FormContainer>
-          </Form>
-          <ModalForm
-            isOpen={Boolean(duplicateWarning)}
-            title="Promoción similar encontrada"
-            description="Ya existe una promoción con un nombre o composición parecida."
-            icon={<Warning />}
-            size="small"
-            onClose={() => setDuplicateWarning(null)}
-            footerActions={
-              <button type="button" onClick={confirmDuplicatePromotion} disabled={savingDuplicate}>
-                {savingDuplicate ? "Creando..." : "Crear de todas formas"}
-              </button>
-            }
-          >
-            {duplicateWarning && (
-              <p>
-                Ya existe <strong>{duplicateWarning.name}</strong> ({duplicateWarning.status}).
-                {" "}{duplicateWarning.reason}. ¿Querés crearla de todas formas?
-              </p>
-            )}
-          </ModalForm>
+                                  <ProductToolbar>
+                                    <SearchInput
+                                      type="search"
+                                      placeholder="Buscar producto..."
+                                      value={search}
+                                      onChange={(event) =>
+                                        setSearchByGroup((old) => ({
+                                          ...old,
+                                          [index]: event.target.value,
+                                        }))
+                                      }
+                                    />
+                                    <CategorySelect
+                                      value={category}
+                                      onChange={(event) =>
+                                        setCategoryByGroup((old) => ({
+                                          ...old,
+                                          [index]: event.target.value,
+                                        }))
+                                      }
+                                    >
+                                      <option value="">
+                                        Todas las categorías
+                                      </option>
+                                      {categories.map((cat) => (
+                                        <option key={cat} value={cat}>
+                                          {cat}
+                                        </option>
+                                      ))}
+                                    </CategorySelect>
+                                  </ProductToolbar>
+                                </GroupControlsRow>
+
+                                <ProductSelection>
+                                  {filtered.length ? (
+                                    filtered.map((product) => {
+                                      const selected =
+                                        item.product_ids.includes(product.id);
+
+                                      return (
+                                        <ProductOption
+                                          key={product.id}
+                                          type="button"
+                                          $selected={selected}
+                                          onClick={() =>
+                                            toggleProduct(
+                                              product.id,
+                                              item.product_ids,
+                                              setFieldValue,
+                                              `items.${index}.product_ids`,
+                                              `items.${index}.name`,
+                                            )
+                                          }
+                                        >
+                                          <ProductCheck $selected={selected}>
+                                            {selected && <CheckIcon />}
+                                          </ProductCheck>
+                                          <span>{product.name}</span>
+                                        </ProductOption>
+                                      );
+                                    })
+                                  ) : (
+                                    <EmptyProductsMessage>
+                                      {activeProducts.length
+                                        ? "No hay coincidencias."
+                                        : "No hay productos activos."}
+                                    </EmptyProductsMessage>
+                                  )}
+                                </ProductSelection>
+                              </PromotionItem>
+                            );
+                          })}
+
+                          <AddItemButton
+                            type="button"
+                            onClick={() =>
+                              push({ name: "", quantity: 1, product_ids: [] })
+                            }
+                          >
+                            <PlusIcon /> Agregar grupo
+                          </AddItemButton>
+                        </ItemsContainer>
+                      )}
+                    </FieldArray>
+                  </PromotionCompositionColumn>
+                </PromotionEditorLayout>
+              </FormContainer>
+            </Form>
+            <ModalForm
+              isOpen={Boolean(duplicateWarning)}
+              title="Promoción similar encontrada"
+              description="Ya existe una promoción con un nombre o composición parecida."
+              icon={<WarningIcon />}
+              size="small"
+              onClose={() => setDuplicateWarning(null)}
+              footerActions={
+                <button
+                  type="button"
+                  onClick={confirmDuplicatePromotion}
+                  disabled={savingDuplicate}
+                >
+                  {savingDuplicate ? "Creando..." : "Crear de todas formas"}
+                </button>
+              }
+            >
+              {duplicateWarning && (
+                <p>
+                  Ya existe <strong>{duplicateWarning.name}</strong> (
+                  {duplicateWarning.status}). {duplicateWarning.reason}. ¿Querés
+                  crearla de todas formas?
+                </p>
+              )}
+            </ModalForm>
           </>
         );
       }}

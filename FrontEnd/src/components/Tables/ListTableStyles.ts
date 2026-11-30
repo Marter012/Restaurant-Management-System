@@ -1,9 +1,9 @@
 import styled from "styled-components";
 import { caramelButtonStyles } from "../Utils/ButtonStyles.ts";
 
-// =========================================================
-// CONTENEDOR GENERAL
-// =========================================================
+                                                            
+                     
+                                                            
 
 export const CardTable = styled.div`
   width: 100%;
@@ -49,9 +49,9 @@ export const CardTable = styled.div`
   }
 `;
 
-// =========================================================
-// CABECERA GENERAL
-// =========================================================
+                                                            
+                   
+                                                            
 
 export const TableHeader = styled.div<{ $columns: number }>`
   display: grid;
@@ -109,10 +109,10 @@ export const TableHeader = styled.div<{ $columns: number }>`
   }
 `;
 
-// =========================================================
-// CABECERA DE COMANDAS
-// Mantiene la misma identidad visual, con columnas flexibles.
-// =========================================================
+                                                            
+                       
+                                                              
+                                                            
 
 export const OrdersTableHeader = styled(TableHeader)`
   grid-template-columns: 0.55fr 1fr 1.2fr 0.75fr 0.9fr 0.95fr 0.7fr 0.55fr 1fr;
@@ -124,9 +124,9 @@ export const OrdersTableHeader = styled(TableHeader)`
   }
 `;
 
-// =========================================================
-// CONTENEDOR DE FILAS
-// =========================================================
+                                                            
+                      
+                                                            
 
 export const ContainerRows = styled.div`
   width: 100%;
@@ -149,16 +149,16 @@ export const ContainerRows = styled.div`
   box-sizing: border-box;
 
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-color: var(--color-border-strong) rgb(from var(--color-surface) r g b / 0);
 
   @media (max-width: 600px) {
     padding: 4px;
   }
 `;
 
-// =========================================================
-// FILA GENERAL
-// =========================================================
+                                                            
+               
+                                                            
 
 export const TableRow = styled.div<{ $columns: number }>`
   position: relative;
@@ -176,7 +176,7 @@ export const TableRow = styled.div<{ $columns: number }>`
   margin: 4px 0;
   padding: 15px 14px;
 
-  border: 1px solid transparent;
+  border: 1px solid rgb(from var(--color-surface) r g b / 0);
   border-radius: var(--radius-sm);
 
   background: var(--color-surface);
@@ -187,7 +187,7 @@ export const TableRow = styled.div<{ $columns: number }>`
 
   box-sizing: border-box;
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     background-color var(--transition-normal),
@@ -313,9 +313,9 @@ export const TableRow = styled.div<{ $columns: number }>`
   }
 `;
 
-// =========================================================
-// BOTONES GENERALES DE TABLA
-// =========================================================
+                                                            
+                             
+                                                            
 
 export const TableButton = styled.button`
   display: inline-flex;
@@ -342,7 +342,7 @@ export const TableButton = styled.button`
   white-space: nowrap;
   cursor: pointer;
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     background-color var(--transition-normal),

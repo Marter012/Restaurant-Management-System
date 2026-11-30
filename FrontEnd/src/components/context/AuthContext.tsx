@@ -60,22 +60,22 @@ export const AuthProvider = ({
         password
       );
 
-      // Access token solamente en memoria
+                                          
       setAccessTokenState(data.access_token);
       setAccessToken(data.access_token);
 
-      // Refresh token solamente durante la sesión/pestaña
+                                                          
       sessionStorage.setItem(
         "refresh_token",
         data.refresh_token
       );
 
-      // Obtener información del usuario autenticado
+                                                    
       const currentUser = await getMe();
 
       setUser(currentUser);
     } catch (error) {
-      // Si el login falla, limpiamos cualquier token
+                                                     
       setAccessTokenState(null);
       setAccessToken(null);
       setUser(null);

@@ -1,8 +1,12 @@
-import CardLoading from "../../../components/CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../../../components/ProcessingOverlay/ProcessingOverlay.tsx";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../store/store.ts";
-import { ArrowsClockwise, MagnifyingGlass, ShoppingBag } from "@phosphor-icons/react";
+import {
+  ArrowsClockwiseIcon,
+  MagnifyingGlassIcon,
+  ShoppingBagIcon
+} from "@phosphor-icons/react";
 import { api } from "../../../services/api.ts";
 import { ContainerPage } from "../PageStyles.ts";
 import PageHeader from "../../../components/PageHeaders/PageHeaders.tsx";
@@ -85,7 +89,7 @@ export default function OnlineOrders() {
     window.addEventListener("online-order-notification", refreshOnlineOrders);
     return () => window.removeEventListener("online-order-notification", refreshOnlineOrders);
   }, [load]);
-  // El selector global de fecha (CashStatus) también determina el día visible.
+                                                                               
   const filteredOrders = useMemo(
     () => orders.filter((order) => {
       if (!order.created_at) return false;
@@ -167,7 +171,7 @@ export default function OnlineOrders() {
     <ContainerPage>
       <PageHeader
         title="Pedidos online"
-        description={`Compras recibidas desde el Store para el día ${selectedDay} y su estado de pago y preparación.`}
+        description={`Compras recibidas desde la tienda Online para el día ${selectedDay} y su estado de pago y preparación.`}
       />
       <OnlineOrdersWrap>
         <header>
@@ -181,11 +185,11 @@ export default function OnlineOrders() {
             </span>
           </div>
           <button type="button" onClick={() => void load()} disabled={loading}>
-            <ArrowsClockwise /> Actualizar
+            <ArrowsClockwiseIcon /> Actualizar
           </button>
         </header>
         <label className="search" htmlFor="online-orders-search">
-          <MagnifyingGlass aria-hidden="true" />
+          <MagnifyingGlassIcon aria-hidden="true" />
           <input
             id="online-orders-search"
             type="search"
@@ -197,12 +201,12 @@ export default function OnlineOrders() {
         </label>
         {error && <p role="alert">{error}</p>}
         {loading ? (
-          <CardLoading icon={<ShoppingBag />} text="Cargando pedidos online..." />
+          <ProcessingOverlay title="Cargando pedidos online" message="Estamos obteniendo los pedidos disponibles." />
         ) : visibleOrders.length === 0 ? (
           <div className="empty">
-            <ShoppingBag />
+            <ShoppingBagIcon />
             <h3>{searchTerm.trim() ? "No se encontraron pedidos" : "No hay pedidos online para el día seleccionado"}</h3>
-            <p>{searchTerm.trim() ? "Probá con otro nombre o número de pedido." : "Las compras pagadas desde el Store aparecerán acá."}</p>
+            <p>{searchTerm.trim() ? "Probá con otro nombre o número de pedido." : "Las compras pagadas desde la tienda Online aparecerán acá."}</p>
           </div>
         ) : (
           <OnlineOrderGrid>

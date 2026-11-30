@@ -1,6 +1,6 @@
 import styled from "styled-components";
 
-/* CONTENEDOR */
+                
 
 export const OrderOptions = styled.div`
   display: grid;
@@ -18,7 +18,7 @@ export const OrderOptions = styled.div`
 
   color: var(--color-text-secondary);
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-color: var(--color-border-strong) rgb(from var(--color-surface) r g b / 0);
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -41,7 +41,7 @@ export const OrderOptions = styled.div`
   }
 `;
 
-/* RESUMEN */
+             
 
 export const OrderOverview = styled.div`
   grid-column: 1 / -1;
@@ -77,9 +77,9 @@ export const OverviewCard = styled.div<{
     $status === "paid"
       ? "var(--color-success-soft)"
       : $status === "partially_paid"
-        ? "var(--color-partial-soft)"
+        ? "var(--color-warning-soft)"
         : $status === "pending"
-          ? "var(--color-pending-soft)"
+          ? "var(--color-warning-soft)"
           : $status === "cancelled"
             ? "var(--color-danger-soft)"
             : $tone === "active"
@@ -94,9 +94,9 @@ export const OverviewCard = styled.div<{
     $status === "paid"
       ? "var(--color-success)"
       : $status === "partially_paid"
-        ? "var(--color-partial)"
+        ? "var(--color-warning)"
         : $status === "pending"
-          ? "var(--color-pending)"
+          ? "var(--color-warning)"
           : $status === "cancelled"
             ? "var(--color-danger)"
             : $tone === "active"
@@ -116,7 +116,7 @@ export const OverviewCard = styled.div<{
           : "var(--color-border)"};
 
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     background var(--transition-normal),
@@ -126,7 +126,7 @@ export const OverviewCard = styled.div<{
 
   &:hover {
     border-color: var(--color-border-strong);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transform: translateY(-2px);
   }
 
@@ -202,7 +202,7 @@ export const OverviewContent = styled.div`
   }
 `;
 
-/* ESTADOS */
+             
 
 export const OrderStatus = styled.span<{ $active: boolean }>`
   display: inline-flex;
@@ -243,11 +243,11 @@ export const PaymentStatusBadge = styled.span<{ $status: string }>`
       case "paid":
         return "var(--color-success-soft)";
       case "partial":
-        return "var(--color-partial-soft)";
+        return "var(--color-warning-soft)";
       case "cancelled":
         return "var(--color-danger-soft)";
       default:
-        return "var(--color-pending-soft)";
+        return "var(--color-warning-soft)";
     }
   }};
 
@@ -256,11 +256,11 @@ export const PaymentStatusBadge = styled.span<{ $status: string }>`
       case "paid":
         return "var(--color-success)";
       case "partial":
-        return "var(--color-partial)";
+        return "var(--color-warning)";
       case "cancelled":
         return "var(--color-danger)";
       default:
-        return "var(--color-pending)";
+        return "var(--color-warning)";
     }
   }};
 
@@ -268,7 +268,7 @@ export const PaymentStatusBadge = styled.span<{ $status: string }>`
   font-weight: 800;
 `;
 
-/* SECCIONES */
+               
 
 export const DetailSection = styled.section`
   display: flex;
@@ -281,7 +281,7 @@ export const DetailSection = styled.section`
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   @media (max-width: 600px) {
     gap: 9px;
@@ -331,7 +331,7 @@ export const SectionHeader = styled.div<{ $secondary?: boolean }>`
   }
 `;
 
-/* PRODUCTOS Y EXTRAS */
+                        
 
 export const OrderItemList = styled.div`
   display: flex;
@@ -353,7 +353,7 @@ export const OrderItemCard = styled.article`
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     background var(--transition-normal),
@@ -363,7 +363,7 @@ export const OrderItemCard = styled.article`
   &:hover {
     border-color: var(--color-border-strong);
     background: var(--color-surface-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   @media (max-width: 600px) {
@@ -444,7 +444,7 @@ export const OrderItemHeading = styled.div`
   }
 `;
 
-/* METADATOS */
+               
 
 export const ItemMetadata = styled.div`
   display: flex;
@@ -484,7 +484,7 @@ export const ItemMetadata = styled.div`
   }
 `;
 
-/* INGREDIENTES */
+                  
 
 export const ItemChips = styled.div`
   display: flex;
@@ -523,7 +523,7 @@ export const ItemChip = styled.span<{ $removed?: boolean }>`
   }
 `;
 
-/* PAGOS */
+           
 
 export const DetailList = styled.div`
   display: flex;
@@ -615,7 +615,7 @@ export const PaymentIcon = styled.span<{ $type: string }>`
   }};
 `;
 
-/* DESCUENTOS Y OBSERVACIONES */
+                                
 
 export const DiscountBadge = styled.strong`
   padding: 5px 10px;
@@ -642,7 +642,7 @@ export const ObservationContent = styled.p`
   overflow-wrap: anywhere;
 `;
 
-/* ESTADO VACÍO */
+                  
 
 export const EmptyOrderDetail = styled.div`
   display: flex;

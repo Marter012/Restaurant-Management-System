@@ -1,9 +1,9 @@
 import styled, { css } from "styled-components";
 
-// =========================================================
-// BOTÓN PRINCIPAL Y ESTADOS
-// Se aplica únicamente cuando se importa y se utiliza.
-// =========================================================
+                                                            
+                            
+                                                       
+                                                            
 
 export const caramelButtonStyles = css`
   background: var(--color-primary);
@@ -16,8 +16,8 @@ export const caramelButtonStyles = css`
   }
 
   &:active:not(:disabled) {
-    background: var(--color-sidebar-deep);
-    border-color: var(--color-sidebar-deep);
+    background: var(--color-primary-hover);
+    border-color: var(--color-primary-hover);
   }
 `;
 
@@ -25,9 +25,8 @@ export const ActionButton = styled.button`
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  min-width: 30%;
   min-height: 46px;
-  padding: 0 19px;
   border: 1px solid var(--color-primary);
   border-radius: var(--radius-md);
   background: var(--color-primary);
@@ -44,7 +43,7 @@ export const ActionButton = styled.button`
   &:hover:not(:disabled) {
     background: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transform: translateY(-1px);
   }
 
@@ -61,7 +60,7 @@ export const ActionButton = styled.button`
     background: var(--color-accent);
     border-color: var(--color-accent);
     color: var(--color-white);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
     &:hover:not(:disabled) {
       background: var(--color-primary-hover);
@@ -105,7 +104,7 @@ export const StatusButton = styled.button`
   justify-content: center;
   min-height: 46px;
   padding: 0 19px;
-  border: 1px solid transparent;
+  border: 1px solid rgb(from var(--color-surface) r g b / 0);
   border-radius: var(--radius-md);
   color: var(--color-white);
   font-size: var(--font-size-sm);

@@ -1,4 +1,23 @@
-import { CalendarBlank, User, Coins, CheckCircle, CreditCard, Truck, Package, Wallet, PlusCircle, ChatCircleDots, Money, ArrowsLeftRight, QrCode, Percent, ForkKnife, Hamburger, Wine, Gift } from "@phosphor-icons/react";
+import {
+  CalendarBlankIcon,
+  UserIcon,
+  CoinsIcon,
+  CheckCircleIcon,
+  CreditCardIcon,
+  TruckIcon,
+  PackageIcon,
+  WalletIcon,
+  PlusCircleIcon,
+  ChatCircleDotsIcon,
+  MoneyIcon,
+  ArrowsLeftRightIcon,
+  QrCodeIcon,
+  PercentIcon,
+  ForkKnifeIcon,
+  HamburgerIcon,
+  WineIcon,
+  GiftIcon
+} from "@phosphor-icons/react";
 
 import type { IOrder } from "../../../interfaces/Order.ts";
 
@@ -52,12 +71,12 @@ const paymentNames: Record<string, string> = {
 };
 
 const paymentIcons = {
-  cash: <Money />,
-  transfer: <ArrowsLeftRight />,
-  qr: <QrCode />,
-  debit: <CreditCard />,
-  debit_card: <CreditCard />,
-  mercado_pago: <Wallet />,
+  cash: <MoneyIcon />,
+  transfer: <ArrowsLeftRightIcon />,
+  qr: <QrCodeIcon />,
+  debit: <CreditCardIcon />,
+  debit_card: <CreditCardIcon />,
+  mercado_pago: <WalletIcon />,
 };
 
 const paymentStatusNames: Record<string, string> = {
@@ -105,7 +124,7 @@ export default function ModalOrderOptions({ order }: Props) {
       <OrderOverview>
         <OverviewCard $tone={order.customer_name?.trim() ? "complete" : "missing"}>
           <OverviewIcon $type="customer">
-            <User />
+            <UserIcon />
           </OverviewIcon>
           <OverviewContent>
             <span>Cliente</span>
@@ -115,7 +134,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
         <OverviewCard $tone={Number(order.total_price) > 0 ? "complete" : "missing"}>
           <OverviewIcon $type="total">
-            <Coins />
+            <CoinsIcon />
           </OverviewIcon>
           <OverviewContent>
             <span>Total</span>
@@ -125,7 +144,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
         <OverviewCard $tone={order.status ? "active" : "missing"}>
           <OverviewIcon $type="status">
-            <CheckCircle />
+            <CheckCircleIcon />
           </OverviewIcon>
           <OverviewContent>
             <span>Estado</span>
@@ -137,7 +156,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
         <OverviewCard $status={order.status_payment} $tone={!order.status_payment ? "missing" : undefined}>
           <OverviewIcon $type="payment">
-            <CreditCard />
+            <CreditCardIcon />
           </OverviewIcon>
           <OverviewContent >
             <span>Pago</span>
@@ -152,7 +171,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
         <OverviewCard $tone={order.delivery_time?.trim() ? "complete" : "missing"}>
           <OverviewIcon $type="delivery">
-            <Truck />
+            <TruckIcon />
           </OverviewIcon>
           <OverviewContent>
             <span>Entrega</span>
@@ -164,7 +183,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
         <OverviewCard $tone={createdAt !== "—" ? "complete" : "missing"}>
           <OverviewIcon $type="date">
-            <CalendarBlank />
+            <CalendarBlankIcon />
           </OverviewIcon>
           <OverviewContent>
             <span>Creada</span>
@@ -175,7 +194,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
       <DetailSection>
         <SectionHeader>
-          <Package />
+          <PackageIcon />
           <h3>Productos de la comanda</h3>
         </SectionHeader>
 
@@ -204,9 +223,9 @@ export default function ModalOrderOptions({ order }: Props) {
                         alt={item.name || "Producto"}
                       />
                     ) : isPromotion ? (
-                      <Gift />
+                      <GiftIcon />
                     ) : (
-                      <Hamburger />
+                      <HamburgerIcon />
                     )}
                   </OrderItemImage>
 
@@ -226,7 +245,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
                     <ItemMetadata>
                       <span>
-                        <ForkKnife />
+                        <ForkKnifeIcon />
                         {item.quantity}{" "}
                         {item.quantity === 1 ? "unidad" : "unidades"}
                       </span>
@@ -238,7 +257,7 @@ export default function ModalOrderOptions({ order }: Props) {
                     {item.garnish && (
                       <ItemMetadata>
                         <span>
-                          <ForkKnife />
+                          <ForkKnifeIcon />
                           Guarnición: {item.garnish}
                         </span>
                       </ItemMetadata>
@@ -306,7 +325,7 @@ export default function ModalOrderOptions({ order }: Props) {
         {extraItems.length > 0 && (
           <>
             <SectionHeader $secondary>
-              <PlusCircle />
+              <PlusCircleIcon />
               <h3>Extras</h3>
             </SectionHeader>
 
@@ -326,7 +345,7 @@ export default function ModalOrderOptions({ order }: Props) {
                       {extraImage ? (
                         <img src={extraImage} alt={extra.name} />
                       ) : (
-                        <Wine />
+                        <WineIcon />
                       )}
                     </OrderItemImage>
 
@@ -354,7 +373,7 @@ export default function ModalOrderOptions({ order }: Props) {
 
       <DetailSection>
         <SectionHeader>
-          <Wallet />
+          <WalletIcon />
           <h3>Información y pagos</h3>
         </SectionHeader>
 
@@ -382,7 +401,7 @@ export default function ModalOrderOptions({ order }: Props) {
                 <PaymentIcon $type={payment.method_payment}>
                   {paymentIcons[
                     payment.method_payment as keyof typeof paymentIcons
-                  ] ?? <CreditCard />}
+                  ] ?? <CreditCardIcon />}
                 </PaymentIcon>
                 {paymentNames[payment.method_payment] ??
                   payment.method_payment}
@@ -395,7 +414,7 @@ export default function ModalOrderOptions({ order }: Props) {
             <DetailRow>
               <span className="payment-method">
                 <PaymentIcon $type="discount">
-                  <Percent />
+                  <PercentIcon />
                 </PaymentIcon>
                 Descuento
               </span>
@@ -410,7 +429,7 @@ export default function ModalOrderOptions({ order }: Props) {
           <DetailRow>
             <span className="payment-method">
               <PaymentIcon $type="date">
-                <CalendarBlank />
+                <CalendarBlankIcon />
               </PaymentIcon>
               Fecha de creación
             </span>
@@ -421,7 +440,7 @@ export default function ModalOrderOptions({ order }: Props) {
         {order.observations ? (
           <>
             <SectionHeader $secondary>
-              <ChatCircleDots />
+              <ChatCircleDotsIcon />
               <h3>Observaciones</h3>
             </SectionHeader>
             <ObservationContent>

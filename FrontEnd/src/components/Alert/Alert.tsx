@@ -1,6 +1,10 @@
 import { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle, XCircle, X } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  XCircleIcon,
+  XIcon
+} from "@phosphor-icons/react";
 
 import {
   AlertContainer,
@@ -47,7 +51,7 @@ const Alert = ({
       role="alert"
     >
       <AlertIcon>
-        {type === "success" ? <CheckCircle /> : <XCircle />}
+        {type === "success" ? <CheckCircleIcon /> : <XCircleIcon />}
       </AlertIcon>
 
       <AlertMessage>{message}</AlertMessage>
@@ -57,7 +61,7 @@ const Alert = ({
         onClick={onClose}
         aria-label="Cerrar alerta"
       >
-        <X />
+        <XIcon />
       </CloseButton>
     </AlertContainer>,
     document.body,

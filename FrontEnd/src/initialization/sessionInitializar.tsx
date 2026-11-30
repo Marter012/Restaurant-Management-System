@@ -45,8 +45,8 @@ const SessionInitializer = ({ children }: SessionInitializerProps) => {
           return;
         }
 
-        // Consulta real al servidor. Si el access token venció entre tanto,
-        // el interceptor intenta renovarlo antes de repetir /auth/me.
+                                                                            
+                                                                      
         const user = await getMe(true);
         if (!mounted) return;
 
@@ -62,8 +62,8 @@ const SessionInitializer = ({ children }: SessionInitializerProps) => {
         console.error("Error verificando la sesión:", error);
         if (!mounted) return;
 
-        // Un error de red no debe destruir los tokens. Si el servidor rechazó
-        // la autenticación, el interceptor ya habrá intentado renovar.
+                                                                              
+                                                                       
         const status = error?.response?.status;
         const transientRefreshFailure = Boolean(error?.authRefreshTransient);
         if ((status === 401 || status === 403) && !transientRefreshFailure) {

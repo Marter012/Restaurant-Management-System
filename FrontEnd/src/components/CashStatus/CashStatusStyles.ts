@@ -19,7 +19,7 @@ interface ShiftChoiceProps {
   $selected: boolean;
 }
 
-// Diseño base para el panel lateral de escritorio (ancho disponible aproximado: 222px).
+                                                                                        
 export const CashStatusContainer = styled.div`
   position: relative;
   display: block;
@@ -43,7 +43,7 @@ export const CashHeader = styled.div`
   border: 1px solid var(--color-border);
   border-radius: 17px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   cursor: pointer;
 
   @media (max-width: 1000px) {
@@ -67,7 +67,7 @@ export const CashHeader = styled.div`
     border-radius: 12px;
   }
 
-  /* Celular: fecha, turnos y estado en una sola línea. */
+                                                          
   @media (max-width: 620px) {
     [data-view-mode="auto"] & {
       grid-template-columns: auto auto auto;
@@ -124,10 +124,10 @@ export const DateButton = styled.button<{ $active?: boolean }>`
   min-width: 0;
   padding: 5px 7px;
   border: 1px solid
-    ${({ $active }) => ($active ? "var(--color-accent)" : "transparent")};
+    ${({ $active }) => ($active ? "var(--color-accent)" : "rgb(from var(--color-surface) r g b / 0)")};
   border-radius: 12px;
   background: ${({ $active }) =>
-    $active ? "var(--color-surface-muted)" : "transparent"};
+    $active ? "var(--color-surface-muted)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: var(--color-text);
   text-align: left;
   cursor: pointer;
@@ -476,7 +476,7 @@ export const ShiftToggle = styled.div`
     padding: 0;
     border: 0;
     border-radius: 0;
-    background: transparent;
+    background: rgb(from var(--color-surface) r g b / 0);
     pointer-events: auto;
   }
 
@@ -491,10 +491,10 @@ export const ShiftChoice = styled.button<ShiftChoiceProps>`
   min-height: 36px;
   padding: 7px 8px;
   border: 1px solid
-    ${({ $selected }) => ($selected ? "var(--color-primary)" : "transparent")};
+    ${({ $selected }) => ($selected ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)")};
   border-radius: 9px;
   background: ${({ $selected }) =>
-    $selected ? "var(--color-primary)" : "transparent"};
+    $selected ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: ${({ $selected }) =>
     $selected ? "var(--color-surface)" : "var(--color-text)"};
   font-family: var(--font-family-base);
@@ -629,9 +629,9 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
   border: 1px solid
     ${({ $status }) =>
       $status === "open"
-        ? "color-mix(in srgb, var(--color-success) 28%, transparent)"
+        ? "color-mix(in srgb, var(--color-success) 28%, rgb(from var(--color-surface) r g b / 0))"
         : $status === "closed"
-          ? "color-mix(in srgb, var(--color-danger) 28%, transparent)"
+          ? "color-mix(in srgb, var(--color-danger) 28%, rgb(from var(--color-surface) r g b / 0))"
           : "var(--color-border)"};
   border-radius: 10px;
   background: ${({ $status }) =>
@@ -680,7 +680,7 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
       min-height: 16px;
       padding: 2px;
       border: 0;
-      background: transparent;
+      background: rgb(from var(--color-surface) r g b / 0);
 
       .cash-icon,
       .cash-copy {
@@ -699,7 +699,7 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
     min-height: 16px;
     padding: 2px;
     border: 0;
-    background: transparent;
+    background: rgb(from var(--color-surface) r g b / 0);
 
     .cash-icon,
     .cash-copy {
@@ -724,9 +724,9 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
       border: 1px solid
         ${({ $status }) =>
           $status === "open"
-            ? "color-mix(in srgb, var(--color-success) 28%, transparent)"
+            ? "color-mix(in srgb, var(--color-success) 28%, rgb(from var(--color-surface) r g b / 0))"
             : $status === "closed"
-              ? "color-mix(in srgb, var(--color-danger) 28%, transparent)"
+              ? "color-mix(in srgb, var(--color-danger) 28%, rgb(from var(--color-surface) r g b / 0))"
               : "var(--color-border)"};
       border-radius: 7px;
       background: ${({ $status }) =>
@@ -773,9 +773,9 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
     border: 1px solid
       ${({ $status }) =>
         $status === "open"
-          ? "color-mix(in srgb, var(--color-success) 28%, transparent)"
+          ? "color-mix(in srgb, var(--color-success) 28%, rgb(from var(--color-surface) r g b / 0))"
           : $status === "closed"
-            ? "color-mix(in srgb, var(--color-danger) 28%, transparent)"
+            ? "color-mix(in srgb, var(--color-danger) 28%, rgb(from var(--color-surface) r g b / 0))"
             : "var(--color-border)"};
     border-radius: 7px;
     background: ${({ $status }) =>
@@ -818,7 +818,7 @@ export const CashStateBadge = styled.div<{ $status: CashStatusType }>`
     min-height: 18px;
     padding: 0;
     border: 0;
-    background: transparent;
+    background: rgb(from var(--color-surface) r g b / 0);
 
     .cash-icon, .cash-copy small, > span:last-child { display: none; }
 
@@ -847,7 +847,7 @@ export const CashStatusOverlay = styled.div`
   position: fixed;
   inset: 0;
   z-index: 2147483645;
-  background: color-mix(in srgb, var(--color-sidebar-deep) 24%, transparent);
+  background: color-mix(in srgb, var(--color-primary-hover) 24%, rgb(from var(--color-surface) r g b / 0));
   backdrop-filter: blur(2px);
 `;
 
@@ -860,7 +860,7 @@ export const Dropdown = styled.div<DropdownProps>`
   border-radius: 20px;
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: 0 24px 64px var(--modal-shadow);
+  box-shadow: 0 24px 64px 0 16px 40px rgb(from var(--color-text) r g b / 0.12);
   @media (max-width: 620px) {
     &[data-view-mode="auto"] {
       grid-template-columns: 1fr;
@@ -967,10 +967,10 @@ export const CalendarDay = styled.button<CalendarDayProps>`
         ? "var(--color-primary)"
         : $today
           ? "var(--color-accent)"
-          : "transparent"};
+          : "rgb(from var(--color-surface) r g b / 0)"};
   border-radius: 11px;
   background: ${({ $selected }) =>
-    $selected ? "var(--color-primary)" : "transparent"};
+    $selected ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: ${({ $selected, $currentMonth }) =>
     $selected
       ? "var(--color-surface)"

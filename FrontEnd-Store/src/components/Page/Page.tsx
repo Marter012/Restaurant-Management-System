@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { PageContainer } from "./Page.styles.ts";
+import { PageContainer } from "./PageStyles.ts";
 import type { StoreView } from "../BottomNavigation/BottomNavigation.tsx";
 import { HeroSection } from "../HeroSection/HeroSection.tsx";
 import { StoreHeader } from "../StoreHeader/StoreHeader.tsx";
@@ -80,6 +80,7 @@ export const Page = ({
         )}
         {store?.configuration?.show_promotions && (
           <Promotions
+            products={products}
             items={promotions
               .filter((item) => item.status !== false && item.featured)
               .slice(0, 3)}
@@ -101,6 +102,7 @@ export const Page = ({
 
     {activeView === "promotions" && (
       <Promotions
+        products={products}
         items={promotions.filter((item) => item.status !== false)}
         onSelect={onSelectPromotion}
       />

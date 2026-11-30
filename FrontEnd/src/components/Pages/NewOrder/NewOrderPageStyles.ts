@@ -1,14 +1,5 @@
 import styled from "styled-components";
 
-export const NewOrderPageShell = styled.section`
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  width: 100%;
-  min-width: 0;
-  min-height: calc(100dvh - 150px);
-`;
-
 
 export const NewOrderPageContent = styled.div`
   width: 100%;
@@ -17,8 +8,6 @@ export const NewOrderPageContent = styled.div`
   height: auto;
   overflow: visible;
   box-sizing: border-box;
-
-  /* Contenedor del formulario: no debe recortar el panel sticky. */
   > div {
     display: flex;
     flex-direction: column;
@@ -30,7 +19,7 @@ export const NewOrderPageContent = styled.div`
     box-sizing: border-box;
   }
 
-  /* Estructura móvil original. */
+                                  
   main {
     display: block;
     width: 100%;
@@ -59,13 +48,12 @@ export const NewOrderPageContent = styled.div`
     }
   }
 
-
-  /* Tablet: selector para alternar entre catálogo y detalle. */
+                                                                
   @media (min-width: 768px) and (max-width: 1023px) {
     padding: 10px;
   }
 
-  /* Móvil: una pestaña visible por vez, sin sticky ni scroll anidado. */
+                                                                         
   @media (max-width: 1023px) {
     height: auto;
     min-height: 0;
@@ -98,7 +86,6 @@ export const NewOrderPageContent = styled.div`
       }
     }
   }
-
 `;
 
 export const NewOrderPageFooter = styled.footer`

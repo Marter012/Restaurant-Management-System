@@ -13,8 +13,8 @@ export const LoginContainer = styled.main`
 
   background-color: var(--color-background);
   background-image:
-    radial-gradient(circle at 15% 20%, var(--color-primary-soft), transparent 35%),
-    radial-gradient(circle at 85% 80%, var(--color-surface-muted), transparent 35%);
+    radial-gradient(circle at 15% 20%, var(--color-primary-soft), rgb(from var(--color-surface) r g b / 0) 35%),
+    radial-gradient(circle at 85% 80%, var(--color-surface-muted), rgb(from var(--color-surface) r g b / 0) 35%);
 
   position: relative;
   overflow: hidden;
@@ -43,7 +43,7 @@ export const LoginCard = styled.div`
   background: var(--color-surface);
   border: 1px solid var(--color-primary-soft);
   border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   text-align: center;
   backdrop-filter: blur(4px);
@@ -64,12 +64,12 @@ export const LoginLogo = styled.div`
   justify-content: center;
 
   border-radius: 50%;
-  background: var(--color-partial-soft);
+  background: var(--color-warning-soft);
   color: var(--color-primary);
 
   font-size: 24px;
   font-weight: 800;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const LoginTitle = styled.h1`
@@ -166,7 +166,7 @@ export const LoginButton = styled.button`
 
   &:hover {
     background: var(--color-primary-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   &:active {

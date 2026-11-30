@@ -13,7 +13,7 @@ export const PrintCenter = styled.div`
   background: var(--color-white);
   border: 1px solid var(--color-border);
   border-radius: 20px;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const PrintCenterHeader = styled.header`
@@ -157,7 +157,7 @@ export const StatusCard = styled.article<{ $active?: boolean }>`
   border: 1px solid ${({ $active }) => ($active ? "var(--color-border-strong)" : "var(--color-border)")};
   border-radius: 16px;
   background: ${({ $active }) => ($active ? "linear-gradient(145deg, var(--color-white), var(--color-surface-hover))" : "var(--color-white)")};
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   &::after {
     content: "";
@@ -261,7 +261,7 @@ export const Section = styled.section`
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const SectionHeader = styled.div`
@@ -422,7 +422,7 @@ export const CheckControl = styled.label`
       height: 16px;
       border-radius: 50%;
       background: var(--color-white);
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
       transition: transform 0.18s ease;
     }
 
@@ -517,11 +517,11 @@ export const SaveButton = styled.button`
   border: 1px solid var(--color-primary);
   background: var(--color-primary);
   color: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   &:hover:not(:disabled) {
     background: var(--color-primary-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   ${caramelButtonStyles}
@@ -706,7 +706,7 @@ export const WorkPanel = styled.section`
   border: 1px solid var(--color-border);
   border-radius: 16px;
   background: var(--color-white);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const WorkTabs = styled.div`

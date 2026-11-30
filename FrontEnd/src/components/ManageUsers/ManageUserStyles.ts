@@ -1,8 +1,8 @@
 import styled, { css } from "styled-components";
 
-/* =========================================================
-   PÁGINA Y DISTRIBUCIÓN PRINCIPAL
-   ========================================================= */
+                                                            
+                                  
+                                                               
 
 export const ManageUserPage = styled.div`
   width: 100%;
@@ -191,10 +191,10 @@ export const FilterButton = styled.button<{ $active: boolean }>`
   min-height: 35px;
   padding: 7px 8px;
   border: 1px solid
-    ${({ $active }) => ($active ? "var(--color-border-strong)" : "transparent")};
+    ${({ $active }) => ($active ? "var(--color-border-strong)" : "rgb(from var(--color-surface) r g b / 0)")};
   border-radius: 8px;
   background: ${({ $active }) =>
-    $active ? "var(--color-white)" : "transparent"};
+    $active ? "var(--color-white)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: ${({ $active }) =>
     $active ? "var(--color-primary)" : "var(--color-text-secondary)"};
   font-size: inherit;
@@ -259,7 +259,7 @@ export const UsersList = styled.div`
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-color: var(--color-accent) rgb(from var(--color-surface) r g b / 0);
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -300,7 +300,7 @@ export const UserRow = styled.button<{ $selected: boolean }>`
   box-shadow: ${({ $selected }) =>
     $selected
       ? "0 8px 22px var(--color-border), inset 4px 0 0 var(--color-accent)"
-      : "0 2px 8px var(--shadow-sm)"};
+      : "0 2px 8px 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%))"};
   text-align: left;
   cursor: pointer;
   transition:
@@ -334,8 +334,8 @@ export const UserRow = styled.button<{ $selected: boolean }>`
     $selected &&
     css`
       > div:first-child {
-        border-color: var(--color-sidebar-muted);
-        background: var(--color-sidebar-surface);
+        border-color: var(--color-surface-muted);
+        background: var(--color-primary);
         color: var(--color-white);
       }
 
@@ -344,11 +344,11 @@ export const UserRow = styled.button<{ $selected: boolean }>`
       }
 
       > div:nth-child(2) > span {
-        color: var(--color-sidebar-muted);
+        color: var(--color-surface-muted);
       }
 
       > div:nth-child(2) > div > span:first-child {
-        background: var(--color-sidebar-muted);
+        background: var(--color-surface-muted);
         color: var(--color-white);
       }
 
@@ -384,12 +384,12 @@ export const UserAvatar = styled.div<{ $active: boolean }>`
   height: 42px;
   border: 1px solid
     ${({ $active }) =>
-      $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+      $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   border-radius: 12px;
   background: ${({ $active }) =>
-    $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+    $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   color: ${({ $active }) =>
-    $active ? "var(--color-success)" : "var(--color-pending)"};
+    $active ? "var(--color-success)" : "var(--color-warning)"};
   font-size: 1rem;
 
   @media (max-width: 600px) {
@@ -461,9 +461,9 @@ export const UserStatus = styled.span<{ $active: boolean }>`
   padding: 4px 7px;
   border-radius: 20px;
   background: ${({ $active }) =>
-    $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+    $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   color: ${({ $active }) =>
-    $active ? "var(--color-success)" : "var(--color-pending)"};
+    $active ? "var(--color-success)" : "var(--color-warning)"};
   font-size: 0.62rem;
   font-weight: 850;
   line-height: 1.2;
@@ -552,9 +552,9 @@ export const EmptyState = styled.div`
   }
 `;
 
-/* =========================================================
-   EDITOR DE USUARIO
-   ========================================================= */
+                                                            
+                    
+                                                               
 
 export const EditorPanel = styled.section<{
   $mobileVisible?: boolean;
@@ -572,7 +572,7 @@ export const EditorPanel = styled.section<{
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-color: var(--color-accent) rgb(from var(--color-surface) r g b / 0);
 
   &::-webkit-scrollbar {
     width: 6px;
@@ -640,8 +640,8 @@ export const EditorPanelHeading = styled.header`
   }
 
   > span[data-active="false"] {
-    background: var(--color-pending-soft);
-    color: var(--color-pending);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
   }
 
   @media (max-width: 420px) {
@@ -696,12 +696,12 @@ export const EditorAvatar = styled.div<{ $active: boolean }>`
   height: 48px;
   border: 1px solid
     ${({ $active }) =>
-      $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+      $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   border-radius: 14px;
   background: ${({ $active }) =>
-    $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+    $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   color: ${({ $active }) =>
-    $active ? "var(--color-success)" : "var(--color-pending)"};
+    $active ? "var(--color-success)" : "var(--color-warning)"};
   font-size: 1.2rem;
 
   @media (max-width: 420px) {
@@ -899,9 +899,9 @@ export const Select = styled.select`
   cursor: pointer;
 `;
 
-/* =========================================================
-   SEGURIDAD Y RECUPERACIÓN DE CONTRASEÑA
-   ========================================================= */
+                                                            
+                                         
+                                                               
 
 export const SecurityCard = styled.div`
   display: flex;
@@ -1224,7 +1224,7 @@ export const ResendButton = styled.button`
   padding: 6px 10px;
   border: 0;
   border-radius: 8px;
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: var(--color-primary);
   font-size: inherit;
   font-size: 0.7rem;
@@ -1330,9 +1330,9 @@ export const PasswordStateText = styled.div`
   }
 `;
 
-/* =========================================================
-   ESTADO DE CUENTA
-   ========================================================= */
+                                                            
+                   
+                                                               
 
 export const StatusCard = styled.button<{ $active: boolean }>`
   display: grid;
@@ -1344,10 +1344,10 @@ export const StatusCard = styled.button<{ $active: boolean }>`
   padding: 12px;
   border: 1px solid
     ${({ $active }) =>
-      $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+      $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   border-radius: 11px;
   background: ${({ $active }) =>
-    $active ? "var(--color-success-soft)" : "var(--color-pending-soft)"};
+    $active ? "var(--color-success-soft)" : "var(--color-warning-soft)"};
   color: inherit;
   text-align: left;
   cursor: pointer;
@@ -1381,7 +1381,7 @@ export const StatusIcon = styled.div<{ $active: boolean }>`
   border-radius: 11px;
   background: var(--color-white);
   color: ${({ $active }) =>
-    $active ? "var(--color-success)" : "var(--color-pending)"};
+    $active ? "var(--color-success)" : "var(--color-warning)"};
   font-size: 1rem;
 
   @media (max-width: 420px) {
@@ -1420,9 +1420,9 @@ export const StatusArrow = styled.span`
   font-size: 0.75rem;
 `;
 
-/* =========================================================
-   ACCIONES DEL EDITOR Y ESTADOS GENERALES
-   ========================================================= */
+                                                            
+                                          
+                                                               
 
 export const EditorFooter = styled.footer`
   display: flex;
@@ -1439,7 +1439,7 @@ export const EditorFooter = styled.footer`
     z-index: auto;
     margin: 14px 0 0;
     padding: 12px 0 0;
-    background: transparent;
+    background: rgb(from var(--color-surface) r g b / 0);
   }
 
   @media (max-width: 360px) {
@@ -1455,7 +1455,7 @@ const actionButton = css`
   min-width: 0;
   min-height: 42px;
   padding: 9px 15px;
-  border: 1px solid transparent;
+  border: 1px solid rgb(from var(--color-surface) r g b / 0);
   border-radius: 9px;
   font-size: inherit;
   font-size: 0.75rem;
@@ -1549,7 +1549,7 @@ export const ErrorMessage = styled.div`
   padding: 11px 13px;
   border: 1px solid var(--color-border-strong);
   border-radius: 10px;
-  background: var(--color-pending-soft);
+  background: var(--color-warning-soft);
   color: var(--color-text);
   font-size: 0.76rem;
   line-height: 1.5;
@@ -1584,13 +1584,13 @@ export const SuccessMessage = styled.div`
   }
 `;
 
-/* =========================================================
-   RESPONSIVE: TABLET Y MÓVIL
-   ========================================================= */
+                                                            
+                             
+                                                               
 
-/* =========================================================
-   ACTUALIZACIÓN OBLIGATORIA DE CREDENCIALES
-   ========================================================= */
+                                                            
+                                            
+                                                               
 
 export const InitialCredentialsPage = styled.main`
   display: flex;
@@ -1602,7 +1602,7 @@ export const InitialCredentialsPage = styled.main`
   min-height: calc(100dvh - 100px);
   padding: 30px 20px;
   color: var(--color-text);
-  background-color: red !important;
+  background-color: var(--color-danger) !important;
   @media (max-width: 600px) {
     justify-content: flex-start;
     gap: 20px;

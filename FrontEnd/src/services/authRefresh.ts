@@ -53,7 +53,7 @@ const executeRefresh = async (): Promise<boolean> => {
   } catch (error: any) {
     const status = error?.response?.status;
 
-    // Un fallo de conexión no equivale a una sesión vencida.
+                                                             
     if (status !== 401 && status !== 403) {
       scheduleRefresh(RETRY_AFTER_TRANSIENT_ERROR);
       return false;
@@ -68,9 +68,9 @@ const executeRefresh = async (): Promise<boolean> => {
   }
 };
 
-/** Comprueba la disponibilidad local de credenciales y renueva si corresponde.
- * La validación real del usuario se realiza luego contra /auth/me.
- */
+                                                                               
+                                                                   
+   
 export const ensureValidAccessToken = async (): Promise<boolean> => {
   const accessToken = getAccessToken();
   const refreshToken = getRefreshToken();
@@ -82,10 +82,10 @@ export const ensureValidAccessToken = async (): Promise<boolean> => {
     const refreshed = await executeRefresh();
     if (refreshed) return true;
 
-    // Si fue un error transitorio, dejamos que /auth/me determine el estado
-    // cuando todavía existe un access token que no venció localmente.
-    // Si el refresh token sigue presente, el fallo fue transitorio (red/5xx)
-    // o el refresh quedó pendiente. No expulsamos al usuario por eso.
+                                                                            
+                                                                      
+                                                                             
+                                                                      
     return Boolean(getRefreshToken());
   }
 

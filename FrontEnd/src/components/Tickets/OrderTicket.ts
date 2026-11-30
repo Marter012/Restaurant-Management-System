@@ -130,10 +130,10 @@ export const buildOrderTicket = (order: IOrder): string => {
       lines.push(`   SIN: ${item.removed_ingredients.join(", ")}`);
     }
 
-    /*
-     * Si es una promoción y tiene productos
-     * seleccionados, también los mostramos.
-     */
+      
+                                            
+                                            
+       
 
     if (item.item_type === "promotion" && item.promotion_selections?.length) {
       item.promotion_selections.forEach((selection) => {

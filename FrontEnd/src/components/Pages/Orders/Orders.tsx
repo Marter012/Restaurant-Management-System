@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
-import { CashRegister } from "@phosphor-icons/react";
-import { Warning, CalendarBlank, Clock } from "@phosphor-icons/react";
+import { CashRegisterIcon } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  CalendarBlankIcon,
+  ClockIcon,
+} from "@phosphor-icons/react";
 import { useSelector, useDispatch } from "react-redux";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -49,13 +53,11 @@ const Orders = () => {
     (state: RootState) => state.cashRegister.cashRegister,
   );
 
-  // Caja correspondiente al día y turno actualmente seleccionados.
   const cashRegister = cashRegisters.find(
     (item) =>
       getDateOnly(item.date || item.opened_at) === day && item.shift === shift,
   );
 
-  // Busca una caja abierta distinta de la seleccionada.
   const anotherOpenCashRegister = cashRegisters.find((item) => {
     const cashDate = item.date
       ? getDateOnly(item.date)
@@ -67,13 +69,10 @@ const Orders = () => {
     );
   });
 
-  // Estado de la caja seleccionada.
   const isSelectedCashOpen = cashRegister?.status_cash_register === "open";
 
-  // Si existe una caja seleccionada pero no está abierta.
   const isSelectedCashClosed = Boolean(cashRegister) && !isSelectedCashOpen;
 
-  // Solo lectura cuando el usuario solicita consultar las comandas.
   const isReadOnlyMode = showReadOnlyOrders;
 
   const canManageOrders = isSelectedCashOpen;
@@ -82,7 +81,6 @@ const Orders = () => {
 
   const isCashBlocked = Boolean(anotherOpenCashRegister) && !isSelectedCashOpen;
 
-  // Si hay otra caja abierta, muestra el aviso con las dos alternativas.
   useEffect(() => {
     if (!isCashBlocked) {
       setShowBlockedNotice(false);
@@ -114,8 +112,6 @@ const Orders = () => {
     setShowReadOnlyOrders(false);
   };
 
-  // Permite consultar las comandas del día y turno seleccionados
-  // sin habilitar acciones de creación o modificación.
   const handleOpenSelectedDayOrders = () => {
     setShowReadOnlyOrders(true);
     setShowBlockedNotice(false);
@@ -126,7 +122,6 @@ const Orders = () => {
   const openAdditionalOrder = (order: IOrder) =>
     navigate("/orders/new", { state: { parentOrder: order } });
 
-  // Fecha de la otra caja abierta.
   const anotherCashDate = anotherOpenCashRegister
     ? anotherOpenCashRegister.date
       ? getDateOnly(anotherOpenCashRegister.date)
@@ -140,11 +135,10 @@ const Orders = () => {
         description="Gestioná las comandas, su estado y seguimiento."
       />
 
-      {/* AVISO: EXISTE OTRA CAJA ABIERTA */}
       {showBlockedNotice && anotherOpenCashRegister && (
         <OrderNotice role="status" aria-live="polite">
           <OrderNoticeIcon>
-            <Warning />
+            <WarningIcon />
           </OrderNoticeIcon>
 
           <OrderNoticeContent>
@@ -157,7 +151,7 @@ const Orders = () => {
 
             <OrderNoticeDetails>
               <OrderNoticeDetail>
-                <CalendarBlank />
+                <CalendarBlankIcon />
                 <span>
                   <strong>Día de la caja abierta:</strong>{" "}
                   {formatDate(anotherCashDate)}
@@ -165,7 +159,7 @@ const Orders = () => {
               </OrderNoticeDetail>
 
               <OrderNoticeDetail>
-                <Clock />
+                <ClockIcon />
                 <span>
                   <strong>Turno:</strong>{" "}
                   {anotherOpenCashRegister.shift === "morning"
@@ -181,7 +175,7 @@ const Orders = () => {
                 type="button"
                 onClick={handleGoToOpenCash}
               >
-                <CashRegister /> Comandas ¬{" "}
+                <CashRegisterIcon /> Caja Abierta ¬{" "}
                 {formatDate(anotherOpenCashRegister?.opened_at || "")} | Turno{" "}
                 {anotherOpenCashRegister?.shift === "morning"
                   ? "Mañana"
@@ -189,8 +183,8 @@ const Orders = () => {
               </StatusButton>
 
               <StatusButton type="button" onClick={handleOpenSelectedDayOrders}>
-                <CashRegister />
-                Comandas ¬ {selectedDay} | Turno{" "}
+                <CashRegisterIcon />
+                Dia Seleccionado ¬ {selectedDay} | Turno{" "}
                 {selectedShift === "morning" ? "Mañana" : "Noche"}
               </StatusButton>
             </CashBlockedActions>
@@ -198,13 +192,12 @@ const Orders = () => {
         </OrderNotice>
       )}
 
-      {/* AVISO: LA CAJA SELECCIONADA ESTÁ CERRADA */}
       {isSelectedCashClosed &&
         !anotherOpenCashRegister &&
         !showReadOnlyOrders && (
           <OrderNotice role="status" aria-live="polite">
             <OrderNoticeIcon>
-              <Warning />
+              <WarningIcon />
             </OrderNoticeIcon>
 
             <OrderNoticeContent>
@@ -217,14 +210,14 @@ const Orders = () => {
 
               <OrderNoticeDetails>
                 <OrderNoticeDetail>
-                  <CalendarBlank />
+                  <CalendarBlankIcon />
                   <span>
                     <strong>Fecha:</strong> {formatDate(day)}
                   </span>
                 </OrderNoticeDetail>
 
                 <OrderNoticeDetail>
-                  <Clock />
+                  <ClockIcon />
                   <span>
                     <strong>Turno:</strong>{" "}
                     {shift === "morning" ? "Mañana" : "Noche"}
@@ -237,7 +230,7 @@ const Orders = () => {
                   type="button"
                   onClick={handleOpenSelectedDayOrders}
                 >
-                  <CashRegister />
+                  <CashRegisterIcon />
                   Comandas | {formatDate(day)} | Turno{" "}
                   {shift === "morning" ? "Mañana" : "Noche"}
                 </StatusButton>
@@ -246,11 +239,10 @@ const Orders = () => {
           </OrderNotice>
         )}
 
-      {/* NO EXISTE UNA CAJA PARA EL DÍA Y TURNO SELECCIONADOS */}
       {!cashRegister && !anotherOpenCashRegister && !showReadOnlyOrders && (
         <CashMessageLink to="/cashRegister">
           <CashMessage>
-            <CashRegister />
+            <CashRegisterIcon />
 
             <h2>No hay una caja disponible</h2>
 
@@ -261,7 +253,6 @@ const Orders = () => {
         </CashMessageLink>
       )}
 
-      {/* COMANDAS: GESTIÓN NORMAL O CONSULTA DEL DÍA SELECCIONADO */}
       {canViewOrders && (
         <ContainerOrder>
           <ManageOrder
@@ -275,7 +266,6 @@ const Orders = () => {
           />
         </ContainerOrder>
       )}
-
     </ContainerPage>
   );
 };

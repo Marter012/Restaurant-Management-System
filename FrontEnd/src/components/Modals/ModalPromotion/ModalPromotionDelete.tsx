@@ -1,4 +1,8 @@
-import { Power, Warning, TrashSimple } from "@phosphor-icons/react";
+import {
+  PowerIcon,
+  WarningIcon,
+  TrashSimpleIcon
+} from "@phosphor-icons/react";
 
 import {
   DeleteContainer,
@@ -26,11 +30,11 @@ const ModalPromotionDelete = ({
     <DeleteContainer>
       <DeleteIcon $danger={isDelete || isActive}>
         {isDelete ? (
-          <TrashSimple />
+          <TrashSimpleIcon />
         ) : isActive ? (
-          <Power />
+          <PowerIcon />
         ) : (
-          <Warning />
+          <WarningIcon />
         )}
       </DeleteIcon>
 

@@ -6,12 +6,11 @@ Backend FastAPI + MongoDB.
 
 ```bash
 python -m venv .venv
-# Windows Git Bash:
 source .venv/Scripts/activate
 pip install -r requirements.txt
 ```
 
-Configurar las variables de entorno requeridas en `.env` (no subir credenciales al repositorio). Iniciar:
+Copiar `.env.example` a `.env` y completar las variables necesarias para el entorno. No subir `.env` ni credenciales al repositorio. Iniciar:
 
 ```bash
 uvicorn app.main:app --host 0.0.0.0 --port 8000

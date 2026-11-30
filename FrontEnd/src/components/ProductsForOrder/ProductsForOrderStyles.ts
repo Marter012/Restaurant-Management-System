@@ -37,9 +37,9 @@ export const ProductsHeader = styled.header`
   }
 `;
 
-/* =====================================================
-   BARRA DE BÚSQUEDA Y FILTROS
-===================================================== */
+                                                        
+                              
+                                                        
 
 export const ProductsToolbar = styled.div`
   display: grid;
@@ -126,18 +126,18 @@ export const CategorySelect = styled.select`
   }
 `;
 
-/* =====================================================
-   GRILLA RESPONSIVE
-===================================================== */
+                                                        
+                    
+                                                        
 
 export const ProductGrid = styled.div`
   display: grid;
 
-  /*
-    Cada tarjeta necesita un mínimo de 250px.
-    La cantidad de columnas se calcula automáticamente
-    según el espacio disponible.
-  */
+    
+                                             
+                                                      
+                                
+    
 
   grid-template-columns: repeat(
     auto-fill,
@@ -178,9 +178,9 @@ export const ProductGrid = styled.div`
   }
 `;
 
-/* =====================================================
-   CONTROLES DE CANTIDAD
-===================================================== */
+                                                        
+                        
+                                                        
 
 export const ProductQuantityControls = styled.div`
   display: grid;
@@ -263,9 +263,9 @@ export const ProductQuantityControls = styled.div`
   }
 `;
 
-/* =====================================================
-   TARJETA DE PRODUCTO
-===================================================== */
+                                                        
+                      
+                                                        
 
 export const ProductCard = styled.article`
   position: relative;
@@ -305,7 +305,7 @@ export const ProductCard = styled.article`
     box-shadow: var(--shadow-md);
   }
 
-  /* Imagen del producto */
+                           
 
   .product-header {
     position: relative;
@@ -323,6 +323,31 @@ export const ProductCard = styled.article`
     isolation: isolate;
 
     background: var(--color-surface-hover);
+  }
+
+  .product-discount-badge {
+    position: absolute;
+    top: 9px;
+    right: 9px;
+    z-index: 2;
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-height: 27px;
+    padding: 0 9px;
+
+    border: 1px solid var(--color-white);
+    border-radius: 999px;
+
+    background: var(--color-danger);
+    color: var(--color-white);
+
+    font-size: 0.78rem;
+    font-weight: 900;
+    line-height: 1;
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 22%, transparent);
   }
 
   .product-header::after {
@@ -359,7 +384,7 @@ export const ProductCard = styled.article`
     transform: scale(1.045);
   }
 
-  /* Nombre sobre la imagen */
+                              
 
   .product-title,
   .product-header h4 {
@@ -387,7 +412,7 @@ export const ProductCard = styled.article`
     overflow-wrap: anywhere;
   }
 
-  /* Ingredientes no disponibles */
+                                   
 
   .unavailable-ingredients {
     position: absolute;
@@ -435,7 +460,7 @@ export const ProductCard = styled.article`
     }
   }
 
-  /* Información del producto */
+                                
 
   .product-info {
     display: flex;
@@ -454,7 +479,7 @@ export const ProductCard = styled.article`
     text-align: center;
   }
 
-  /* Stock */
+             
 
   .product-stock {
     display: inline-flex;
@@ -480,7 +505,7 @@ export const ProductCard = styled.article`
     background: var(--color-accent);
   }
 
-  /* Nombre y descripción de promociones */
+                                           
 
   .product-name {
     display: grid;
@@ -510,18 +535,31 @@ export const ProductCard = styled.article`
     line-height: 1.45;
   }
 
-  /* Precio */
+              
+
+  .product-price-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+
+  .product-original-price {
+    color: var(--color-text-light);
+    font-size: 0.78rem;
+    font-weight: 650;
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
 
   .product-price {
     color: var(--color-primary);
-
     font-size: clamp(1.2rem, 1.4vw, 1.45rem);
     font-weight: 900;
-
     letter-spacing: -0.035em;
   }
 
-  /* Botón agregar */
+                     
 
   > button.product-action {
     display: flex;
@@ -578,13 +616,13 @@ export const ProductCard = styled.article`
     }
   }
 
-  /* Controles de cantidad */
+                             
 
   ${ProductQuantityControls} {
     margin-top: auto;
   }
 
-  /* Productos con guarniciones */
+                                  
 
   .garnish-order-line {
     display: flex;
@@ -662,9 +700,9 @@ export const ProductCard = styled.article`
 
 
 
-/* =====================================================
-   MODALES
-===================================================== */
+                                                        
+          
+                                                        
 
 export const ModalOverlay = styled.div`
   position: fixed;
@@ -920,9 +958,9 @@ export const GarnishModal = styled.div`
   }
 `;
 
-/* =====================================================
-   PESTAÑAS DE TIPO DE PRODUCTO
-===================================================== */
+                                                        
+                               
+                                                        
 
 export const ProductTypeTabs = styled.nav`
   display: grid;
@@ -988,8 +1026,8 @@ export const ProductTypeTab = styled.button<{ $active: boolean }>`
 
 export const PromotionCategoryCollage = styled.div<{ $count: number }>`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-template-columns: ${({ $count }) => $count === 1 ? "minmax(0, 1fr)" : $count === 2 ? "repeat(2, minmax(0, 1fr))" : $count === 3 ? "repeat(3, minmax(0, 1fr))" : $count <= 4 ? "repeat(2, minmax(0, 1fr))" : "repeat(3, minmax(0, 1fr))"};
+  grid-template-rows: ${({ $count }) => $count <= 3 ? "minmax(0, 1fr)" : "repeat(2, minmax(0, 1fr))"};
   gap: 3px;
   width: 100%;
   height: 142px;

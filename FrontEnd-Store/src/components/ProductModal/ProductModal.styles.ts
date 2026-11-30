@@ -8,7 +8,7 @@ export const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: rgba(35, 23, 16, 0.66);
+  background: var(--literal-c1c49d6e);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
 
@@ -24,11 +24,11 @@ export const ProductDialog = styled.div`
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  border: 1px solid var(--literal-37ec5b52);
   border-radius: 25px;
   background: var(--app-surface);
   color: var(--app-ink);
-  box-shadow: 0 28px 90px rgba(34, 20, 12, 0.34);
+  box-shadow: 0 28px 90px var(--literal-0bb9d9fc);
   animation: modal-enter 180ms ease-out;
 
   @keyframes modal-enter {
@@ -96,14 +96,14 @@ export const CloseButton = styled.button`
   place-items: center;
   border: 1px solid var(--app-border);
   border-radius: 50%;
-  background: #fff;
+  background: var(--literal-6aaa006d);
   color: var(--app-primary);
   font-size: 0.95rem;
   transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
 
   &:hover {
     border-color: var(--app-accent);
-    background: #f8eee1;
+    background: var(--literal-9024e6a3);
     transform: rotate(90deg);
   }
 `;
@@ -136,7 +136,7 @@ export const ProductSummary = styled.section`
   padding: 13px;
   border: 1px solid var(--app-border);
   border-radius: 17px;
-  background: linear-gradient(135deg, #fffdf9, #f8efe3);
+  background: linear-gradient(135deg, var(--literal-6aaa006d)df9, var(--literal-f5e8f4d0));
 
   @media (max-width: 480px) {
     grid-template-columns: 94px minmax(0, 1fr);
@@ -150,7 +150,7 @@ export const DialogProductImage = styled.img`
   height: 116px;
   object-fit: cover;
   border-radius: 12px;
-  background: #eadbc8;
+  background: var(--literal-6f1acb2e);
 
   @media (max-width: 480px) {
     width: 94px;
@@ -165,9 +165,9 @@ export const ImageFallback = styled.div`
   place-items: center;
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 45%, rgba(255,255,255,.8), transparent 48%),
-    #eadbc8;
-  color: #8c735e;
+    radial-gradient(circle at 50% 45%, var(--literal-66e2518f), transparent 48%),
+    var(--literal-6f1acb2e);
+  color: var(--literal-53a5995a);
   font-size: 2rem;
 
   @media (max-width: 480px) {
@@ -222,7 +222,7 @@ export const Price = styled.strong`
 `;
 
 export const OldPrice = styled.span`
-  color: #9b8877;
+  color: var(--literal-a03dd58d);
   font-size: 0.78rem;
   text-decoration: line-through;
 `;
@@ -244,7 +244,7 @@ export const SectionHeading = styled.label`
   span {
     padding: 3px 7px;
     border-radius: 30px;
-    background: #f1e5d6;
+    background: var(--literal-6dbb9632);
     color: var(--app-muted);
     font-size: 0.62rem;
     font-weight: 750;
@@ -274,8 +274,8 @@ export const OptionRow = styled.label<{ $selected?: boolean; $disabled?: boolean
   padding: 11px 13px;
   border: 1px solid ${({ $selected }) => $selected ? "var(--app-accent)" : "var(--app-border)"};
   border-radius: 12px;
-  background: ${({ $selected }) => $selected ? "#f8eee1" : "#fffdf9"};
-  color: ${({ $disabled }) => $disabled ? "#9a8a7a" : "var(--app-ink)"};
+  background: ${({ $selected }) => $selected ? "var(--literal-9024e6a3)" : "var(--literal-6aaa006d)df9"};
+  color: ${({ $disabled }) => $disabled ? "var(--literal-34aa99d1)" : "var(--app-ink)"};
   cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 
@@ -300,9 +300,9 @@ export const OptionInput = styled.input`
   display: grid;
   place-content: center;
   margin: 0;
-  border: 1.5px solid #c9b49d;
+  border: 1.5px solid var(--literal-3e7b6a6c);
   border-radius: 5px;
-  background: #fff;
+  background: var(--literal-6aaa006d);
   cursor: pointer;
 
   &[type="radio"] { border-radius: 50%; }
@@ -314,7 +314,7 @@ export const OptionInput = styled.input`
     transform: scale(0);
     transition: transform 120ms ease;
     border-radius: 2px;
-    background: #fff;
+    background: var(--literal-6aaa006d);
   }
 
   &[type="radio"]::before { border-radius: 50%; }
@@ -340,7 +340,7 @@ export const OptionStatus = styled.span`
   flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 30px;
-  background: #f2e8dc;
+  background: var(--literal-6ec195af);
   color: var(--app-muted);
   font-size: 0.65rem;
   font-weight: 750;
@@ -355,16 +355,16 @@ export const NoteInput = styled.textarea`
   border: 1px solid var(--app-border);
   border-radius: 12px;
   outline: none;
-  background: #fffdf9;
+  background: var(--literal-6aaa006d)df9;
   color: var(--app-ink);
   font-size: 0.84rem;
   line-height: 1.5;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 
-  &::placeholder { color: #aa9a89; }
+  &::placeholder { color: var(--literal-cb8d5f78); }
   &:focus {
     border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px rgba(183, 131, 78, .13);
+    box-shadow: 0 0 0 3px var(--literal-f585da00);
   }
 `;
 
@@ -390,10 +390,10 @@ export const AddButton = styled.button`
   border: 0;
   border-radius: 13px;
   background: var(--app-primary);
-  color: #fff;
+  color: var(--literal-6aaa006d);
   font-size: 0.88rem;
   font-weight: 850;
-  box-shadow: 0 7px 18px rgba(74, 40, 24, .16);
+  box-shadow: 0 7px 18px var(--literal-648bdf6b);
   transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 
   strong {
@@ -404,7 +404,7 @@ export const AddButton = styled.button`
 
   &:hover {
     background: var(--app-primary-hover);
-    box-shadow: 0 10px 22px rgba(74, 40, 24, .2);
+    box-shadow: 0 10px 22px var(--literal-d5147df0);
     transform: translateY(-1px);
   }
 

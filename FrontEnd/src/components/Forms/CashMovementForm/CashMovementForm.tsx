@@ -74,7 +74,7 @@ const CashMovementForm = ({
       status: true,
     };
 
-    // Primero se registra el movimiento. Si falla, no se intenta refrescar la lista.
+                                                                                     
     try {
       await onSubmit(movementData);
     } catch (error) {
@@ -93,8 +93,8 @@ const CashMovementForm = ({
       return;
     }
 
-    // La creación ya fue confirmada. Un fallo de actualización no significa
-    // que el movimiento no se haya registrado.
+                                                                            
+                                               
     let refreshFailed = false;
 
     try {

@@ -9,7 +9,7 @@ export const DetailsModal = styled.div`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-background);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const DetailsModalHeader = styled.header`
@@ -102,7 +102,7 @@ export const IngredientModalOverlay = styled.div`
   justify-content: center;
   overflow-y: auto;
   padding: 18px;
-  background: var(--modal-overlay);
+  background: var(rgb(from var(--color-text) r g b / 0.55));
   backdrop-filter: blur(7px);
 `;
 
@@ -114,7 +114,7 @@ export const IngredientModal = styled.div`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
   background: var(--color-background);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const IngredientModalActions = styled.footer`
@@ -161,13 +161,15 @@ export const OrderSection = styled.section`
   box-sizing: border-box;
   padding: clamp(12px, 2vw, 24px);
   background: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   overflow: visible;
+  
   > * {
     min-width: 0;
     box-sizing: border-box;
   }
 
+                                                                                 
   @media (max-width: 760px) {
     gap: 13px;
     padding: 12px;
@@ -315,7 +317,7 @@ export const ObservationTextarea = styled.textarea`
 
 export const OrderSummaryColumn = styled.section`
   display: flex;
-  flex: 1 1 55%;
+  flex: 1 1 auto;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
@@ -331,10 +333,10 @@ export const OrderSummaryColumn = styled.section`
 
 export const OrderOptionsColumn = styled.section`
   display: flex;
-  flex: 1 1 34%;
+  flex: 0 1 100%;
   flex-direction: column;
   gap: 12px;
-  min-width: 280px;
+  min-width: 0;
   padding: 15px;
   border: 1px solid var(--color-border);
   border-radius: 14px;
@@ -612,7 +614,6 @@ export const SectionTitleSectionTitle = styled.h4`
   }
 `;
 
-export const CustomerInputUnused = styled.input``;
 
 export const Select = styled.select`
   display: block;
@@ -635,25 +636,75 @@ export const Select = styled.select`
   }
 `;
 
-export const PaymentStatusSelect = styled.select<{ $status?: string }>`
-  display: block;
+export const PaymentStatusButtons = styled.div`
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(88px, 1fr));
+  gap: 7px;
   width: 100%;
+
+  @media (max-width: 420px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const PaymentStatusButton = styled.button<{
+  $active: boolean;
+  $status: "pending" | "partially_paid" | "paid" | "cancelled";
+}>`
   min-width: 0;
-  min-height: 41px;
-  box-sizing: border-box;
-  padding: 8px 10px;
-  border: 1px solid
-    ${({ $status }) =>
-      $status === "paid" ? "var(--color-success)" : "var(--color-pending)"};
-  border-radius: 8px;
-  outline: none;
-  background: ${({ $status }) =>
-    $status === "paid"
-      ? "var(--color-success-soft)"
-      : "var(--color-pending-soft)"};
-  color: var(--color-text);
-  font: inherit;
-  font-size: 0.8rem;
+  min-height: 43px;
+  padding: 9px 5px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-surface-muted);
+  color: var(--color-text-secondary);
+  font-size: 0.76rem;
+  font-weight: 850;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  ${({ $active, $status }) => {
+    if (!$active) return "";
+
+    if ($status === "paid") {
+      return `
+        border-color: var(--color-success);
+        background: var(--color-success-soft);
+        color: var(--color-success);
+      `;
+    }
+
+    if ($status === "partially_paid") {
+      return `
+        border-color: var(--color-accent);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+      `;
+    }
+
+    if ($status === "cancelled") {
+      return `
+        border-color: var(--color-danger);
+        background: var(--color-danger-soft);
+        color: var(--color-danger);
+      `;
+    }
+
+    return `
+      border-color: var(--color-warning);
+      background: var(--color-warning-soft);
+      color: var(--color-warning);
+    `;
+  }}
+
+  &:hover {
+    border-color: var(--color-accent);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-primary-soft);
+    outline-offset: 2px;
+  }
 `;
 
 export const FieldsGrid = styled.div`
@@ -764,7 +815,7 @@ export const DetailsNav = styled.nav`
   align-items: stretch;
   gap: 10px;
 
-  /* Comportamiento dentro de OrderSection */
+                                             
   flex: 1 1 100%;
   width: 100%;
   min-width: 0;
@@ -806,7 +857,7 @@ export const OptionCard = styled.div`
     padding: 9px;
     border: 0;
     border-radius: inherit;
-    background: transparent;
+    background: rgb(from var(--color-surface) r g b / 0);
     color: var(--color-primary);
     font-weight: 850;
     text-align: left;
@@ -1084,7 +1135,7 @@ export const PromotionsDetails = styled.div`
   border: 1px solid var(--color-border-strong);
   border-radius: 11px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   > h4 {
     margin: 0;
@@ -1384,55 +1435,4 @@ export const ExtraIngredientsEmpty = styled.p`
   margin: 0;
   color: var(--color-text-light);
   font-size: 0.73rem;
-`;
-
-export const DeliveryTimeRow = styled.section`
-  display: flex;
-  flex: 1 1 100%;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 12px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-surface);
-
-  > * {
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  label {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    color: var(--color-text);
-    font-size: 0.84rem;
-    font-weight: 850;
-  }
-
-  label span {
-    flex: 0 0 auto;
-    color: var(--color-primary);
-    font-size: 1.15rem;
-  }
-
-  input {
-    display: block;
-    flex: 1 1 180px;
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    box-sizing: border-box;
-  }
-
-  @media (max-width: 560px) {
-    align-items: stretch;
-    flex-direction: column;
-  }
 `;

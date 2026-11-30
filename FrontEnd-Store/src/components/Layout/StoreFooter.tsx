@@ -1,5 +1,9 @@
 import type { StoreInfo } from "../../types/store.ts";
-import { ArrowRight, WhatsappLogo, Storefront } from "../../utils/icons.ts";
+import {
+  ArrowRightIcon,
+  WhatsappLogoIcon,
+  StorefrontIcon
+} from "../../utils/icons.ts";
 import { Footer, FooterBrand, FooterContact, FooterMain, FooterBottom } from "./StoreFooterStyles.ts";
 
 export const StoreFooter = ({ store }: { store: StoreInfo | null }) => {
@@ -10,7 +14,7 @@ export const StoreFooter = ({ store }: { store: StoreInfo | null }) => {
     <Footer aria-label="Información del establecimiento">
       <FooterMain>
         <FooterBrand>
-          <span className="brand-mark"><Storefront weight="duotone" /></span>
+          <span className="brand-mark"><StorefrontIcon weight="duotone" /></span>
           <span className="brand-copy">
             <strong>{store?.name || "Nuestro comercio"}</strong>
             <small>Gracias por elegirnos. ¡Esperamos tu próximo pedido!</small>
@@ -18,9 +22,9 @@ export const StoreFooter = ({ store }: { store: StoreInfo | null }) => {
         </FooterBrand>
         {whatsappUrl && (
           <FooterContact href={whatsappUrl} target="_blank" rel="noreferrer">
-            <WhatsappLogo weight="fill" />
+            <WhatsappLogoIcon weight="fill" />
             <span>Contactar por WhatsApp</span>
-            <ArrowRight weight="bold" className="arrow" />
+            <ArrowRightIcon weight="bold" className="arrow" />
           </FooterContact>
         )}
       </FooterMain>

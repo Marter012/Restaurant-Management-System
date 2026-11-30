@@ -76,6 +76,7 @@ export const StorePageContent = ({
         )}
         {store?.configuration?.show_promotions && (
           <Promotions
+            products={products}
             items={promotions
               .filter((item) => item.status !== false && item.featured)
               .slice(0, 3)}
@@ -97,6 +98,7 @@ export const StorePageContent = ({
 
     {activeView === "promotions" && (
       <Promotions
+        products={products}
         items={promotions.filter((item) => item.status !== false)}
         onSelect={onSelectPromotion}
       />

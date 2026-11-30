@@ -1,4 +1,6 @@
-import { PencilSimple } from "@phosphor-icons/react";
+import {
+  PencilSimpleIcon
+} from "@phosphor-icons/react";
 import type { FormEvent } from "react";
 
 import OpenCashSection from "./OpenCashModal/OpenCashSection.tsx";
@@ -166,7 +168,7 @@ const CashDayModals = (props: Props) => {
       </div>
     ) : mode === "sale" ? (
       <EditOrderButton type="button" onClick={onEditOrder}>
-        <PencilSimple />
+        <PencilSimpleIcon />
         Modificar comanda
       </EditOrderButton>
     ) : undefined;

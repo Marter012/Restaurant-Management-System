@@ -10,6 +10,14 @@ const bulkColumns = `
   minmax(150px, 1.1fr)
 `;
 
+export const DisabledWidth = styled.div`
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+`;
+
 export const BulkEditorContainer = styled.div`
   width: 100%;
   min-width: 0;
@@ -22,7 +30,7 @@ export const BulkEditorContainer = styled.div`
   .bulk-editor-error {
     margin: 0;
     padding: 12px 15px;
-    border: 1px solid color-mix(in srgb, var(--color-danger) 25%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-danger) 25%, rgb(from var(--color-surface) r g b / 0));
     border-radius: 12px;
     background: var(--color-danger-soft);
     color: var(--color-danger);
@@ -96,7 +104,8 @@ export const BulkEditorToolbar = styled.div`
 
       &:focus-visible {
         border-color: var(--color-accent);
-        box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 13%, transparent);
+        box-shadow: 0 0 0 3px
+          color-mix(in srgb, var(--color-accent) 13%, rgb(from var(--color-surface) r g b / 0));
       }
     }
   }
@@ -115,7 +124,8 @@ export const BulkEditorToolbar = styled.div`
 
     &:focus-within {
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 13%, transparent);
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-accent) 13%, rgb(from var(--color-surface) r g b / 0));
     }
 
     svg {
@@ -129,7 +139,7 @@ export const BulkEditorToolbar = styled.div`
       height: 100%;
       border: 0;
       outline: 0;
-      background: transparent !important;
+      background: rgb(from var(--color-surface) r g b / 0) !important;
       color: var(--color-text);
       font: inherit;
       font-size: 0.9rem;
@@ -169,7 +179,9 @@ export const BulkEditorToolbar = styled.div`
     font-weight: 750;
     white-space: nowrap;
     cursor: pointer;
-    transition: border-color 150ms ease, background 150ms ease;
+    transition:
+      border-color 150ms ease,
+      background 150ms ease;
 
     &.is-active {
       border-color: var(--color-accent);
@@ -207,9 +219,8 @@ export const BulkEditorToolbar = styled.div`
   }
 `;
 
-
 export const BulkEditorListTable = styled(ListTable)`
- width: 100%;
+  width: 100%;
   min-width: 0;
   height: auto;
   min-height: 0;
@@ -259,7 +270,7 @@ export const BulkEditorListTable = styled(ListTable)`
       min-width: 0;
       margin: 0;
       color: var(--color-primary) !important;
-      background: transparent !important;
+      background: rgb(from var(--color-surface) r g b / 0) !important;
       font-size: 0.78rem;
       font-weight: 850;
       letter-spacing: 0.045em;
@@ -353,8 +364,9 @@ export const BulkEditorListRow = styled(TableRow)`
     min-width: 0;
     display: flex;
     align-items: center;
+    justify-content: start;
     gap: 11px;
-    text-align: left;
+    text-align: start;
 
     .bulk-product-checkbox {
       appearance: none;
@@ -460,11 +472,14 @@ export const BulkEditorListRow = styled(TableRow)`
     text-align: center;
     outline: none;
     font-variant-numeric: tabular-nums;
-    transition: border-color 150ms ease, box-shadow 150ms ease;
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
 
     &:focus-visible {
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
+      box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--color-accent) 14%, rgb(from var(--color-surface) r g b / 0));
       background: var(--color-white);
     }
 
@@ -579,7 +594,7 @@ export const BulkEditorFooterSummary = styled.div`
   .summary-changes {
     padding: 6px 9px;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--color-accent) 13%, transparent);
+    background: color-mix(in srgb, var(--color-accent) 13%, rgb(from var(--color-surface) r g b / 0));
     color: var(--color-primary);
     font-size: 0.74rem;
     font-weight: 800;
@@ -594,7 +609,8 @@ export const BulkEditorButton = styled.button<{ $secondary?: boolean }>`
   justify-content: center;
   gap: 9px;
   padding: 0 18px;
-  border: 1px solid ${({ $secondary }) => ($secondary ? "var(--color-border)" : "transparent")};
+  border: 1px solid
+    ${({ $secondary }) => ($secondary ? "var(--color-border)" : "rgb(from var(--color-surface) r g b / 0)")};
   border-radius: 11px;
   background: ${({ $secondary }) =>
     $secondary ? "var(--color-white)" : "var(--color-primary)"};
@@ -605,7 +621,9 @@ export const BulkEditorButton = styled.button<{ $secondary?: boolean }>`
   font-weight: 850;
   white-space: nowrap;
   cursor: pointer;
-  transition: filter 150ms ease, transform 150ms ease;
+  transition:
+    filter 150ms ease,
+    transform 150ms ease;
 
   &:hover:not(:disabled) {
     filter: brightness(1.06);

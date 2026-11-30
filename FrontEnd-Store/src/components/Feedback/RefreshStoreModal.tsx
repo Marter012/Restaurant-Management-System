@@ -1,4 +1,7 @@
-import { ArrowsClockwise, Info } from "../../utils/icons.ts";
+import {
+  ArrowsClockwiseIcon,
+  InfoIcon
+} from "../../utils/icons.ts";
 import styled from "styled-components";
 
 const Backdrop = styled.div`
@@ -8,7 +11,7 @@ const Backdrop = styled.div`
   display: grid;
   place-items: center;
   padding: 18px;
-  background: rgba(24, 31, 26, 0.58);
+  background: --palette-rgba-24-31-26-0-58;
   backdrop-filter: blur(5px);
 `;
 const Dialog = styled.div`
@@ -18,7 +21,7 @@ const Dialog = styled.div`
   border-radius: 23px;
   background: var(--app-surface);
   text-align: center;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 24px 80px --palette-rgba-0-0-0-0-25;
   .icon {
     width: 58px;
     height: 58px;
@@ -26,7 +29,7 @@ const Dialog = styled.div`
     display: grid;
     place-items: center;
     border-radius: 19px;
-    background: color-mix(in srgb, var(--app-accent) 16%, white);
+    background: color-mix(in srgb, var(--app-accent) 16%, --color-white);
     color: var(--app-primary);
     font-size: 1.35rem;
   }
@@ -59,7 +62,7 @@ const Dialog = styled.div`
     border: 0;
     border-radius: 13px;
     background: var(--app-primary);
-    color: white;
+    color: --color-white;
     font-weight: 850;
     cursor: pointer;
   }
@@ -73,12 +76,12 @@ export function RefreshStoreModal({ onRefresh }: { onRefresh: () => void }) {
         aria-labelledby="refresh-store-title"
       >
         <div className="icon">
-          <ArrowsClockwise />
+          <ArrowsClockwiseIcon />
         </div>
         <h2 id="refresh-store-title">Actualizá la tienda</h2>
         <p>El comercio modificó la configuración de disponibilidad de stock.</p>
         <div className="hint">
-          <Info /> Para mostrar correctamente los productos y sus
+          <InfoIcon /> Para mostrar correctamente los productos y sus
           condiciones de compra, necesitás actualizar esta página.
         </div>
         <button type="button" onClick={onRefresh}>

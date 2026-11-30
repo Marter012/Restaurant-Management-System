@@ -4,49 +4,63 @@ export const NavBarContainer = styled.header`
   position: fixed;
   inset: 0 auto 0 0;
   z-index: 1000;
-  width: 76px;
-  height: 100dvh;
-  min-height: 100dvh;
 
-  padding: 22px 10px 18px;
+  width: 76px;
+  height: 100%;
 
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
 
   box-sizing: border-box;
-overflow-x: none;
-overflow-y: auto;
-scrollbar-width: none;
+  overflow: hidden;
 
-  background:
-    radial-gradient(
-      circle at 0% 0%,
-      rgba(72, 163, 154, 0.12),
-      transparent 38%
-    ),
-    linear-gradient(
-      155deg,
-      var(--color-sidebar) 0%,
-      var(--color-sidebar-deep) 100%
+  background: linear-gradient(
+    180deg,
+    var(--color-primary) 0%,
+    var(--color-primary-hover) 100%
+  );
+
+  color: var(--color-white);
+
+  border-right: 1px solid
+    color-mix(in srgb, var(--color-white) 12%, transparent);
+
+  box-shadow: 5px 0 24px
+    color-mix(in srgb, var(--color-text) 13%, transparent);
+
+  
+  &::before {
+    content: "";
+    position: absolute;
+    top: -90px;
+    left: -65px;
+
+    width: 190px;
+    height: 190px;
+
+    border-radius: 50%;
+
+    background: radial-gradient(
+      circle,
+      color-mix(in srgb, var(--color-accent) 22%, transparent) 0%,
+      transparent 70%
     );
 
-  color: var(--color-sidebar-text);
+    pointer-events: none;
+  }
 
-  border-right: 1px solid var(--color-sidebar-border);
-
-  box-shadow: 8px 0 28px rgba(16, 47, 45, 0.07);
-
-  /* BRAND */
+  
+  > * {
+    position: relative;
+    z-index: 1;
+  }
 
   > :nth-child(1) {
     width: 100%;
     flex: 0 0 auto;
     justify-content: center;
   }
-
-  /* NAVIGATION */
 
   > :nth-child(3) {
     width: 100%;
@@ -56,7 +70,6 @@ scrollbar-width: none;
 
   @media (min-width: 621px) {
     width: 76px;
-    padding: 22px 10px 18px;
     align-items: center;
 
     > :nth-child(1) {
@@ -68,8 +81,6 @@ scrollbar-width: none;
       width: 100%;
     }
   }
-
-  /* MOBILE */
 
   @media (max-width: 620px) {
     inset: 0 0 auto 0;
@@ -89,9 +100,11 @@ scrollbar-width: none;
     row-gap: 10px;
 
     border-right: 0;
-    border-bottom: 1px solid var(--color-sidebar-border);
+    border-bottom: 1px solid
+      color-mix(in srgb, var(--color-white) 12%, transparent);
 
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 5px 18px
+      color-mix(in srgb, var(--color-text) 12%, transparent);
 
     > :nth-child(1) {
       order: 1;
@@ -130,9 +143,6 @@ scrollbar-width: none;
   }
 `;
 
-/* CashStatus solo aparece en la navbar cuando esta pasa al formato superior
-   y se habilita el botón hamburguesa (breakpoint mobile). En escritorio,
-   incluso en anchos intermedios, se muestra desde PageHeader. */
 export const CashStatusSidebarSlot = styled.div`
   display: none;
   width: 100%;

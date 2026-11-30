@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from "react";
 import axios from "axios";
 import {
-  ArrowsClockwise,
-  Receipt,
-  SignOut,
-  UserCircle,
-  WarningCircle,
-  X,
-  Clock,
-  CreditCard,
-  Basket,
-  Check,
+  ArrowsClockwiseIcon,
+  ReceiptIcon,
+  SignOutIcon,
+  UserCircleIcon,
+  WarningCircleIcon,
+  XIcon,
+  ClockIcon,
+  CreditCardIcon,
+  BasketIcon,
+  CheckIcon
 } from "../../utils/icons.ts";
 import {
   accessCustomer,
@@ -60,7 +60,7 @@ import {
   PayNowButton,
   PaymentCountdown,
   RefundStatus,
-} from "./CustomerAccount.styles.ts";
+} from "./CustomerAccountStyles.ts";
 
 type Props = {
   storeName: string;
@@ -168,7 +168,7 @@ export function CustomerAccount({
   const [savingProfile, setSavingProfile] = useState(false);
   const [clockNow, setClockNow] = useState(() => Date.now());
 
-  // Actualiza el contador visible sin volver a consultar el backend cada segundo.
+                                                                                  
   useEffect(() => {
     const interval = window.setInterval(() => setClockNow(Date.now()), 1000);
     return () => window.clearInterval(interval);
@@ -184,9 +184,9 @@ export function CustomerAccount({
       } catch (error) {
         const message = getApiError(error);
         setOrdersError(message);
-        // El acceso ya fue confirmado por POST /customers/access. Un error al
-        // consultar el historial no debe devolver al cliente al formulario de login.
-        // Se conserva la sesión local hasta su vencimiento de 10 minutos.
+                                                                              
+                                                                                     
+                                                                          
         onToast(`No pudimos cargar el historial: ${message}`, "error");
       } finally {
         setLoadingOrders(false);
@@ -329,7 +329,7 @@ export function CustomerAccount({
       {!session ? (
         <LoginPanel>
           <div className="login-icon">
-            <UserCircle size={34} weight="duotone" />
+            <UserCircleIcon size={34} weight="duotone" />
           </div>
           <h2>Estás por iniciar sesión</h2>
           <p>
@@ -372,7 +372,7 @@ export function CustomerAccount({
         <AccountGrid>
           <ProfileCard>
             <ProfileAvatar>
-              <UserCircle size={42} weight="duotone" />
+              <UserCircleIcon size={42} weight="duotone" />
             </ProfileAvatar>
             <span className="eyebrow">DATOS DEL CLIENTE</span>
             <h2>
@@ -438,7 +438,7 @@ export function CustomerAccount({
                 onClick={() => void saveProfile()}
                 disabled={savingProfile}
               >
-                <Check size={17} />
+                <CheckIcon size={17} />
                 {savingProfile ? "Guardando datos…" : "Guardar datos"}
               </SaveProfileButton>
             )}
@@ -446,7 +446,7 @@ export function CustomerAccount({
               Tus compras se asocian al número de teléfono de esta cuenta.
             </p>
             <Logout type="button" onClick={logout}>
-              <SignOut size={18} /> Cerrar sesión
+              <SignOutIcon size={18} /> Cerrar sesión
             </Logout>
           </ProfileCard>
           <OrdersPanel>
@@ -463,7 +463,7 @@ export function CustomerAccount({
                 onClick={() => session && void loadOrders(session.token)}
                 disabled={loadingOrders}
               >
-                <ArrowsClockwise
+                <ArrowsClockwiseIcon
                   className={loadingOrders ? "spin" : ""}
                   size={18}
                 />{" "}
@@ -472,12 +472,12 @@ export function CustomerAccount({
             </OrdersHeader>
             {loadingOrders && orders.length === 0 ? (
               <EmptyOrders>
-                <ArrowsClockwise className="spin" size={28} />
+                <ArrowsClockwiseIcon className="spin" size={28} />
                 <strong>Cargando tus pedidos…</strong>
               </EmptyOrders>
             ) : ordersError && orders.length === 0 ? (
               <EmptyOrders>
-                <WarningCircle size={30} />
+                <WarningCircleIcon size={30} />
                 <strong>No pudimos cargar tu historial</strong>
                 <span>{ordersError}</span>
                 <button
@@ -489,7 +489,7 @@ export function CustomerAccount({
               </EmptyOrders>
             ) : orders.length === 0 ? (
               <EmptyOrders>
-                <Receipt size={30} />
+                <ReceiptIcon size={30} />
                 <strong>Todavía no tenés pedidos</strong>
                 <span>
                   Cuando realices una compra con este teléfono, aparecerá acá.
@@ -542,7 +542,7 @@ export function CustomerAccount({
                                   : "warning"
                             }
                           >
-                            <CreditCard size={14} />
+                            <CreditCardIcon size={14} />
                             {paymentLabel(order.payment_status)}
                           </Badge>
                           <Badge $kind="neutral">
@@ -551,14 +551,14 @@ export function CustomerAccount({
                         </OrderBadges>
                         <OrderMiniMeta>
                           <span>
-                            <CreditCard size={15} />
+                            <CreditCardIcon size={15} />
                             {order.payment_method ||
                               (order.payment_provider === "mercadopago"
                                 ? "Mercado Pago"
                                 : "Medio de pago pendiente")}
                           </span>
                           <span>
-                            <Clock size={15} />
+                            <ClockIcon size={15} />
                             {order.fulfillment === "delivery"
                               ? "Envío"
                               : "Retiro"}
@@ -575,7 +575,7 @@ export function CustomerAccount({
                             !paymentExpired && paymentRemaining <= 5 * 60 * 1000
                           }
                         >
-                          <Clock size={16} />
+                          <ClockIcon size={16} />
                           <span>
                             {paymentExpired ? (
                               "El plazo para abonar finalizó"
@@ -619,7 +619,7 @@ export function CustomerAccount({
                       )}
                       {order.refund_status && (
                         <RefundStatus $kind={refundKind(order.refund_status)}>
-                          <Check size={15} />
+                          <CheckIcon size={15} />
                           {refundLabel(order.refund_status)}
                         </RefundStatus>
                       )}
@@ -654,7 +654,7 @@ export function CustomerAccount({
                 onClick={() => setSelectedOrder(null)}
                 aria-label="Cerrar"
               >
-                <X size={21} />
+                <XIcon size={21} />
               </button>
             </DetailHeader>
             <DetailContent>
@@ -703,7 +703,7 @@ export function CustomerAccount({
                 )}
               </DetailGrid>
               <h3>
-                <Basket size={19} /> Productos
+                <BasketIcon size={19} /> Productos
               </h3>
               <DetailItems>
                 {selectedOrder.items.map((item, index) => (
@@ -762,7 +762,7 @@ export function CustomerAccount({
                           $expired={expired}
                           $urgent={!expired && remaining <= 5 * 60 * 1000}
                         >
-                          <Clock size={16} />
+                          <ClockIcon size={16} />
                           <span>
                             {expired ? (
                               "El plazo para abonar finalizó"
@@ -792,7 +792,7 @@ export function CustomerAccount({
                 })()}
               {selectedOrder.refund_status && (
                 <RefundStatus $kind={refundKind(selectedOrder.refund_status)}>
-                  <Check size={16} />
+                  <CheckIcon size={16} />
                   {refundLabel(selectedOrder.refund_status)}
                 </RefundStatus>
               )}

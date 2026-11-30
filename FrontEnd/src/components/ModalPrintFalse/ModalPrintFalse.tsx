@@ -25,6 +25,7 @@ const ModalPrintFalse = ({ show, setShow }: PrintFalseProps) => {
       isOpen={show}
       title="Estado de la impresora"
       onClose={handleClose}
+      size="small"
       footerActions={
         <ActionButton type="button" onClick={handleClose}>
           Entendido

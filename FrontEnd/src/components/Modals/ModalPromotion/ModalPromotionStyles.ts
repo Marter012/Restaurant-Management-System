@@ -1,8 +1,8 @@
 import styled from "styled-components";
 
-// =========================================================
-// VISTA GENERAL DE LA PROMOCIÓN
-// =========================================================
+                                                            
+                                
+                                                            
 
 export const PromotionOptions = styled.div`
   display: flex;
@@ -247,9 +247,9 @@ export const PromotionOptions = styled.div`
   }
 `;
 
-// =========================================================
-// INFORMACIÓN AUXILIAR DE PROMOCIÓN
-// =========================================================
+                                                            
+                                    
+                                                            
 
 export const PromotionInfo = styled.div`
   display: flex;
@@ -320,9 +320,9 @@ export const PromotionInfo = styled.div`
   }
 `;
 
-// =========================================================
-// PRODUCTOS INCLUIDOS
-// =========================================================
+                                                            
+                      
+                                                            
 
 export const PromotionItems = styled.div`
   display: flex;
@@ -374,9 +374,9 @@ export const PromotionItems = styled.div`
   }
 `;
 
-// =========================================================
-// GRUPO DE PRODUCTOS
-// =========================================================
+                                                            
+                     
+                                                            
 
 export const PromotionItem = styled.div`
   display: grid;
@@ -390,7 +390,7 @@ export const PromotionItem = styled.div`
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   .promotion-group-meta {
     display: flex;
@@ -428,7 +428,7 @@ export const PromotionItem = styled.div`
     overflow-wrap: anywhere;
   }
 
-  /* Insignia independiente para "N unidades a elegir". */
+                                                          
   .promotion-group-label span {
     display: inline-flex;
     align-items: center;
@@ -446,7 +446,7 @@ export const PromotionItem = styled.div`
     overflow-wrap: anywhere;
   }
 
-  /* Cada producto ocupa su propio chip y mantiene separación visible. */
+                                                                         
   .promotion-detail-products {
     display: flex;
     flex-direction: row;
@@ -480,7 +480,7 @@ export const PromotionItem = styled.div`
     text-align: center;
     overflow-wrap: anywhere;
     word-break: normal;
-    box-shadow: 0 2px 5px color-mix(in srgb, var(--color-text) 5%, transparent);
+    box-shadow: 0 2px 5px color-mix(in srgb, var(--color-text) 5%, rgb(from var(--color-surface) r g b / 0));
   }
 
   @media (max-width: 700px) {

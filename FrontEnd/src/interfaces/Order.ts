@@ -14,6 +14,11 @@ export interface IOrderItem {
   garnish?: string | null;
   removed_ingredients?: string[];
   ingredients?: string[];
+  original_unit_price?: number;
+  discount_percentage?: number;
+  individual_discount_percentage?: number;
+  general_discount_percentage?: number;
+  discount_amount?: number;
 }
 
 export interface PromotionSelection {
@@ -100,6 +105,7 @@ export interface IUpdateOrder {
 
 export interface OrderItemForm {
   product_id: string;
+  promotion_id?: string | null;
   quantity: number;
   garnish?: string;
   removed_ingredients?: string[];
@@ -129,5 +135,5 @@ export interface OrderFormProps {
   order?: IOrder;
   onSuccess?: () => void;
   onDeactivate?: () => void;
-  readOnly?: boolean; // Nueva propiedad
+  readOnly?: boolean;
 }

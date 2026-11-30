@@ -15,6 +15,7 @@ export interface Promotion {
   id: string;
   name: string;
   image?: string | null;
+  image_public_id?: string | null;
   description: string;
   price: number;
   items: PromotionItem[];
@@ -24,6 +25,7 @@ export interface Promotion {
 export interface PromotionCreate {
   name: string;
   image?: string | null;
+  image_public_id?: string | null;
   description: string;
   price: number;
   items: PromotionItemInput[];
@@ -33,6 +35,7 @@ export interface PromotionCreate {
 export interface PromotionUpdate {
   name: string;
   image?: string | null;
+  image_public_id?: string | null;
   description: string;
   price: number;
   items: PromotionItemInput[];
@@ -42,6 +45,7 @@ export interface PromotionUpdate {
 export interface PromotionFormValues {
   name: string;
   image?: string | null;
+  image_public_id?: string | null;
   description: string;
   price: number;
   status: boolean;

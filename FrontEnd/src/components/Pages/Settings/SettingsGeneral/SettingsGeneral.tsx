@@ -1,9 +1,17 @@
-import CardLoading from "../../../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../../../ProcessingOverlay/ProcessingOverlay.tsx";
 import { useEffect, useMemo, useState } from "react";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../../store/store.ts";
 import { setEstablishmentName, setEstablishmentLogo } from "../../../../store/slices/establishmentSlice.ts";
-import { Check, Warning, Storefront, Tag, ClockCounterClockwise, Package } from "@phosphor-icons/react";
+import {
+  CheckIcon,
+  WarningIcon,
+  StorefrontIcon,
+  TagIcon,
+  ClockCounterClockwiseIcon,
+  PackageIcon
+} from "@phosphor-icons/react";
+import { uploadImageAPI } from "../../../../services/mediaService.ts";
 
 import {
   getSettingsAPI,
@@ -68,6 +76,8 @@ const SettingsGeneral = () => {
   const [savedName, setSavedName] = useState("");
   const [logo, setLogo] = useState<string | null>(null);
   const [savedLogo, setSavedLogo] = useState<string | null>(null);
+  const [logoPublicId, setLogoPublicId] = useState<string | null>(null);
+  const [savedLogoPublicId, setSavedLogoPublicId] = useState<string | null>(null);
   const [operational, setOperational] = useState<GeneralSettings>(DEFAULT_OPERATIONAL);
   const [savedOperational, setSavedOperational] = useState<GeneralSettings>(DEFAULT_OPERATIONAL);
   const [commercial, setCommercial] = useState<CommercialSettings>(DEFAULT_COMMERCIAL);
@@ -88,7 +98,7 @@ const SettingsGeneral = () => {
     () => name.trim() !== savedName,
     [name, savedName],
   );
-  const logoChanged = logo !== savedLogo;
+  const logoChanged = logo !== savedLogo || logoPublicId !== savedLogoPublicId;
   const operationalChanged =
     operational.allow_out_of_stock !== savedOperational.allow_out_of_stock;
   const commercialChanged =
@@ -132,6 +142,8 @@ const SettingsGeneral = () => {
         setSavedName(initialName);
         setLogo(initialLogo);
         setSavedLogo(initialLogo);
+        setLogoPublicId(establishmentData.logo_public_id ?? null);
+        setSavedLogoPublicId(establishmentData.logo_public_id ?? null);
         setOperational(initialOperational);
         setSavedOperational(initialOperational);
         setCommercial(initialCommercial);
@@ -155,35 +167,25 @@ const SettingsGeneral = () => {
     };
   }, []);
 
-  const handleLogoFile = (file?: File) => {
+  const handleLogoFile = async (file?: File) => {
     if (!file) return;
     if (!file.type.startsWith("image/")) {
       setError("Seleccioná un archivo de imagen válido.");
       return;
     }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const image = new Image();
-      image.onload = () => {
-        const canvas = document.createElement("canvas");
-        const maxSize = 512;
-        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-        canvas.width = Math.max(1, Math.round(image.width * scale));
-        canvas.height = Math.max(1, Math.round(image.height * scale));
-        const context = canvas.getContext("2d");
-        if (!context) {
-          setError("No se pudo procesar la imagen seleccionada.");
-          return;
-        }
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        setLogo(canvas.toDataURL("image/png"));
-        setError("");
-      };
-      image.onerror = () => setError("No se pudo leer la imagen seleccionada.");
-      image.src = String(reader.result);
-    };
-    reader.onerror = () => setError("No se pudo cargar el archivo seleccionado.");
-    reader.readAsDataURL(file);
+    if (file.size > 5 * 1024 * 1024) {
+      setError("El logo no puede superar los 5 MB.");
+      return;
+    }
+    setError("");
+    try {
+      const uploaded = await uploadImageAPI(file, "boutique-sabores/establecimiento/logo");
+      setLogo(uploaded.image);
+      setLogoPublicId(uploaded.image_public_id);
+      setMessage("Logo subido a Cloudinary. Guardá los cambios para aplicarlo.");
+    } catch {
+      setError("No se pudo subir el logo a Cloudinary.");
+    }
   };
 
   const saveName = async () => {
@@ -196,13 +198,15 @@ const SettingsGeneral = () => {
 
     setSavingName(true);
     try {
-      const result = await updateEstablishmentAPI({ name: name.trim(), logo });
+      const result = await updateEstablishmentAPI({ name: name.trim(), logo, logo_public_id: logoPublicId });
       const persistedName = result.name;
       const persistedLogo = result.logo ?? null;
       setName(persistedName);
       setSavedName(persistedName);
       setLogo(persistedLogo);
       setSavedLogo(persistedLogo);
+      setLogoPublicId(result.logo_public_id ?? null);
+      setSavedLogoPublicId(result.logo_public_id ?? null);
       dispatch(setEstablishmentName(persistedName));
       dispatch(setEstablishmentLogo(persistedLogo));
       setMessage("Identidad del establecimiento actualizada.");
@@ -319,7 +323,7 @@ const SettingsGeneral = () => {
   };
 
   if (loading) {
-    return <CardLoading icon={<Storefront />} text="Cargando configuración del establecimiento..." />;
+    return <ProcessingOverlay title="Cargando configuración" message="Estamos obteniendo los datos del establecimiento." />;
   }
 
   return (
@@ -341,7 +345,7 @@ const SettingsGeneral = () => {
 
       <Section>
         <SectionHeader>
-          <SectionIcon><Storefront /></SectionIcon>
+          <SectionIcon><StorefrontIcon /></SectionIcon>
           <div>
             <SectionTitle>Identidad del establecimiento</SectionTitle>
             <SectionDescription>
@@ -371,7 +375,7 @@ const SettingsGeneral = () => {
           {logo && (
             <LogoPreviewRow>
               <LogoPreviewImage src={logo} alt="Vista previa del logo" />
-              <SecondaryButton type="button" onClick={() => setLogo(null)}>Quitar logo</SecondaryButton>
+              <SecondaryButton type="button" onClick={() => { setLogo(null); setLogoPublicId(null); }}>Quitar logo</SecondaryButton>
             </LogoPreviewRow>
           )}
         </Field>
@@ -381,14 +385,14 @@ const SettingsGeneral = () => {
             onClick={() => void saveName()}
             disabled={(!nameChanged && !logoChanged) || savingName}
           >
-            <Check /> {savingName ? "Guardando..." : "Guardar identidad"}
+            <CheckIcon /> {savingName ? "Guardando..." : "Guardar identidad"}
           </SaveButton>
         </ActionRow>
       </Section>
 
       <Section>
         <SectionHeader>
-          <SectionIcon><Package /></SectionIcon>
+          <SectionIcon><PackageIcon /></SectionIcon>
           <div>
             <SectionTitle>Políticas operativas del sistema</SectionTitle>
             <SectionDescription>
@@ -426,14 +430,14 @@ const SettingsGeneral = () => {
             onClick={() => void saveOperational()}
             disabled={!operationalChanged || savingOperational}
           >
-            <Check /> {savingOperational ? "Guardando..." : "Guardar política operativa"}
+            <CheckIcon /> {savingOperational ? "Guardando..." : "Guardar política operativa"}
           </SaveButton>
         </ActionRow>
       </Section>
 
       <Section>
         <SectionHeader>
-          <SectionIcon><Tag /></SectionIcon>
+          <SectionIcon><TagIcon /></SectionIcon>
           <div>
             <SectionTitle>Política de descuentos generales</SectionTitle>
             <SectionDescription>
@@ -494,7 +498,7 @@ const SettingsGeneral = () => {
             onClick={() => void saveCommercial()}
             disabled={!commercialChanged || savingCommercial}
           >
-            <Check />
+            <CheckIcon />
             {savingCommercial ? "Guardando..." : "Guardar configuración comercial"}
           </SaveButton>
         </ActionRow>
@@ -502,7 +506,7 @@ const SettingsGeneral = () => {
 
       <Section>
         <SectionHeader>
-          <SectionIcon><ClockCounterClockwise /></SectionIcon>
+          <SectionIcon><ClockCounterClockwiseIcon /></SectionIcon>
           <div>
             <SectionTitle>Conservación del historial de actividad</SectionTitle>
             <SectionDescription>
@@ -534,7 +538,7 @@ const SettingsGeneral = () => {
         {preview && (
           <RetentionPreview>
             <WarningBox>
-              <Warning />
+              <WarningIcon />
               <div>
                 <strong>Se requiere confirmación</strong>
                 <span>

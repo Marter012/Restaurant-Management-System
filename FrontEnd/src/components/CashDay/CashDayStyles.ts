@@ -31,7 +31,7 @@ export const CashDayContent = styled.div`
       display: block;
       position: fixed;
       inset: 0;
-      background: var(--modal-overlay);
+      background: var(rgb(from var(--color-text) r g b / 0.55));
       backdrop-filter: blur(1px);
       -webkit-backdrop-filter: blur(1px);
     }
@@ -46,7 +46,7 @@ export const SummaryBackdrop = styled.div`
     position: fixed;
     inset: 0;
 
-    background: var(--modal-overlay);
+    background: var(rgb(from var(--color-text) r g b / 0.55));
 
     backdrop-filter: blur(1px);
     -webkit-backdrop-filter: blur(1px);
@@ -71,7 +71,7 @@ export const SummaryBar = styled.div`
 
   margin-bottom: 0;
 
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   box-sizing: border-box;
   .summary-content {
@@ -247,11 +247,11 @@ export const SummaryBar = styled.div`
 
         border-radius: 14px;
 
-        box-shadow: var(--shadow-lg);
+        box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
         scrollbar-width: thin;
 
-        scrollbar-color: var(--color-border-strong) transparent;
+        scrollbar-color: var(--color-border-strong) rgb(from var(--color-surface) r g b / 0);
 
         -webkit-overflow-scrolling: touch;
 
@@ -294,9 +294,9 @@ export const SummaryBar = styled.div`
   }
 `;
 
-/* ============================================================
-   SUMMARY ELEMENTS
-============================================================ */
+                                                               
+                   
+                                                               
 
 export const SummaryIcon = styled.span`
   width: 36px;
@@ -459,9 +459,9 @@ export const SummaryItem = styled.div`
   }
 `;
 
-/* ============================================================
-   SUMMARY GROUP
-============================================================ */
+                                                               
+                
+                                                               
 
 export const SummaryGrup = styled.div`
   flex: 2.5 1 0;
@@ -657,9 +657,9 @@ export const SummaryDivider = styled.div`
   }
 `;
 
-/* ============================================================
-   SELECTOR MOBILE / TABLET
-============================================================ */
+                                                               
+                           
+                                                               
 
 export const CashMobileTabs = styled.div`
   display: none;
@@ -724,10 +724,10 @@ export const CashMobileTab = styled.button<{
     $active ? "var(--color-white)" : "var(--color-primary)"};
 
   background: ${({ $active }) =>
-    $active ? "var(--color-primary)" : "transparent"};
+    $active ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
 
   box-shadow: ${({ $active }) =>
-    $active ? "0 3px 8px var(--shadow-md)" : "none"};
+    $active ? "0 3px 8px 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%))" : "none"};
 
   transition:
     background 0.2s ease,
@@ -763,9 +763,9 @@ export const CashMobileTab = styled.button<{
   }
 `;
 
-/* ============================================================
-   CASH CONTENT
-============================================================ */
+                                                               
+               
+                                                               
 
 export const CashContent = styled.div`
   width: 100%;
@@ -775,26 +775,26 @@ export const CashContent = styled.div`
     minmax(0, 2fr)
     minmax(320px, 1fr);
 
-  /*
-   * Primera fila = ocupa todo el espacio disponible
-   * Segunda fila = ocupa solamente lo que necesita
-   */
+    
+                                                    
+                                                   
+     
   grid-template-rows: minmax(0, 1fr) auto;
 
   gap: 24px;
 
-  /*
-   * ESTA es la altura que controla todo el contenido.
-   * Podés cambiar 80% por 75%, 70%, etc.
-   */
+    
+                                                      
+                                         
+     
   min-height: 0;
   height: 80%;
 
   box-sizing: border-box;
 
-  /*
-   * El padre NO hace scroll.
-   */
+    
+                             
+     
   overflow: hidden;
 
   .cash-sales,
@@ -802,16 +802,16 @@ export const CashContent = styled.div`
     min-width: 0;
     min-height: 0;
 
-    /*
-     * Ocupan exactamente el espacio que
-     * les asigna el grid.
-     */
+      
+                                        
+                          
+       
     height: 100%;
 
-    /*
-     * Importante: permite que el contenido
-     * pueda achicarse junto con el grid.
-     */
+      
+                                           
+                                         
+       
     overflow: hidden;
   }
 
@@ -819,19 +819,19 @@ export const CashContent = styled.div`
     display: block;
   }
 
-  /*
-   * Cash close ocupa su propia fila
-   * y no modifica la altura de la primera.
-   */
+    
+                                    
+                                           
+     
   .cash-close {
     grid-column: 1 / -1;
 
     min-height: 0;
   }
 
-  /* =========================
-     TABLET
-     ========================= */
+                              
+           
+                                 
 
   @media (max-width: 1050px) {
     width: 100%;
@@ -866,9 +866,9 @@ export const CashContent = styled.div`
     }
   }
 
-  /* =========================
-     MOBILE
-     ========================= */
+                              
+           
+                                 
 
   @media (max-width: 700px) {
     width: 100%;
@@ -894,9 +894,9 @@ export const CashContent = styled.div`
   }
 `;
 
-/* ============================================================
-   SALES CONTAINER
-============================================================ */
+                                                               
+                  
+                                                               
 
 export const SalesContainer = styled.div`
   width: 100%;
@@ -907,18 +907,18 @@ export const SalesContainer = styled.div`
 
   box-sizing: border-box;
 
-  /* =========================
-     DESKTOP
-     ========================= */
+                              
+            
+                                 
 
   height: 100%;
 
   min-height: 0;
 `;
 
-/* ============================================================
-   OPEN CASH
-============================================================ */
+                                                               
+            
+                                                               
 
 export const OpenCashContainer = styled.section`
   position: relative;
@@ -938,9 +938,9 @@ export const OpenCashContainer = styled.section`
   border-left: 6px solid var(--color-accent);
   border-radius: 18px;
 
-  box-shadow: 0 10px 25px var(--shadow-sm);
+  box-shadow: 0 10px 25px 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
-  /* Icono de advertencia */
+                            
   &::before {
     content: "!";
     position: absolute;
@@ -963,7 +963,7 @@ export const OpenCashContainer = styled.section`
     font-weight: 800;
   }
 
-  /* Separador vertical */
+                          
   &::after {
     content: "";
     position: absolute;
@@ -1077,7 +1077,7 @@ export const OpenCashButton = styled.button`
 
   cursor: pointer;
 
-  box-shadow: 0 6px 15px var(--shadow-md);
+  box-shadow: 0 6px 15px 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition: transform 0.2s ease;
 
@@ -1107,9 +1107,9 @@ export const OpenCashButton = styled.button`
   }
 `;
 
-/* ============================================================
-   CLOSE CASH
-============================================================ */
+                                                               
+             
+                                                               
 
 export const CloseCashButton = styled.button`
   border: 1px solid var(--color-surface-hover);
@@ -1152,9 +1152,9 @@ export const CloseCashButton = styled.button`
   }
 `;
 
-/* ============================================================
-   DETALLE DE VENTA
-============================================================ */
+                                                               
+                   
+                                                               
 
 export const SaleDetails = styled.div`
   display: flex;
@@ -1332,12 +1332,12 @@ export const SalePaymentStatus = styled.span<{ $status: string }>`
     $status === "paid"
       ? "var(--color-success-soft)"
       : $status === "pending"
-        ? "var(--color-pending)"
+        ? "var(--color-warning)"
         : $status === "partially_paid"
-          ? "var(--color-pending)"
+          ? "var(--color-warning)"
           : $status === "cancelled"
             ? "var(--color-danger-soft)"
-            : "var(--color-pending)"};
+            : "var(--color-warning)"};
 
   color: ${({ $status }) =>
     $status === "paid"
@@ -1365,7 +1365,7 @@ export const EditOrderButton = styled.button`
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   transition:
     background 0.2s ease,
     transform 0.2s ease;
@@ -1387,9 +1387,9 @@ export const EditOrderButton = styled.button`
   ${caramelButtonStyles}
 `;
 
-/* ============================================================
-   FORMULARIO PARA EDITAR MOVIMIENTOS MANUALES
-============================================================ */
+                                                               
+                                              
+                                                               
 
 export const EditMovementForm = styled.form`
   display: flex;
@@ -1476,7 +1476,7 @@ export const EditMovementSaveButton = styled.button`
   font-size: 13px;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   transition:
     background 0.2s ease,
     box-shadow 0.2s ease,
@@ -1484,7 +1484,7 @@ export const EditMovementSaveButton = styled.button`
 
   &:hover:not(:disabled) {
     background: var(--color-primary-hover);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transform: translateY(-1px);
   }
 
@@ -1495,9 +1495,9 @@ export const EditMovementSaveButton = styled.button`
   }
 `;
 
-/* ============================================================
-   DASHBOARD DE CAJA
-============================================================ */
+                                                               
+                    
+                                                               
 export const CashDashboard = styled.div`
   width: 100%;
   min-width: 0;
@@ -1545,7 +1545,7 @@ export const CashDashboardActions = styled.div`
     border: 1px solid var(--color-primary-soft);
     border-radius: 10px;
     background: var(--color-primary);
-    color: white;
+    color: var(--color-white);
 
     font-weight: 700;
     font-size: 12px;
@@ -1940,9 +1940,9 @@ export const CashPreviousClose = styled.section`
   }
 `;
 
-/* ============================================================
-   OBSERVACIONES DE LA VENTA
-============================================================ */
+                                                               
+                            
+                                                               
 
 export const SaleObservations = styled.div`
   padding: 14px 16px;

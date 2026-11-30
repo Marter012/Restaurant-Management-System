@@ -6,11 +6,11 @@ const pulse = keyframes`
   }
 
   70% {
-    box-shadow: 0 0 0 10px transparent;
+    box-shadow: 0 0 0 10px rgb(from var(--color-surface) r g b / 0);
   }
 
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    box-shadow: 0 0 0 0 rgb(from var(--color-surface) r g b / 0);
   }
 `;
 

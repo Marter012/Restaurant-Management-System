@@ -1,5 +1,8 @@
-import { UserCheck, X } from "../../utils/icons.ts";
-import { Shade, Card } from "./SaveCustomerPrompt.styles.ts";
+import {
+  UserCheckIcon,
+  XIcon
+} from "../../utils/icons.ts";
+import { Shade, Card } from "./SaveCustomerPromptStyles.ts";
 
 type Props = {
   onSave: () => void;
@@ -25,8 +28,8 @@ export function SaveCustomerPrompt({
   return (
     <Shade onMouseDown={event => { if (event.target === event.currentTarget) onClose(); }}>
       <Card role="dialog" aria-modal="true" aria-labelledby="save-customer-title">
-        <button className="close" type="button" onClick={onClose} aria-label="Cerrar"><X /></button>
-        <UserCheck size={30} weight="duotone" />
+        <button className="close" type="button" onClick={onClose} aria-label="Cerrar"><XIcon /></button>
+        <UserCheckIcon size={30} weight="duotone" />
         <h3 id="save-customer-title">{title}</h3>
         <p>{description}</p>
         <div className="actions">

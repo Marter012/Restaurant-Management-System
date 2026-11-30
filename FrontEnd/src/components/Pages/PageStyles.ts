@@ -2,12 +2,6 @@ import styled from "styled-components";
 
 export const ContainerPage = styled.main`
   box-sizing: border-box;
-
-  /* =====================================================
-     GENERAL — DESKTOP / TABLET
-     Width controlled by the parent CSS Grid.
-  ===================================================== */
-
   width: 100%;
   min-width: 0;
 
@@ -31,19 +25,10 @@ export const ContainerPage = styled.main`
   overflow-y: auto;
 
   scrollbar-width: none;
-
-  &::-webkit-scrollbar {
-    display: none;
-  }
-
   & > * {
     min-width: 0;
     max-width: 100%;
   }
-
-  /* =====================================================
-     TABLET — COMPACT SIDEBAR
-  ===================================================== */
 
   @media (min-width: 621px) and (max-width: 1024px) {
     width: 100%;
@@ -55,11 +40,6 @@ export const ContainerPage = styled.main`
 
     gap: 22px;
   }
-
-  /* =====================================================
-     MEDIUM SCREENS — TYPOGRAPHIC ADJUSTMENTS
-  ===================================================== */
-
   @media (min-width: 621px) and (max-width: 980px) {
     h1 {
       font-size: clamp(1.65rem, 3.2vw, 2.1rem);
@@ -90,10 +70,10 @@ export const ContainerPage = styled.main`
     }
   }
 
-  /* =====================================================
-     MOBILE — TOP NAVIGATION
-     Reserve vertical space for the fixed navbar.
-  ===================================================== */
+                                                          
+                            
+                                                 
+                                                          
 
   @media (max-width: 620px) {
     width: 100%;
@@ -187,9 +167,9 @@ export const ContainerPage = styled.main`
     }
   }
 
-  /* =====================================================
-     NARROW MOBILE
-  ===================================================== */
+                                                          
+                  
+                                                          
 
   @media (max-width: 380px) {
     padding-right: 11px;

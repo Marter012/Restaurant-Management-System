@@ -20,16 +20,16 @@ export const useCart = () => {
       .filter((item) => item.quantity > 0));
   };
 
-  // La tarjeta muestra el total de unidades del producto, aunque existan
-  // variantes con distintas guarniciones o indicaciones en el carrito.
+                                                                         
+                                                                       
   const getProductQuantity = (productId: string) =>
     cart.reduce(
       (total, item) => total + (item.product.id === productId ? item.quantity : 0),
       0,
     );
 
-  // El botón + de la tarjeta incrementa la variante ya elegida y conserva
-  // sus guarniciones, ingredientes quitados e indicaciones.
+                                                                          
+                                                            
   const incrementProduct = (productId: string) => {
     setCart((previous) => {
       const existing = previous.find((item) => item.product.id === productId);
@@ -40,8 +40,8 @@ export const useCart = () => {
     });
   };
 
-  // Quita una sola unidad del producto. Si tiene personalizaciones distintas,
-  // descuenta primero de la primera variante agregada.
+                                                                              
+                                                       
   const decrementProduct = (productId: string) => {
     setCart((previous) => {
       const itemToUpdate = previous.find(

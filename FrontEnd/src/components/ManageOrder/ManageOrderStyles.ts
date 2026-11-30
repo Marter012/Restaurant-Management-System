@@ -1,10 +1,6 @@
 import styled from "styled-components";
 import { TableRow } from "../Tables/ListTableStyles.ts";
 
-// =========================================================
-// CONTENEDOR DE COMANDAS
-// =========================================================
-
 export const ContainerManageOrders = styled.div`
   width: 100%;
   min-width: 0;
@@ -27,64 +23,11 @@ export const ContainerManageOrders = styled.div`
     box-sizing: border-box;
   }
 
-  /* =====================================================
-     BUSCADOR
-  ===================================================== */
+  
 
-  .search-box {
-    flex: 1 1 250px;
-    min-width: 180px;
-    height: 43px;
 
-    display: flex;
-    align-items: center;
-    gap: 10px;
 
-    padding: 0 14px;
-
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-
-    color: var(--color-text-secondary);
-
-    transition:
-      border-color var(--transition-normal),
-      box-shadow var(--transition-normal);
-
-    &:focus-within {
-      border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px var(--color-primary-soft);
-    }
-
-    svg {
-      width: 17px;
-      height: 17px;
-      flex-shrink: 0;
-    }
-
-    input {
-      width: 100%;
-      min-width: 0;
-      height: 100%;
-
-      border: 0;
-      outline: 0;
-
-      background: transparent;
-      color: var(--color-text);
-
-      font-size: 13px;
-
-      &::placeholder {
-        color: var(--color-text-secondary);
-      }
-    }
-  }
-
-  /* =====================================================
-     FILTRO DE ESTADO
-  ===================================================== */
+  
 
   .select-filter {
     flex: 0 1 235px;
@@ -136,9 +79,7 @@ export const ContainerManageOrders = styled.div`
     }
   }
 
-  /* =====================================================
-     NUEVA COMANDA
-  ===================================================== */
+  
 
   .create-order-button {
     flex: 0 0 auto;
@@ -170,7 +111,7 @@ export const ContainerManageOrders = styled.div`
 
     &:hover {
       background: var(--color-primary-hover);
-      box-shadow: var(--shadow-sm);
+      box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     }
 
     &:active {
@@ -184,9 +125,7 @@ export const ContainerManageOrders = styled.div`
     }
   }
 
-  /* =====================================================
-     TABLA DE COMANDAS
-  ===================================================== */
+  
 
   .table-scroll {
     width: 100%;
@@ -199,10 +138,15 @@ export const ContainerManageOrders = styled.div`
     scrollbar-width: thin;
   }
 
-  /* ESCRITORIO */
+  
 
   .table-scroll > div:first-child {
-    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    grid-template-columns:
+      minmax(68px, 0.55fr) minmax(105px, 0.85fr) minmax(90px, 0.8fr)
+      minmax(125px, 1fr) minmax(135px, 1.05fr) minmax(65px, 0.5fr) minmax(
+        125px,
+        0.95fr
+      );
 
     width: 100%;
     min-width: 100%;
@@ -214,7 +158,12 @@ export const ContainerManageOrders = styled.div`
   }
 
   .table-scroll > div:last-child > div:has(.order-number) {
-    grid-template-columns: repeat(7, minmax(120px, 1fr));
+    grid-template-columns:
+      minmax(68px, 0.55fr) minmax(105px, 0.85fr) minmax(90px, 0.8fr)
+      minmax(125px, 1fr) minmax(135px, 1.05fr) minmax(65px, 0.5fr) minmax(
+        125px,
+        0.95fr
+      );
 
     width: 100%;
     min-width: 100%;
@@ -244,31 +193,33 @@ export const ContainerManageOrders = styled.div`
     }
   }
 
-  /* =====================================================
-     PANTALLAS MEDIANAS
-  ===================================================== */
+  
 
   @media (max-width: 1450px) {
     gap: 14px;
 
     .table-scroll > div:first-child {
-      grid-template-columns: repeat(7, minmax(105px, 1fr));
-
+      grid-template-columns:
+        minmax(62px, 0.55fr) minmax(95px, 0.85fr) minmax(80px, 0.8fr)
+        minmax(110px, 1fr) minmax(120px, 1.05fr) minmax(60px, 0.5fr) minmax(
+          110px,
+          0.95fr
+        );
     }
 
     .table-scroll > div:last-child > div:has(.order-number) {
-      grid-template-columns: repeat(7, minmax(105px, 1fr));
-
+      grid-template-columns:
+        minmax(62px, 0.55fr) minmax(95px, 0.85fr) minmax(80px, 0.8fr)
+        minmax(110px, 1fr) minmax(120px, 1.05fr) minmax(60px, 0.5fr) minmax(
+          110px,
+          0.95fr
+        );
     }
   }
 
   @media (max-width: 1200px) {
     .orders-filters {
       gap: 9px;
-    }
-
-    .search-box {
-      flex: 1 1 180px;
     }
 
     .select-filter {
@@ -309,9 +260,7 @@ export const ContainerManageOrders = styled.div`
     }
   }
 
-  /* =====================================================
-     TABLETS
-  ===================================================== */
+  
 
   @media (max-width: 850px) {
     gap: 13px;
@@ -320,11 +269,6 @@ export const ContainerManageOrders = styled.div`
       display: grid;
       grid-template-columns: minmax(0, 1fr) minmax(130px, 0.7fr);
       gap: 10px;
-    }
-
-    .search-box {
-      width: 100%;
-      min-width: 0;
     }
 
     .select-filter {
@@ -337,6 +281,35 @@ export const ContainerManageOrders = styled.div`
       width: 100%;
     }
 
+    .table-scroll > div:first-child {
+      grid-template-columns: repeat(4, minmax(115px, 1fr));
+
+      h4:nth-child(3),
+      h4:nth-child(5),
+      h4:nth-child(6),
+      h4:nth-child(7),
+      h4:nth-child(8) {
+        display: none;
+      }
+    }
+
+    .table-scroll > div:last-child > div:has(.order-number) {
+      grid-template-columns: repeat(4, minmax(115px, 1fr));
+
+      & > :nth-child(3),
+      & > :nth-child(5),
+      & > :nth-child(6),
+      & > :nth-child(7),
+      & > :nth-child(8) {
+        display: none;
+      }
+    }
+  }
+
+  
+
+  @media (max-width: 600px) {
+    gap: 11px;
     .table-scroll > div:first-child {
       grid-template-columns: repeat(3, minmax(115px, 1fr));
 
@@ -364,35 +337,7 @@ export const ContainerManageOrders = styled.div`
     }
   }
 
-  /* =====================================================
-     CELULARES
-  ===================================================== */
-
-  @media (max-width: 600px) {
-    gap: 11px;
-
-    .table-scroll > div:first-child {
-      grid-template-columns: repeat(3, minmax(95px, 1fr));
-
-      gap: 5px;
-      padding: 10px 8px;
-    }
-
-    .table-scroll > div:last-child > div:has(.order-number) {
-      grid-template-columns: repeat(3, minmax(95px, 1fr));
-
-      gap: 5px;
-      padding: 10px 8px;
-
-      & > * {
-        font-size: 12px;
-      }
-    }
-  }
-
-  /* =====================================================
-     CELULARES PEQUEÑOS
-  ===================================================== */
+  
 
   @media (max-width: 380px) {
     gap: 9px;
@@ -401,7 +346,7 @@ export const ContainerManageOrders = styled.div`
       gap: 8px;
     }
 
-    .search-box,
+    .orders-search,
     .select-filter select {
       height: 39px;
       font-size: 12px;
@@ -453,16 +398,29 @@ export const EmptyMessage = styled.div`
   }
 `;
 
-// =========================================================
-// FILA DE COMANDAS
-// =========================================================
-
-export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
-  grid-template-columns: 0.55fr 1fr 1.2fr 0.75fr 0.9fr 0.95fr 0.7fr 0.55fr 1fr;
+export const OrdersTableRow = styled(TableRow)<{ $online?: boolean }>`
+  grid-template-columns:
+    minmax(68px, 0.55fr) minmax(105px, 0.85fr) minmax(90px, 0.8fr)
+    minmax(125px, 1fr) minmax(135px, 1.05fr) minmax(65px, 0.5fr) minmax(
+      125px,
+      0.95fr
+    );
   gap: 8px;
-  background: ${({$online}) => $online ? "#EAF4EF" : "var(--color-surface)"};
-  border-left: ${({$online}) => $online ? "4px solid #16835D" : "0"};
-  .online-origin { display:inline-flex; margin-left:8px; padding:3px 6px; border-radius:5px; background:#D5EDE1; color:#126344; font-size:9px; font-weight:900; letter-spacing:.05em; vertical-align:middle; }
+  background: ${({ $online }) =>
+    $online ? "var(--color-surface-muted)" : "var(--color-surface)"};
+  border-left: ${({ $online }) => ($online ? "4px solid var(--color-success)" : "0")};
+  .online-origin {
+    display: inline-flex;
+    margin-left: 8px;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--color-surface-muted);
+    color: var(--color-success);
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    vertical-align: middle;
+  }
   min-height: 62px;
 
   margin: 0;
@@ -567,8 +525,6 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
     white-space: nowrap;
   }
 
-  // Estados de pago
-
   .payment-status {
     display: inline-flex;
     align-items: center;
@@ -579,7 +535,7 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
 
     padding: 6px 10px;
 
-    border: 1px solid transparent;
+    border: 1px solid rgb(from var(--color-surface) r g b / 0);
     border-radius: 999px;
 
     font-size: 11px;
@@ -596,15 +552,15 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
   }
 
   .payment-status.pending {
-    background: var(--color-pending-soft);
+    background: var(--color-warning-soft);
     border-color: var(--color-accent);
     color: var(--color-accent);
   }
 
   .payment-status.partially_paid {
-    background: var(--color-pending-soft);
-    border-color: var(--color-pending);
-    color: var(--color-pending);
+    background: var(--color-warning-soft);
+    border-color: var(--color-warning);
+    color: var(--color-warning);
   }
 
   .payment-status.cancelled {
@@ -618,8 +574,6 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
     border-color: var(--color-border);
     color: var(--color-text-light);
   }
-
-  // Estado de la comanda, independiente del pago.
 
   .order-status {
     display: inline-flex;
@@ -653,6 +607,13 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
     justify-content: center;
   }
 
+  .order-actions-menu-wrap {
+    position: relative;
+    display: inline-flex;
+  }
+
+
+
   @media (max-width: 850px) {
     gap: 10px;
     padding: 12px;
@@ -661,5 +622,35 @@ export const OrdersTableRow = styled(TableRow)<{$online?: boolean}>`
   @media (max-width: 600px) {
     gap: 8px;
     padding: 11px 9px;
+  }
+`;
+
+export const OrderActionsMenu = styled.div<{ $top: number; $left: number }>`
+  position: fixed;
+  z-index: 1000;
+  top: ${({ $top }) => `${$top}px`};
+  left: ${({ $left }) => `${$left}px`};
+  min-width: 170px;
+  display: grid;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-surface);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+
+  button {
+    padding: 9px 10px;
+    border: 0;
+    border-radius: 7px;
+    background: rgb(from var(--color-surface) r g b / 0);
+    color: var(--color-text);
+    text-align: left;
+    font: inherit;
+    font-size: 0.8rem;
+    white-space: nowrap;
+    cursor: pointer;
+    &:hover { background: var(--color-surface-muted); }
+    &.danger { color: var(--color-danger); }
   }
 `;

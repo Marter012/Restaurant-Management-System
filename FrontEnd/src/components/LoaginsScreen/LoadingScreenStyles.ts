@@ -203,7 +203,7 @@ export const StatusIcon = styled.span<StatusProps>`
     $completed ? "var(--color-white)" : "var(--color-text-secondary)"};
 
   background: ${({ $completed }) =>
-    $completed ? "var(--color-primary)" : "transparent"};
+    $completed ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
 
   font-size: 13px;
 

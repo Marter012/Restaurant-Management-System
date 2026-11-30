@@ -1,7 +1,14 @@
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { useSelector } from "react-redux";
-import { CashRegister, Gear, Printer, Users } from "@phosphor-icons/react";
+import {
+  CashRegisterIcon,
+  GearIcon,
+  PrinterIcon,
+  UsersIcon,
+  ReceiptIcon
+} from "@phosphor-icons/react";
+import SettingsArca from "./SettingsArca.tsx";
 
 import ManageUser from "../../ManageUsers/ManageUser.tsx";
 import HistoryCash from "../../HistoryCash/HistoryCash.tsx";
@@ -13,7 +20,7 @@ import { SettingsTabs, SettingsTab, SettingsPanel } from "./SettingsStyles.ts";
 import { ContainerPage } from "../PageStyles.ts";
 import type { RootState } from "../../../store/store.ts";
 
-type SettingsSection = "general" | "users" | "printing" | "cash";
+type SettingsSection = "general" | "users" | "printing" | "cash" | "arca";
 
 interface SettingsLocationState {
   section?: unknown;
@@ -27,7 +34,8 @@ const getSectionFromState = (state: unknown): SettingsSection => {
     section === "general" ||
     section === "users" ||
     section === "printing" ||
-    section === "cash"
+    section === "cash" ||
+    section === "arca"
   )
     return section;
   return "general";
@@ -64,7 +72,7 @@ const Settings = () => {
             $active={activeSection === "general"}
             onClick={() => setActiveSection("general")}
           >
-            <Gear /> <span>General</span>
+            <GearIcon /> <span>General</span>
           </SettingsTab>
           <SettingsTab
             id="settings-tab-users"
@@ -76,7 +84,7 @@ const Settings = () => {
             $active={activeSection === "users"}
             onClick={() => setActiveSection("users")}
           >
-            <Users /> <span>Usuarios</span>
+            <UsersIcon /> <span>Usuarios</span>
           </SettingsTab>
           <SettingsTab
             id="settings-tab-printing"
@@ -88,7 +96,7 @@ const Settings = () => {
             $active={activeSection === "printing"}
             onClick={() => setActiveSection("printing")}
           >
-            <Printer /> <span>Impresión</span>
+            <PrinterIcon /> <span>Impresión</span>
           </SettingsTab>
           <SettingsTab
             id="settings-tab-cash"
@@ -100,7 +108,19 @@ const Settings = () => {
             $active={activeSection === "cash"}
             onClick={() => setActiveSection("cash")}
           >
-            <CashRegister /> <span>Cajas</span>
+            <CashRegisterIcon /> <span>Cajas</span>
+          </SettingsTab>
+          <SettingsTab
+            id="settings-tab-arca"
+            type="button"
+            role="tab"
+            aria-selected={activeSection === "arca"}
+            aria-controls="settings-panel"
+            tabIndex={activeSection === "arca" ? 0 : -1}
+            $active={activeSection === "arca"}
+            onClick={() => setActiveSection("arca")}
+          >
+            <ReceiptIcon /> <span>ARCA</span>
           </SettingsTab>
         </SettingsTabs>
       )}
@@ -121,6 +141,7 @@ const Settings = () => {
             {activeSection === "users" && <ManageUser />}
             {activeSection === "printing" && <PrintStatus />}
             {activeSection === "cash" && <HistoryCash />}
+            {activeSection === "arca" && <SettingsArca />}
           </>
         )}
       </SettingsPanel>

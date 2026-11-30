@@ -5,9 +5,9 @@ import type {
 
 import { api } from "./api.ts";
 
-// ==============================
-// OBTENER MOVIMIENTOS
-// ==============================
+                                 
+                      
+                                 
 
 export const getCashMovementsAPI = async (): Promise<ICashMovement[]> => {
   const response = await api.get("/cashMovement/");
@@ -15,9 +15,9 @@ export const getCashMovementsAPI = async (): Promise<ICashMovement[]> => {
   return response.data;
 };
 
-// ==============================
-// CREAR MOVIMIENTO
-// ==============================
+                                 
+                   
+                                 
 
 export const createCashMovementAPI = async (
   data: ICreateCashMovement,

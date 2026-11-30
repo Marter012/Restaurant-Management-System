@@ -10,11 +10,11 @@ export const Bar = styled.nav<{ $hasCart: boolean }>`
   display: grid;
   grid-template-columns: ${p => p.$hasCart ? "repeat(5, 1fr)" : "repeat(4, 1fr)"};
   padding: 7px;
-  border: 1px solid #dfe3d8;
+  border: 1px solid --palette-dfe3d8;
   border-radius: 14px;
-  background: #fffefaed;
+  background: --palette-fffefaed;
   backdrop-filter: blur(20px);
-  box-shadow: 0 16px 42px rgba(24,59,54,.18);
+  box-shadow: 0 16px 42px --palette-rgba-24-59-54-18;
 `;
 
 export const Item = styled.button`
@@ -25,11 +25,11 @@ export const Item = styled.button`
   min-height: 55px;
   border: 0;
   border-radius: 9px;
-  background: transparent;
-  color: #71807a;
+  background: --color-transparent;
+  color: --palette-71807a;
   font-size: 1.12rem;
   transition: background .18s, color .18s;
-  &:hover { background: #e7e8dc; color: var(--app-primary); }
-  &.active { background: var(--app-primary); color: #fff; }
+  &:hover { background: --palette-e7e8dc; color: var(--app-primary); }
+  &.active { background: var(--app-primary); color: --palette-fff; }
   span { font-size: .61rem; font-weight: 850; letter-spacing: .01em; }
 `;

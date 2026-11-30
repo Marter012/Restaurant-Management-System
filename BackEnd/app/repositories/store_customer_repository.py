@@ -1,86 +1,43 @@
 from __future__ import annotations
-
 from typing import Any
-
 from app.database.connection import database
 
-
 class StoreCustomerRepository:
-    """Persistencia de cuentas del Store y asociación de compras históricas."""
 
     def __init__(self) -> None:
-        self.customers = database["store_customers"]
-        self.online_orders = database["online_orders"]
+        self.customers = database['store_customers']
+        self.online_orders = database['online_orders']
 
     async def get_by_phone(self, phone: str) -> dict | None:
-        """Busca por teléfono normalizado, sin excluir cuentas inactivas.
-
-        Una cuenta inactiva también reserva el número: no debe habilitar un
-        segundo registro con el mismo teléfono.
-        """
-        return await self.customers.find_one({"phone": phone})
+        return await self.customers.find_one({'phone': phone})
 
     async def create(self, document: dict) -> Any:
-        """Inserta la cuenta. El índice único de phone es la última barrera
-        contra registros duplicados concurrentes.
-        """
         result = await self.customers.insert_one(document)
-        document["_id"] = result.inserted_id
+        document['_id'] = result.inserted_id
         return document
 
     async def update(self, customer_id: Any, changes: dict) -> None:
-        await self.customers.update_one({"_id": customer_id}, {"$set": changes})
+        await self.customers.update_one({'_id': customer_id}, {'$set': changes})
 
     async def get_by_token_hash(self, token_hash: str) -> dict | None:
-        return await self.customers.find_one(
-            {"token_hash": token_hash, "active": True}
-        )
+        return await self.customers.find_one({'token_hash': token_hash, 'active': True})
 
     async def attach_guest_orders(self, customer_id: str, normalized_phone: str, normalize=None) -> int:
-        """Vincula pedidos por teléfono usando el campo normalizado e indexado.
-
-        La implementación anterior recorría todos los pedidos y hacía un
-        update por documento durante el inicio de sesión. Eso hacía que el
-        acceso creciera linealmente con el historial completo de ventas.
-        Los pedidos online nuevos ya guardan customer_phone_normalized, por
-        lo que esta operación puede resolverse con un único update_many.
-        """
-        result = await self.online_orders.update_many(
-            {
-                "customer_phone_normalized": normalized_phone,
-                "$or": [
-                    {"customer_id": {"$exists": False}},
-                    {"customer_id": None},
-                    {"customer_id": ""},
-                    {"customer_id": customer_id},
-                ],
-            },
-            {"$set": {"customer_id": customer_id}},
-        )
+        result = await self.online_orders.update_many({'customer_phone_normalized': normalized_phone, '$or': [{'customer_id': {'$exists': False}}, {'customer_id': None}, {'customer_id': ''}, {'customer_id': customer_id}]}, {'$set': {'customer_id': customer_id}})
         return int(result.modified_count)
 
     async def find_orders_for_customer(self, customer_id: str, normalized_phone: str, normalize) -> list[dict]:
-        """Devuelve pedidos propios y compras de invitado históricas con el mismo teléfono."""
-        cursor = self.online_orders.find(
-            {"phone": {"$exists": True, "$ne": ""}}
-        ).sort("created_at", -1).limit(500)
+        cursor = self.online_orders.find({'phone': {'$exists': True, '$ne': ''}}).sort('created_at', -1).limit(500)
         matched: dict[str, dict] = {}
         async for order in cursor:
-            owner = order.get("customer_id")
-            if owner not in (None, "", customer_id):
+            owner = order.get('customer_id')
+            if owner not in (None, '', customer_id):
                 continue
-            if normalize(str(order.get("phone", ""))) != normalized_phone:
+            if normalize(str(order.get('phone', ''))) != normalized_phone:
                 continue
-            order["customer_id"] = customer_id
-            matched[str(order.get("_id"))] = order
-
-        # Incluye también documentos vinculados cuyo teléfono histórico ya no esté presente.
-        linked_cursor = self.online_orders.find({"customer_id": customer_id}).sort("created_at", -1).limit(500)
+            order['customer_id'] = customer_id
+            matched[str(order.get('_id'))] = order
+        linked_cursor = self.online_orders.find({'customer_id': customer_id}).sort('created_at', -1).limit(500)
         async for order in linked_cursor:
-            matched[str(order.get("_id"))] = order
-
-        return sorted(
-            matched.values(),
-            key=lambda row: row.get("created_at") or 0,
-            reverse=True,
-        )[:100]
+            matched[str(order.get('_id'))] = order
+        return sorted(matched.values(), key=lambda row: row.get('created_at') or 0, reverse=True)[:100]

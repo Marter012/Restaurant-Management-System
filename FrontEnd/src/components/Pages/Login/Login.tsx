@@ -19,8 +19,12 @@ import { login } from "../../../services/authService.ts";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../../store/store.ts";
 import { loginUser } from "../../../store/slices/userSlice.ts";
-import { Eye } from "@phosphor-icons/react";
-import { EyeSlash } from "@phosphor-icons/react";
+import {
+  EyeIcon
+} from "@phosphor-icons/react";
+import {
+  EyeSlashIcon
+} from "@phosphor-icons/react";
 import { useAlert } from "../../context/AlertContext.tsx";
 
 const Login = () => {
@@ -95,9 +99,9 @@ const Login = () => {
               autoComplete="current-password"
             />
             {showPassword ? (
-              <Eye onClick={() => setShowPassword(false)} />
+              <EyeIcon onClick={() => setShowPassword(false)} />
             ) : (
-              <EyeSlash onClick={() => setShowPassword(true)} />
+              <EyeSlashIcon onClick={() => setShowPassword(true)} />
             )}
           </div>
 

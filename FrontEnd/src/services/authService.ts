@@ -53,7 +53,7 @@ export const refreshAccessToken = async (refreshToken: string): Promise<LoginRes
   return data;
 };
 
-/** forceRefresh=true evita confiar en el caché al restaurar/proteger una sesión. */
+                                                                                    
 export const getMe = async (forceRefresh = false): Promise<User> => {
   if (!forceRefresh && cachedUser) return cachedUser;
   if (!forceRefresh && getMeRequest) return getMeRequest;

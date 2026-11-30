@@ -1,7 +1,7 @@
 import styled from "styled-components";
 import { InputStyles } from "../Utils/GlobalStyles.ts";
 
-export type ModalSize = "small" | "default" | "large" | "compact";
+export type ModalSize = "small" | "default" | "large" | "compact" | "auto";
 
 interface ModalContainerProps {
   $size?: ModalSize;
@@ -9,11 +9,10 @@ interface ModalContainerProps {
 
 interface ModalContentProps {
   $scroll?: "active" | "false";
+  $fit?: boolean;
 }
 
-/* =====================================================
-   MODAL CONTAINER
-===================================================== */
+
 
 export const ModalContainer = styled.div<ModalContainerProps>`
   position: relative;
@@ -26,14 +25,19 @@ export const ModalContainer = styled.div<ModalContainerProps>`
     if ($size === "compact") return "min(620px, calc(100vw - 32px))";
     if ($size === "small") return "min(460px, calc(100vw - 32px))";
     if ($size === "large") return "min(1450px, calc(100vw - 32px))";
+    if ($size === "auto") return "fit-content";
     return "min(1120px, calc(100vw - 32px))";
   }};
 
-  min-width: 0;
-  max-width: calc(100vw - 24px);
+  min-width: ${({ $size }) =>
+    $size === "auto" ? "min(480px, calc(100vw - 32px))" : "0"};
+  max-width: ${({ $size }) =>
+    $size === "auto" ? "min(900px, calc(100vw - 32px))" : "calc(100vw - 24px)"};
 
   height: ${({ $size }) =>
-    $size === "compact" || $size === "small" ? "auto" : "min(90dvh, 900px)"};
+    $size === "compact" || $size === "small" || $size === "auto"
+      ? "fit-content"
+      : "min(90dvh, 900px)"};
 
   max-height: ${({ $size }) =>
     $size === "compact" || $size === "small"
@@ -44,12 +48,12 @@ export const ModalContainer = styled.div<ModalContainerProps>`
   box-sizing: border-box;
   overflow: hidden;
 
-  border: 1px solid var(--modal-border);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-xl);
-  background: var(--modal-background);
+  background: var(--color-surface);
   color: var(--color-text);
 
-  box-shadow: var(--modal-shadow);
+  box-shadow: 0 16px 40px rgb(from var(--color-text) r g b / 0.12);
 
   @media (max-width: 900px) {
     width: ${({ $size }) =>
@@ -57,11 +61,15 @@ export const ModalContainer = styled.div<ModalContainerProps>`
         ? "min(620px, calc(100vw - 32px))"
         : $size === "small"
           ? "min(460px, calc(100vw - 32px))"
-          : "calc(100vw - 40px)"};
+          : $size === "auto"
+            ? "fit-content"
+            : "calc(100vw - 40px)"};
 
     max-width: calc(100vw - 32px);
     height: ${({ $size }) =>
-      $size === "compact" ? "auto" : "min(88dvh, 820px)"};
+      $size === "compact" || $size === "auto"
+        ? "fit-content"
+        : "min(88dvh, 820px)"};
 
     max-height: ${({ $size }) =>
       $size === "compact" || $size === "small"
@@ -76,7 +84,9 @@ export const ModalContainer = styled.div<ModalContainerProps>`
     max-width: calc(100vw - 24px);
 
     height: ${({ $size }) =>
-      $size === "compact" || $size === "small" ? "auto" : "min(90dvh, 760px)"};
+      $size === "compact" || $size === "small" || $size === "auto"
+        ? "fit-content"
+        : "min(90dvh, 760px)"};
 
     max-height: calc(100dvh - 24px);
     border-radius: var(--radius-md);
@@ -90,9 +100,7 @@ export const ModalContainer = styled.div<ModalContainerProps>`
   }
 `;
 
-/* =====================================================
-   HEADER
-===================================================== */
+
 
 export const ModalHeader = styled.header`
   position: relative;
@@ -106,7 +114,7 @@ export const ModalHeader = styled.header`
   flex: 0 0 auto;
   padding: 18px 24px;
 
-  border-bottom: 1px solid var(--modal-border);
+  border-bottom: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-text);
 
@@ -279,12 +287,10 @@ export const CloseButton = styled.button`
   }
 `;
 
-/* =====================================================
-   CONTENT
-===================================================== */
+
 
 export const ModalContent = styled.div<ModalContentProps>`
-  flex: 1 1 auto;
+  flex: ${({ $fit }) => ($fit ? "0 1 auto" : "1 1 auto")};
   width: 100%;
   min-width: 0;
   min-height: 0;
@@ -298,7 +304,7 @@ export const ModalContent = styled.div<ModalContentProps>`
 
   overscroll-behavior: contain;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) transparent;
+  scrollbar-color: var(--color-border-strong) rgb(from var(--color-surface) r g b / 0);
 
   color: var(--color-text);
   font-family: var(--font-family-base);
@@ -336,9 +342,7 @@ export const ModalContent = styled.div<ModalContentProps>`
   }
 `;
 
-/* =====================================================
-   FOOTER
-===================================================== */
+
 
 export const ModalFooter = styled.footer`
   flex: 0 0 auto;
@@ -348,7 +352,7 @@ export const ModalFooter = styled.footer`
 
   padding: 16px 24px;
 
-  border-top: 1px solid var(--modal-border);
+  border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 
   @media (max-width: 600px) {

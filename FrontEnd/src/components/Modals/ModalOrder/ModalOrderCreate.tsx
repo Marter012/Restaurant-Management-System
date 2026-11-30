@@ -1,5 +1,6 @@
 import { useMemo, useState, useEffect, useRef } from "react";
 import { Formik } from "formik";
+import ProcessingOverlay from "../../ProcessingOverlay/ProcessingOverlay.tsx";
 
 import {
   OrderCreateModal,
@@ -39,8 +40,6 @@ import { createOrderAPI } from "../../../services/orderService.ts";
 
 import { setOrders } from "../../../store/slices/orderSlice.ts";
 
-import axios from "axios";
-
 import ProductsForOrder from "../../ProductsForOrder/ProductsForOrder.tsx";
 
 import { setProducts } from "../../../store/slices/productSlice.ts";
@@ -67,8 +66,9 @@ import usePrintAgent from "../../../hooks/usePrintOrder.ts";
 import { api } from "../../../services/api.ts";
 
 import ModalForm from "../../ModalForm/ModalForm.tsx";
-import OrderCreateForm from "../../Forms/OrderForm/OrderCreateForm.tsx";
+import OrderForm from "../../Forms/OrderForm/OrderForm.tsx";
 import { useAlert } from "../../context/AlertContext.tsx";
+import { useNavigate } from "react-router-dom";
 interface ModalOrderCreateProps {
   parentOrder?: IOrder | null;
 }
@@ -88,17 +88,111 @@ interface PromotionMatch {
 
 const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
   const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
   const { printTicket } = usePrintAgent();
 
   const [mobileSection, setMobileSection] = useState<"products" | "order">(
     "products",
   );
 
+  const mainOrderRef = useRef<HTMLDivElement | null>(null);
+  const summaryAnchorRef = useRef<HTMLDivElement | null>(null);
+
+  const [summaryLayout, setSummaryLayout] = useState<{
+    mode: "flow" | "fixed" | "bottom";
+    left: number;
+    width: number;
+  }>({ mode: "flow", left: 0, width: 0 });
+
+  useEffect(() => {
+    const container = mainOrderRef.current;
+    const anchor = summaryAnchorRef.current;
+    if (!container || !anchor) return;
+
+    let frame = 0;
+
+    const updatePosition = () => {
+      if (window.innerWidth <= 1023) {
+        setSummaryLayout((previous) =>
+          previous.mode === "flow"
+            ? previous
+            : { mode: "flow", left: 0, width: 0 },
+        );
+        return;
+      }
+
+      const containerRect = container.getBoundingClientRect();
+      const anchorRect = anchor.getBoundingClientRect();
+      const viewportHeight = window.innerHeight;
+
+      const reachedTop = containerRect.top <= 0;
+      const reachedBottom = containerRect.bottom <= viewportHeight;
+
+      const mode: "flow" | "fixed" | "bottom" = !reachedTop
+        ? "flow"
+        : reachedBottom
+          ? "bottom"
+          : "fixed";
+
+      setSummaryLayout((previous) => {
+        const left = anchorRect.left;
+        const width = anchorRect.width;
+        if (
+          previous.mode === mode &&
+          Math.abs(previous.left - left) < 0.5 &&
+          Math.abs(previous.width - width) < 0.5
+        ) {
+          return previous;
+        }
+        return { mode, left, width };
+      });
+    };
+
+    const scheduleUpdate = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(updatePosition);
+    };
+
+    updatePosition();
+
+    window.addEventListener("scroll", scheduleUpdate, {
+      passive: true,
+      capture: true,
+    });
+    window.addEventListener("resize", scheduleUpdate);
+
+    const observer = new ResizeObserver(scheduleUpdate);
+    observer.observe(container);
+    observer.observe(anchor);
+
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", scheduleUpdate, true);
+      window.removeEventListener("resize", scheduleUpdate);
+      observer.disconnect();
+    };
+  }, []);
+
   const allProducts = useSelector(
     (state: RootState) => state.products.products,
   );
 
   const products = allProducts.filter((item) => item.status === true);
+  useEffect(() => {
+    let active = true;
+
+    getProductsAPI()
+      .then((latestProducts) => {
+        if (active) dispatch(setProducts(latestProducts));
+      })
+      .catch((error) => {
+        console.error("No se pudieron actualizar los descuentos de productos:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [dispatch]);
 
   const allOrders = useSelector((state: RootState) => state.orders.orders);
 
@@ -125,60 +219,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
   } | null>(null);
   const confirmedNoStock = useRef(false);
 
-  // Conserva la posición y el ancho originales del detalle al pasar a fixed.
-  const summaryAnchorRef = useRef<HTMLDivElement | null>(null);
-  const [summaryFixed, setSummaryFixed] = useState(false);
-  const [summaryBounds, setSummaryBounds] = useState({ left: 0, width: 0 });
-
-  useEffect(() => {
-    const anchor = summaryAnchorRef.current;
-    if (!anchor) return;
-
-    const scrollContainer = anchor.closest("main");
-    let frame = 0;
-
-    const updateSummaryPosition = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(() => {
-        const currentAnchor = summaryAnchorRef.current;
-        if (!currentAnchor) return;
-
-        if (window.innerWidth <= 1023) {
-          setSummaryFixed(false);
-          return;
-        }
-
-        const rect = currentAnchor.getBoundingClientRect();
-        const shouldBeFixed = rect.top <= 0;
-        setSummaryFixed((previous) =>
-          previous === shouldBeFixed ? previous : shouldBeFixed,
-        );
-
-        if (shouldBeFixed) {
-          setSummaryBounds((previous) => {
-            if (
-              Math.abs(previous.left - rect.left) < 0.5 &&
-              Math.abs(previous.width - rect.width) < 0.5
-            )
-              return previous;
-            return { left: rect.left, width: rect.width };
-          });
-        }
-      });
-    };
-
-    updateSummaryPosition();
-    scrollContainer?.addEventListener("scroll", updateSummaryPosition, {
-      passive: true,
-    });
-    window.addEventListener("resize", updateSummaryPosition, { passive: true });
-
-    return () => {
-      cancelAnimationFrame(frame);
-      scrollContainer?.removeEventListener("scroll", updateSummaryPosition);
-      window.removeEventListener("resize", updateSummaryPosition);
-    };
-  }, []);
   useEffect(() => {
     void getUnavailableIngredientsAPI()
       .then(setUnavailableIngredients)
@@ -222,7 +262,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     ? Math.max(...OrdersForCash.map((order) => order.order_number)) + 1
     : 1;
 
-  // La numeración de adicionales es independiente del número correlativo interno.
   const nextAdditionalNumber = parentOrder
     ? allOrders
         .filter((order) => order.parent_order_id === parentOrder.id)
@@ -248,12 +287,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     extra_quantity: 1,
     payments: [],
   };
-
-  /*
-   * ============================================================
-   * CARGAR PROMOCIONES
-   * ============================================================
-   */
 
   const findPromotionMatch = (
     promotion: Promotion,
@@ -325,12 +358,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
       quantity: 1,
     };
   };
-
-  /*
-   * ============================================================
-   * PROMOCIONES APLICADAS
-   * ============================================================
-   */
 
   const getPromotionFingerprint = (orderItems: OrderItemForm[]) =>
     orderItems
@@ -435,12 +462,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     return result;
   };
 
-  /*
-   * ============================================================
-   * CREAR ITEMS PARA EL BACKEND
-   * ============================================================
-   */
-
   const buildOrderItems = (
     orderItems: OrderItemForm[],
     appliedPromotions: AppliedPromotion[],
@@ -544,6 +565,89 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
               getPromotionFingerprint(values.items),
           );
 
+          const promotionConsumedForValidation = new Map<string, number>();
+          appliedPromotions.forEach((applied) => {
+            applied.selections.forEach((selection) => {
+              const current =
+                promotionConsumedForValidation.get(selection.product_id) ?? 0;
+              promotionConsumedForValidation.set(
+                selection.product_id,
+                current + selection.quantity,
+              );
+            });
+          });
+
+          const remainingProductsTotalForValidation = values.items.reduce(
+            (total, item) => {
+              const product = products.find(
+                (entry) => entry.id === item.product_id,
+              );
+              if (!product) return total;
+
+              const consumed =
+                promotionConsumedForValidation.get(item.product_id) ?? 0;
+              const remaining = Math.max(0, item.quantity - consumed);
+              return total + Number(product.final_price ?? product.price) * remaining;
+            },
+            0,
+          );
+
+          const promotionsTotalForValidation = appliedPromotions.reduce(
+            (total, applied) => total + applied.totalPrice,
+            0,
+          );
+
+          const subtotalForValidation =
+            remainingProductsTotalForValidation +
+            promotionsTotalForValidation +
+            (values.extra_items ?? []).reduce(
+              (sum, extra) => sum + extra.price * extra.quantity,
+              0,
+            );
+
+          const totalForValidation = Math.max(
+            0,
+            subtotalForValidation *
+              (values.discount_type === "percent"
+                ? (100 - Number(values.discount_value ?? 0)) / 100
+                : 1) -
+              (values.discount_type === "amount"
+                ? Number(values.discount_value ?? 0)
+                : 0),
+          );
+
+          const hasOrderContent =
+            values.items.length > 0 || (values.extra_items ?? []).length > 0;
+          const totalPaid = (values.payments ?? []).reduce(
+            (sum, payment) => sum + Math.max(0, Number(payment.amount) || 0),
+            0,
+          );
+          const paymentIsValid =
+            values.status_payment === "pending" ||
+            (values.status_payment === "partially_paid" &&
+              totalPaid > 0 &&
+              totalPaid < totalForValidation) ||
+            (values.status_payment === "paid" &&
+              Math.abs(totalPaid - totalForValidation) < 0.01);
+
+          if (!hasOrderContent) {
+            showAlert(
+              "Agregá al menos un producto o adicional para crear la comanda.",
+              "error",
+            );
+            return;
+          }
+
+          if (!paymentIsValid) {
+            showAlert(
+              values.status_payment === "partially_paid"
+                ? "Para registrar un pago parcial, el importe abonado debe ser mayor a $0 y menor que el total."
+                : "Para registrar un pago como pagado, los medios de pago deben cubrir el 100% del total.",
+              "error",
+            );
+            return;
+          }
+
           const orderItems = buildOrderItems(values.items, appliedPromotions);
 
           const order: ICreateOrder = {
@@ -571,73 +675,42 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
 
           dispatch(setOrders([...allOrders, createdOrder]));
 
-          /*
-           * ============================================================
-           * IMPRIMIR COMANDA
-           * ============================================================
-           */
-
-          try {
-            // Solo la instancia configurada como Print Server imprime directamente.
-            // En móvil, la comanda se imprime desde el evento DATA_CHANGED recibido
-            // por el Print Server; imprimir también aquí generaría copias duplicadas.
-            if (isPrintServer()) {
-              const ticket = buildOrderTicket(createdOrder);
-              await printTicket(ticket);
-            }
-          } catch (error) {
-            // La impresión es opcional: un Print Agent desconectado no invalida la venta.
-            console.error(
-              `No se pudo imprimir la comanda #${createdOrder.order_number}:`,
-              error,
+          if (isPrintServer()) {
+            void printTicket(buildOrderTicket(createdOrder)).catch((error) =>
+              console.error(
+                `No se pudo imprimir la comanda #${createdOrder.order_number}:`,
+                error,
+              ),
             );
           }
 
-          try {
-            const updatedProducts = await getProductsAPI();
-
-            dispatch(setProducts(updatedProducts));
-          } catch (error) {
-            if (axios.isAxiosError(error)) {
-              getAxiosErrorMessage(error);
-
-              showAlert(
-                error.response?.data?.detail ??
-                  error.response?.data?.message ??
-                  error.message ??
-                  "Ocurrió un error.",
-                "error",
-              );
+          void Promise.allSettled([
+            getProductsAPI(),
+            getCashMovementsAPI(),
+          ]).then(([productsResult, movementsResult]) => {
+            if (productsResult.status === "fulfilled") {
+              dispatch(setProducts(productsResult.value));
             } else {
-              console.error("ERROR DESCONOCIDO:", error);
-
-              showAlert("Ocurrió un error inesperado.", "error");
-            }
-          }
-
-          try {
-            const updatedMovements = await getCashMovementsAPI();
-
-            dispatch(setCashMovements(updatedMovements));
-          } catch (error) {
-            if (axios.isAxiosError(error)) {
-              getAxiosErrorMessage(error);
-
-              showAlert(
-                error.response?.data?.detail ??
-                  error.response?.data?.message ??
-                  error.message ??
-                  "Ocurrió un error.",
-                "error",
+              console.error(
+                "No se pudo actualizar el stock tras crear la comanda:",
+                productsResult.reason,
               );
-            } else {
-              console.error("ERROR DESCONOCIDO:", error);
-
-              showAlert("Ocurrió un error inesperado.", "error");
             }
-          }
+            if (movementsResult.status === "fulfilled") {
+              dispatch(setCashMovements(movementsResult.value));
+            } else {
+              console.error(
+                "No se pudieron actualizar los movimientos de caja:",
+                movementsResult.reason,
+              );
+            }
+          });
 
           resetForm();
+
+          if (!parentOrder) {
+            navigate("/orders");
+          }
         } catch (error) {
           const message = getAxiosErrorMessage(error);
 
@@ -741,9 +814,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
               "error",
             );
           }
-          // Las promociones se aplican automáticamente cuando los productos
-          // ya seleccionados completan su composición. No volver a sumar esos
-          // productos, porque duplicaría cantidades y podría falsear el stock.
         };
 
         const increaseQuantity = (
@@ -811,23 +881,11 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
           );
         };
 
-        /*
-         * ========================================================
-         * SUBTOTAL
-         * ========================================================
-         */
-
         const subtotal = values.items.reduce((total, item) => {
           const product = getProduct(item.product_id);
 
           return product ? total + product.price * item.quantity : total;
         }, 0);
-
-        /*
-         * ========================================================
-         * PRODUCTOS CONSUMIDOS POR PROMOCIONES
-         * ========================================================
-         */
 
         const promotionConsumed = new Map<string, number>();
 
@@ -842,12 +900,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
           });
         });
 
-        /*
-         * ========================================================
-         * TOTAL DE PRODUCTOS FUERA DE PROMOCIONES
-         * ========================================================
-         */
-
         const remainingProductsTotal = values.items.reduce((total, item) => {
           const product = getProduct(item.product_id);
 
@@ -859,25 +911,13 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
 
           const remaining = Math.max(0, item.quantity - consumed);
 
-          return total + product.price * remaining;
+          return total + Number(product.final_price ?? product.price) * remaining;
         }, 0);
-
-        /*
-         * ========================================================
-         * TOTAL DE PROMOCIONES
-         * ========================================================
-         */
 
         const promotionsTotal = appliedPromotions.reduce(
           (total, applied) => total + applied.totalPrice,
           0,
         );
-
-        /*
-         * ========================================================
-         * TOTAL FINAL
-         * ========================================================
-         */
 
         const totalPrice = Math.max(
           0,
@@ -895,13 +935,25 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
               : 0),
         );
 
-        /*
-         * ========================================================
-         * DESCUENTO
-         * ========================================================
-         */
-
         const promotionDiscount = Math.max(0, subtotal - totalPrice);
+
+        const hasOrderContent =
+          values.items.length > 0 || (values.extra_items ?? []).length > 0;
+
+        const totalPaid = (values.payments ?? []).reduce(
+          (sum, payment) => sum + Math.max(0, Number(payment.amount) || 0),
+          0,
+        );
+
+        const isPaymentValid =
+          values.status_payment === "pending" ||
+          (values.status_payment === "partially_paid" &&
+            totalPaid > 0 &&
+            totalPaid < totalPrice) ||
+          (values.status_payment === "paid" &&
+            Math.abs(totalPaid - totalPrice) < 0.01);
+
+        const canCreateOrder = hasOrderContent && isPaymentValid;
 
         return (
           <OrderCreateModal
@@ -909,6 +961,12 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
             aria-modal="true"
             aria-labelledby="order-create-title"
           >
+            {isSubmitting && (
+              <ProcessingOverlay
+                title="Procesando comanda"
+                message="Registrando la venta y actualizando stock y caja. No cierres esta ventana."
+              />
+            )}
             <MobileOrderSelector>
               <MobileOrderButton
                 type="button"
@@ -926,7 +984,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
                 🧾 Comanda
               </MobileOrderButton>
             </MobileOrderSelector>
-            <MainOrder>
+            <MainOrder ref={mainOrderRef}>
               <OrderCreatePanel
                 className={
                   mobileSection === "products"
@@ -954,41 +1012,39 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
               >
                 <OrderCreatePanel
                   className="order-summary-panel"
-                  $fixed={summaryFixed}
-                  $fixedLeft={summaryBounds.left}
-                  $fixedWidth={summaryBounds.width}
+                  $fixed={summaryLayout.mode === "fixed"}
+                  $atBottom={summaryLayout.mode === "bottom"}
+                  $fixedLeft={summaryLayout.left}
+                  $fixedWidth={summaryLayout.width}
                 >
-                  <OrderCreateForm
-                    nextOrderNumber={nextOrderNumber}
-                    orderNumberLabel={
-                      parentOrder && nextAdditionalNumber !== null
-                        ? `Adicional N.º ${nextAdditionalNumber}`
-                        : `N.º de Orden: ${nextOrderNumber}`
-                    }
-                    values={values}
-                    subtotal={subtotal}
-                    promotionDiscount={promotionDiscount}
-                    totalPrice={totalPrice}
-                    getProduct={getProduct}
-                    increaseQuantity={increaseQuantity}
-                    decreaseQuantity={decreaseQuantity}
-                    allowOutOfStock={allowOutOfStock}
-                    unavailableIngredients={unavailableIngredients}
-                    isSubmitting={isSubmitting}
-                    appliedPromotions={appliedPromotions}
-                    setFieldValue={setFieldValue}
-                  />
+                  <div className="order-summary-scroll">
+                    <OrderForm
+                      mode="create"
+                      nextOrderNumber={nextOrderNumber}
+                      orderNumberLabel={
+                        parentOrder && nextAdditionalNumber !== null
+                          ? `Adicional N.º ${nextAdditionalNumber}`
+                          : `N.º de Orden: ${nextOrderNumber}`
+                      }
+                      values={values}
+                      subtotal={subtotal}
+                      promotionDiscount={promotionDiscount}
+                      totalPrice={totalPrice}
+                      getProduct={getProduct}
+                      increaseQuantity={increaseQuantity}
+                      decreaseQuantity={decreaseQuantity}
+                      allowOutOfStock={allowOutOfStock}
+                      unavailableIngredients={unavailableIngredients}
+                      isSubmitting={isSubmitting}
+                      appliedPromotions={appliedPromotions}
+                      setFieldValue={setFieldValue}
+                    />
+                  </div>
                   <CreateOrderButton
                     type="button"
                     onClick={() => void submitForm()}
-                    disabled={isSubmitting}
-                    className={
-                      (values.items.length === 0 &&
-                        (values.extra_items ?? []).length === 0) ||
-                      (values.payments ?? []).length === 0
-                        ? "disabled"
-                        : ""
-                    }
+                    disabled={!canCreateOrder || isSubmitting}
+                    className={!canCreateOrder ? "disabled" : ""}
                   >
                     {isSubmitting
                       ? "Creando comanda..."

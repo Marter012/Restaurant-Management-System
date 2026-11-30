@@ -1,9 +1,16 @@
-import styled from "styled-components";
+import styled, { css, keyframes } from "styled-components";
 
-/* =========================================================
-   COMPONENTES UTILIZADOS POR ModalOrderCreate.tsx
-========================================================= */
+const orderPanelEnterFixed = keyframes`
+  from {
+    opacity: 0.96;
+    transform: translateY(8px);
+  }
 
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+`;
 export const OrderCreateModal = styled.section`
   display: flex;
   flex-direction: column;
@@ -15,11 +22,12 @@ export const OrderCreateModal = styled.section`
 
   box-sizing: border-box;
   overflow: visible;
+  flex: 1 0 auto;
 
-  border: 1px solid var(--app-border);
+  border: 1px solid var(--color-border);
   border-radius: 18px;
-  background: var(--app-canvas);
-  box-shadow: 0 24px 80px rgba(30, 17, 10, 0.3);
+  background: var(--color-background);
+  box-shadow: 0 24px 80px var(--color-text);
 
   @media (max-width: 700px) {
     min-height: 96dvh;
@@ -39,16 +47,19 @@ export const CreateOrderButton = styled.button`
   font-weight: 850;
   cursor: pointer;
   transition:
-    background 0.2s ease,
-    transform 0.2s ease;
+    background-color 0.35s ease,
+    color 0.35s ease,
+    opacity 0.35s ease,
+    transform 0.2s ease,
+    filter 0.2s ease;
 
   &.disabled {
-    background-color: red;
+    background-color: var(--color-danger);
     opacity: 0.5;
+    cursor: not-allowed;
   }
 
   &:hover:not(:disabled) {
-    transform: translateY(-2px);
     filter: brightness(1.1);
   }
 `;
@@ -56,13 +67,16 @@ export const CreateOrderButton = styled.button`
 export const MainOrder = styled.div`
   display: grid;
   grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
-  align-items: start;
+                                                                
+  align-items: stretch;
+  align-content: stretch;
   gap: 16px;
 
   width: 100%;
   min-width: 0;
   height: auto;
-  min-height: 0;
+  min-height: 100%;
+  flex: 1 0 auto;
 
   overflow: visible;
 
@@ -70,6 +84,7 @@ export const MainOrder = styled.div`
     display: block;
     height: auto;
     min-height: 0;
+    flex: initial;
     overflow: visible;
 
     > .mobile-hidden {
@@ -108,10 +123,10 @@ export const StockWarningIcon = styled.span`
   place-items: center;
   width: 46px;
   height: 46px;
-  border: 1px solid var(--app-warning);
+  border: 1px solid var(--color-warning);
   border-radius: 14px;
-  background: var(--app-warning-soft);
-  color: var(--app-warning);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
   font-size: 1.5rem;
   font-weight: 900;
 
@@ -129,14 +144,14 @@ export const StockWarningMessage = styled.div`
   padding-top: 2px;
 
   strong {
-    color: var(--app-primary);
+    color: var(--color-primary);
     font-size: 1rem;
     font-weight: 850;
     line-height: 1.45;
   }
 
   span {
-    color: var(--app-muted-dark);
+    color: var(--color-text-secondary);
     font-size: 0.9rem;
     line-height: 1.6;
   }
@@ -159,12 +174,12 @@ export const StockWarningButton = styled.button<{
   padding: 0 19px;
   border: 1px solid
     ${({ $variant }) =>
-      $variant === "primary" ? "var(--app-primary)" : "var(--app-border)"};
+      $variant === "primary" ? "var(--color-primary)" : "var(--color-border)"};
   border-radius: 11px;
   background: ${({ $variant }) =>
-    $variant === "primary" ? "var(--app-primary)" : "var(--app-paper)"};
+    $variant === "primary" ? "var(--color-primary)" : "var(--color-surface)"};
   color: ${({ $variant }) =>
-    $variant === "primary" ? "var(--app-white)" : "var(--app-primary)"};
+    $variant === "primary" ? "var(--color-white)" : "var(--color-primary)"};
   font: inherit;
   font-size: 0.9rem;
   font-weight: 800;
@@ -176,8 +191,8 @@ export const StockWarningButton = styled.button<{
   &:hover {
     background: ${({ $variant }) =>
       $variant === "primary"
-        ? "var(--app-primary-hover)"
-        : "var(--app-surface-soft)"};
+        ? "var(--color-primary-hover)"
+        : "var(--color-surface-hover)"};
   }
 
   &:active {
@@ -185,7 +200,7 @@ export const StockWarningButton = styled.button<{
   }
 
   &:focus-visible {
-    outline: 3px solid var(--app-accent);
+    outline: 3px solid var(--color-accent);
     outline-offset: 3px;
   }
 
@@ -198,11 +213,11 @@ export const StockWarningButton = styled.button<{
 export const PromotionChoiceContent = styled.div`
   display: grid;
   gap: 12px;
-  color: var(--app-ink);
+  color: var(--color-text);
 
   > p {
     margin: 0;
-    color: var(--app-muted-dark);
+    color: var(--color-text-secondary);
     line-height: 1.55;
   }
 `;
@@ -213,9 +228,9 @@ export const PromotionChoiceCard = styled.article`
   justify-content: space-between;
   gap: 12px;
   padding: 13px 15px;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius);
-  background: var(--app-surface-soft);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-hover);
 
   > div {
     display: grid;
@@ -224,12 +239,12 @@ export const PromotionChoiceCard = styled.article`
   }
 
   strong {
-    color: var(--app-primary);
+    color: var(--color-primary);
     overflow-wrap: anywhere;
   }
 
   span {
-    color: var(--app-success);
+    color: var(--color-success);
     font-weight: 850;
   }
 
@@ -252,12 +267,12 @@ export const PromotionChoiceButton = styled.button<{ $secondary?: boolean }>`
   padding: 9px 14px;
   border: 1px solid
     ${({ $secondary }) =>
-      $secondary ? "var(--app-border)" : "var(--app-primary)"};
-  border-radius: var(--app-radius-sm);
+      $secondary ? "var(--color-border)" : "var(--color-primary)"};
+  border-radius: var(--radius-sm);
   background: ${({ $secondary }) =>
-    $secondary ? "var(--app-paper)" : "var(--app-primary)"};
+    $secondary ? "var(--color-surface)" : "var(--color-primary)"};
   color: ${({ $secondary }) =>
-    $secondary ? "var(--app-muted-dark)" : "var(--app-white)"};
+    $secondary ? "var(--color-text-secondary)" : "var(--color-white)"};
   font-size: 0.83rem;
   font-weight: 800;
   cursor: pointer;
@@ -265,169 +280,157 @@ export const PromotionChoiceButton = styled.button<{ $secondary?: boolean }>`
 
   &:hover {
     background: ${({ $secondary }) =>
-      $secondary ? "var(--app-surface-soft)" : "var(--app-primary-hover)"};
+      $secondary ? "var(--color-surface-hover)" : "var(--color-primary-hover)"};
   }
 `;
 
 export const OrderCreatePanel = styled.section<{
   $fixed?: boolean;
+  $atBottom?: boolean;
   $fixedLeft?: number;
   $fixedWidth?: number;
 }>`
   display: flex;
   flex-direction: column;
-
   width: 100%;
   min-width: 0;
   min-height: 0;
   height: auto;
-
   box-sizing: border-box;
-
-  border: 1px solid var(--app-border);
-
-  background: var(--app-paper);
-  box-shadow: var(--app-shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   > :not(header) {
     min-width: 0;
   }
 
-  /* =========================================
-     PRODUCTOS
-     Altura automática y sin scroll interno
-  ========================================= */
-
+                                                                
   &.order-products-panel {
     position: relative;
-
     display: flex;
     flex-direction: column;
-
     width: 100%;
     height: auto;
     min-height: 0;
     max-height: none;
-
     overflow: visible;
   }
 
   &.order-products-panel > :first-child {
     flex: 0 0 auto;
-
     width: 100%;
     height: auto;
     min-height: 0;
     max-height: none;
-
     overflow: visible;
   }
 
-  /* =========================================
-     DETALLE DE COMANDA
-     FIXED REAL
-  ========================================= */
-
+                                                                     
   &.order-summary-panel {
-    position: ${({ $fixed }) => ($fixed ? "fixed" : "relative")};
-
-    top: ${({ $fixed }) => ($fixed ? "0" : "auto")};
-    left: ${({ $fixed, $fixedLeft }) => ($fixed ? `${$fixedLeft ?? 0}px` : "auto")};
-
-    width: ${({ $fixed, $fixedWidth }) => ($fixed ? `${$fixedWidth ?? 0}px` : "100%")} !important;
-    min-width: 0;
-
-    border-top-left-radius: ${({ $fixed }) =>
-      !$fixed ? " 15px;" : "none"} !important;
-    border-top-right-radius: ${({ $fixed }) =>
-      !$fixed ? " 15px;" : "none"} !important;
-
-    /* Solamente cambia la altura */
-    height: 100dvh;
-
+    position: relative;
+    top: auto;
+    right: auto;
+    bottom: auto;
+    left: auto;
     display: flex;
     flex-direction: column;
-
+    width: 100%;
+    min-width: 0;
+    height: 100dvh;
+    max-height: 100dvh;
     box-sizing: border-box;
     overflow: hidden;
-
-    z-index: ${({ $fixed }) => ($fixed ? 1000 : 5)};
+    z-index: 20;
+    transition: box-shadow 180ms ease;
   }
 
-  /* =========================================
-     FORMULARIO
-     SCROLL INTERNO
-  ========================================= */
+                                                             
+  &.order-summary-panel {
+    ${({ $fixed, $fixedLeft, $fixedWidth }) =>
+      $fixed &&
+      css`
+        position: fixed;
+        top: 0;
+        left: ${$fixedLeft ?? 0}px;
+        width: ${$fixedWidth ?? 0}px;
+        height: 100dvh;
+        max-height: 100dvh;
+        z-index: 100;
 
-  &.order-summary-panel > :first-child {
+        animation: ${orderPanelEnterFixed} 180ms cubic-bezier(0.22, 1, 0.36, 1)
+          both;
+      `}
+
+    ${({ $atBottom }) =>
+      $atBottom &&
+      `
+        position: absolute;
+        top: auto;
+        right: auto;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 100dvh;
+        max-height: 100dvh;
+        z-index: 20;
+      `}
+  }
+
+                                                                         
+  &.order-summary-panel > .order-summary-scroll {
+    display: block;
     flex: 1 1 0;
     width: 100%;
+    min-width: 0;
     min-height: 0;
-
     overflow-x: hidden;
     overflow-y: auto;
-
     overscroll-behavior-y: auto;
-    -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    touch-action: pan-y;
   }
-  /* =========================================
-     BOTÓN INFERIOR
-  ========================================= */
 
+  &.order-summary-panel > .order-summary-scroll::-webkit-scrollbar {
+    width: 6px;
+  }
+  &.order-summary-panel > .order-summary-scroll::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+    background: var(--color-border);
+  }
+
+                                                
   &.order-summary-panel > button {
     flex: 0 0 auto;
-
     width: calc(100% - 28px);
     min-width: 0;
-
     margin: 12px 14px 14px;
   }
 
-  /* =========================================
-     MOBILE
-  ========================================= */
-
+                                                               
   @media (max-width: 1023px) {
     border-radius: 12px;
-
     &.mobile-hidden {
       display: none;
     }
-
     &.mobile-active {
       display: flex;
     }
-
     &.order-products-panel {
       height: auto;
       overflow: visible;
     }
-
     &.order-summary-panel {
-      position: ${({ $fixed }) => ($fixed ? "fixed" : "relative")};
-
-      top: ${({ $fixed }) => ($fixed ? "0" : "auto")};
-
-      left: ${({ $fixed, $fixedLeft }) =>
-        $fixed ? `${$fixedLeft ?? 0}px` : "auto"};
-
-      width: ${({ $fixed, $fixedWidth }) =>
-        $fixed ? `${$fixedWidth}px` : "100%"};
-
-      min-width: 0;
-      box-sizing: border-box;
-
-      height: 50dvh !important;
-      max-height: 50dvh !important;
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-
-      z-index: ${({ $fixed }) => ($fixed ? 1000 : 5)};
+      position: relative;
+      top: auto;
+      right: auto;
+      bottom: auto;
+      left: auto;
+      width: 100%;
+      height: auto;
+      max-height: none;
+      overflow: visible;
+      border-radius: 12px;
     }
-
-    &.order-summary-panel > :first-child {
+    &.order-summary-panel > .order-summary-scroll {
       flex: 0 1 auto;
       min-height: 0;
       overflow: visible;
@@ -436,30 +439,24 @@ export const OrderCreatePanel = styled.section<{
 `;
 
 export const OrderSummaryAnchor = styled.div`
+    
   position: relative;
-
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-self: stretch;
   width: 100%;
-  height: 100dvh;
-
+  height: auto;
+  min-height: 100dvh;
   min-width: 0;
-  min-height: 0;
-
-  align-self: start;
+  box-sizing: border-box;
   overflow: visible;
-
-  /* =========================================
-     MOBILE
-  ========================================= */
 
   @media (max-width: 1023px) {
     height: auto;
     min-height: 0;
-
     &.mobile-hidden {
       display: none;
     }
-
     &.mobile-active {
       display: block;
     }
@@ -477,9 +474,9 @@ export const MobileOrderSelector = styled.nav`
     margin-bottom: 12px;
     padding: 5px;
     box-sizing: border-box;
-    border: 1px solid var(--app-border);
+    border: 1px solid var(--color-border);
     border-radius: 10px;
-    background: var(--app-surface-soft);
+    background: var(--color-surface-hover);
   }
 
   @media (max-width: 500px) {
@@ -495,12 +492,12 @@ export const MobileOrderButton = styled.button<{ $active: boolean }>`
   min-height: 42px;
   padding: 8px 10px;
   border: 1px solid
-    ${({ $active }) => ($active ? "var(--app-primary)" : "transparent")};
+    ${({ $active }) => ($active ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)")};
   border-radius: 7px;
   background: ${({ $active }) =>
-    $active ? "var(--app-primary)" : "transparent"};
+    $active ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: ${({ $active }) =>
-    $active ? "var(--app-white)" : "var(--app-muted-dark)"};
+    $active ? "var(--color-white)" : "var(--color-text-secondary)"};
   font-size: 0.9rem;
   font-weight: ${({ $active }) => ($active ? 800 : 600)};
   cursor: pointer;
@@ -510,7 +507,7 @@ export const MobileOrderButton = styled.button<{ $active: boolean }>`
 
   &:hover {
     background: ${({ $active }) =>
-      $active ? "var(--app-primary-hover)" : "var(--app-accent-soft)"};
+      $active ? "var(--color-primary-hover)" : "var(--color-primary-soft)"};
   }
 
   &:active {
@@ -522,3 +519,4 @@ export const MobileOrderButton = styled.button<{ $active: boolean }>`
     font-size: 0.82rem;
   }
 `;
+

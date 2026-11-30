@@ -1,54 +1,35 @@
-/* Imágenes locales de respaldo por categoría.
- * La fotografía propia del producto siempre tiene prioridad.
- */
-import polloImage from "../../assets/images/categories/cat-pollo.jpg";
-import carneImage from "../../assets/images/categories/cat-carne.jpg";
-import milanesaImage from "../../assets/images/categories/cat-milanesa.jpg";
-import pastasImage from "../../assets/images/categories/cat-pastas.jpg";
-import tartasImage from "../../assets/images/categories/cat-tartas.jpg";
-import empanadasImage from "../../assets/images/categories/cat-empanadas.jpg";
-import pizzaImage from "../../assets/images/categories/cat-pizza.jpg";
-import guarnicionesImage from "../../assets/images/categories/cat-guarniciones.jpg";
-import sandwichesImage from "../../assets/images/categories/cat-sandwiches.jpg";
-import minutasImage from "../../assets/images/categories/cat-minutas.jpg";
-import ensaladasImage from "../../assets/images/categories/cat-ensaladas.jpg";
-import postresImage from "../../assets/images/categories/cat-postres.jpg";
-import bebidasImage from "../../assets/images/categories/cat-bebidas.jpg";
-import congeladosImage from "../../assets/images/categories/cat-congelados.jpg";
-import panificadosImage from "../../assets/images/categories/cat-panificados.jpg";
-
-const CATEGORY_IMAGES: Record<string, string> = {
-  pollo: polloImage,
-  carne: carneImage,
-  carnes: carneImage,
-  milanesa: milanesaImage,
-  milanesas: milanesaImage,
-  pastas: pastasImage,
-  pasta: pastasImage,
-  tartas: tartasImage,
-  tarta: tartasImage,
-  empanadas: empanadasImage,
-  empanada: empanadasImage,
-  pizza: pizzaImage,
-  pizzas: pizzaImage,
-  guarnicion: guarnicionesImage,
-  guarniciones: guarnicionesImage,
-  sandwich: sandwichesImage,
-  sandwiches: sandwichesImage,
-  sanguche: sandwichesImage,
-  sanguches: sandwichesImage,
-  minuta: minutasImage,
-  minutas: minutasImage,
-  ensalada: ensaladasImage,
-  ensaladas: ensaladasImage,
-  postre: postresImage,
-  postres: postresImage,
-  bebida: bebidasImage,
-  bebidas: bebidasImage,
-  congelado: congeladosImage,
-  congelados: congeladosImage,
-  panificado: panificadosImage,
-  panificados: panificadosImage,
+const CATEGORY_ALIASES: Record<string, string> = {
+  pollo: "pollo",
+  carne: "carne",
+  carnes: "carne",
+  milanesa: "milanesa",
+  milanesas: "milanesa",
+  pastas: "pastas",
+  pasta: "pastas",
+  tartas: "tartas",
+  tarta: "tartas",
+  empanadas: "empanadas",
+  empanada: "empanadas",
+  pizza: "pizza",
+  pizzas: "pizza",
+  papas: "papas",
+  guarniciones: "guarniciones",
+  sandwich: "sandwiches",
+  sandwiches: "sandwiches",
+  sanguche: "sandwiches",
+  sanguches: "sandwiches",
+  minuta: "minutas",
+  minutas: "minutas",
+  ensalada: "ensaladas",
+  ensaladas: "ensaladas",
+  postre: "postres",
+  postres: "postres",
+  bebida: "bebidas",
+  bebidas: "bebidas",
+  congelado: "congelados",
+  congelados: "congelados",
+  panificado: "panificados",
+  panificados: "panificados",
 };
 
 const normalizeCategory = (category?: string) =>
@@ -60,12 +41,20 @@ const normalizeCategory = (category?: string) =>
 
 export const getProductFallbackImage = (category?: string) => {
   const normalized = normalizeCategory(category);
-  const match = Object.entries(CATEGORY_IMAGES).find(([key]) =>
-    normalized.includes(key),
+  const match = Object.entries(CATEGORY_ALIASES).find(([alias]) =>
+    normalized.includes(alias),
   );
-
-  return match?.[1] || "/images/Products.png";
+  const cloudName = import.meta.env.VITE_CLOUDINARY_CLOUD_NAME?.trim();
+  const publicId = match?.[1];
+  if (cloudName && publicId) {
+    return `https://res.cloudinary.com/${cloudName}/image/upload/f_auto,q_auto/boutique-sabores/categorias/${publicId}.jpg`;
+  }
+  return "/images/Products.png";
 };
 
-export const getProductImage = (image?: string | null, category?: string) =>
-  image?.trim() || getProductFallbackImage(category);
+export const getProductImage = (image?: string | null, category?: string) => {
+  const fallback = getProductFallbackImage(category);
+  const result = image?.trim() || fallback;
+
+  return result;
+};

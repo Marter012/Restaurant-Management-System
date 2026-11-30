@@ -4,11 +4,11 @@ export const Footer = styled.footer`
   width: min(1160px, calc(100% - 40px));
   margin: 30px auto 16px;
   padding: 22px 26px 15px;
-  border: 1px solid #e4e3d8;
+  border: 1px solid var(--literal-9dbcb8a6);
   border-radius: 18px;
-  background: linear-gradient(115deg, #fffefa 0%, #f4f3e9 100%);
+  background: linear-gradient(115deg, var(--literal-6aaa006d)efa 0%, var(--literal-5f30127f) 100%);
   color: var(--app-muted);
-  box-shadow: 0 10px 30px rgba(42, 48, 35, .055);
+  box-shadow: 0 10px 30px var(--literal-972efb11);
 
   @media (max-width: 620px) {
     width: calc(100% - 24px);
@@ -45,7 +45,7 @@ export const FooterBrand = styled.div`
     flex: 0 0 auto;
     border-radius: 13px;
     background: var(--app-primary);
-    color: #fff;
+    color: var(--literal-6aaa006d);
     font-size: 1.35rem;
   }
 
@@ -61,10 +61,10 @@ export const FooterContact = styled.a`
   gap: 9px;
   min-height: 43px;
   padding: 0 15px;
-  border: 1px solid #c9dfce;
+  border: 1px solid var(--literal-d2a5d6f5);
   border-radius: 11px;
-  background: #edf7ef;
-  color: #176b3b;
+  background: var(--literal-eead432d);
+  color: var(--literal-e5bbd612);
   font-size: .8rem;
   font-weight: 850;
   text-decoration: none;
@@ -72,8 +72,8 @@ export const FooterContact = styled.a`
 
   svg { font-size: 1.1rem; }
   .arrow { margin-left: 2px; font-size: .9rem; }
-  &:hover { transform: translateY(-1px); background: #e2f2e6; box-shadow: 0 6px 16px #176b3b14; }
-  &:focus-visible { outline: 3px solid #80bd91; outline-offset: 3px; }
+  &:hover { transform: translateY(-1px); background: var(--literal-e9d43380); box-shadow: 0 6px 16px var(--literal-e5bbd612)14; }
+  &:focus-visible { outline: 3px solid var(--literal-2809f214); outline-offset: 3px; }
 
   @media (max-width: 620px) { width: 100%; }
 `;
@@ -85,8 +85,8 @@ export const FooterBottom = styled.div`
   gap: 12px;
   margin-top: 17px;
   padding-top: 13px;
-  border-top: 1px solid #e8e7dd;
-  color: #85877e;
+  border-top: 1px solid var(--literal-3a66af6c);
+  color: var(--literal-c92f052c);
   font-size: .68rem;
   line-height: 1.5;
 

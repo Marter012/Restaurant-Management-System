@@ -1,7 +1,7 @@
 import {
-  CheckCircle,
-  WarningCircle,
-  X,
+  CheckCircleIcon,
+  WarningCircleIcon,
+  XIcon
 } from "../../utils/icons.ts";
 import styled from "styled-components";
 const Toast = styled.div<{ $kind: "success" | "error" }>`
@@ -15,10 +15,10 @@ const Toast = styled.div<{ $kind: "success" | "error" }>`
   gap: 11px;
   padding: 14px 15px;
   border-radius: 14px;
-  background: ${(p) => (p.$kind === "success" ? "#e8f7ee" : "#fff0f0")};
-  border: 1px solid ${(p) => (p.$kind === "success" ? "#a6dfba" : "#f0b5b5")};
-  color: ${(p) => (p.$kind === "success" ? "#176b3a" : "#a52e35")};
-  box-shadow: 0 12px 35px #0002;
+  background: ${(p) => (p.$kind === "success" ? "--palette-e8f7ee" : "--palette-fff0f0")};
+  border: 1px solid ${(p) => (p.$kind === "success" ? "--palette-a6dfba" : "--palette-f0b5b5")};
+  color: ${(p) => (p.$kind === "success" ? "--palette-176b3a" : "--palette-a52e35")};
+  box-shadow: 0 12px 35px --palette-00000022;
   animation: toast-in 0.22s ease-out;
   @keyframes toast-in {
     from {
@@ -41,7 +41,7 @@ const Toast = styled.div<{ $kind: "success" | "error" }>`
   }
   button {
     border: 0;
-    background: transparent;
+    background: --color-transparent;
     color: inherit;
   }
 `;
@@ -57,10 +57,10 @@ export function StoreToast({
   if (!message) return null;
   return (
     <Toast role="status" aria-live="polite" $kind={kind}>
-      {kind === "success" ? <CheckCircle /> : <WarningCircle />}
+      {kind === "success" ? <CheckCircleIcon /> : <WarningCircleIcon />}
       <span>{message}</span>
       <button onClick={onClose} aria-label="Cerrar aviso">
-        <X />
+        <XIcon />
       </button>
     </Toast>
   );

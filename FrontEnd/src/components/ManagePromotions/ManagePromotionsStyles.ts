@@ -33,7 +33,7 @@ export const CategoryTabs = styled.nav`
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 15px;
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   scrollbar-width: thin;
 `;
 
@@ -49,7 +49,7 @@ export const CategoryTab = styled.button<{ $active: boolean }>`
   border: 0;
   border-radius: 10px;
   background: ${({ $active }) =>
-    $active ? "var(--color-primary)" : "transparent"};
+    $active ? "var(--color-primary)" : "rgb(from var(--color-surface) r g b / 0)"};
   color: ${({ $active }) =>
     $active ? "var(--color-white)" : "var(--color-text)"};
   font: inherit;
@@ -122,59 +122,6 @@ export const Filter = styled.div`
   }
 `;
 
-export const SearchControl = styled.label`
-  min-width: 0;
-  height: 54px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 0 17px;
-  border: 1px solid var(--color-border);
-  border-radius: 13px;
-  background: var(--color-surface);
-  color: var(--color-text-secondary);
-  box-shadow: var(--shadow-sm);
-
-  > svg {
-    flex: 0 0 auto;
-    font-size: 1.05rem;
-  }
-  input {
-    width: 100%;
-    min-width: 0;
-    height: 100%;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    color: var(--color-text);
-    font: inherit;
-    font-size: 0.94rem;
-  }
-  input::placeholder {
-    color: var(--color-text-secondary);
-  }
-  button.clear-search {
-    width: 30px;
-    height: 30px;
-    min-height: 30px;
-    padding: 0;
-    border: 0;
-    border-radius: 7px;
-    background: transparent;
-    color: var(--color-text-secondary);
-    cursor: pointer;
-  }
-  &:focus-within {
-    border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px
-      color-mix(in srgb, var(--color-accent) 13%, transparent);
-  }
-
-  @media (max-width: 520px) {
-    height: 46px;
-  }
-`;
-
 export const FilterSelect = styled.select`
   width: 100%;
   height: 48px;
@@ -198,30 +145,35 @@ export const FilterSelect = styled.select`
 export const PromotionGrid = styled.div`
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   align-content: start;
+  align-items: stretch;
   gap: 16px;
 
   @media (max-width: 1250px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
-  @media (max-width: 900px) {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
   }
-  @media (max-width: 520px) {
-    grid-template-columns: 1fr;
+  @media (max-width: 850px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 `;
 
 export const PromotionCard = styled.article`
   min-width: 0;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
   overflow: visible;
   padding: 10px;
   border: 1px solid var(--color-border);
   border-radius: 18px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   cursor: pointer;
   transition:
     transform 0.18s ease,
@@ -231,12 +183,14 @@ export const PromotionCard = styled.article`
   &:hover {
     transform: translateY(-3px);
     border-color: var(--color-primary-soft);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 `;
 
 export const PromotionImage = styled.div`
   height: 142px;
+  min-height: 142px;
+  flex: 0 0 142px;
   position: relative;
   overflow: visible;
   border-radius: 13px;
@@ -262,13 +216,13 @@ export const PromotionImage = styled.div`
     border: 1px solid var(--color-border);
     border-radius: 10px;
     background: var(--color-surface);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
     button {
       padding: 9px 10px;
       border: 0;
       border-radius: 7px;
-      background: transparent;
+      background: rgb(from var(--color-surface) r g b / 0);
       color: var(--color-text);
       text-align: left;
       font: inherit;
@@ -293,40 +247,25 @@ export const PromotionImage = styled.div`
     background: var(--color-surface-muted);
   }
 
-  /* Una categoría: ocupa toda la imagen. */
+                                            
   .promotion-product-collage--1 {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: minmax(0, 1fr);
   }
 
-  /* Dos categorías: dos imágenes iguales, sin cuadrantes vacíos. */
+                                                                    
   .promotion-product-collage--2 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr);
   }
 
-  /* Tres categorías: una imagen amplia y dos apiladas a su derecha. */
+                                                                       
   .promotion-product-collage--3 {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
   }
 
-  .promotion-product-collage--3 img:first-child {
-    grid-column: 1;
-    grid-row: 1 / 3;
-  }
-
-  .promotion-product-collage--3 img:nth-child(2) {
-    grid-column: 2;
-    grid-row: 1;
-  }
-
-  .promotion-product-collage--3 img:nth-child(3) {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  /* Cuatro categorías: cuadrícula 2 x 2. */
+                                            
   .promotion-product-collage--4 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -341,7 +280,7 @@ export const PromotionImage = styled.div`
     object-fit: cover;
   }
 
-  /* Más de cuatro categorías */
+                                
   .promotion-product-collage--many {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     grid-template-rows: repeat(2, minmax(0, 1fr));
@@ -363,7 +302,7 @@ export const PromotionBadge = styled.span<{
     $status === "active"
       ? "var(--color-success-soft)"
       : $status === "scheduled"
-        ? "var(--color-pending-soft)"
+        ? "var(--color-warning-soft)"
         : $status === "expired"
           ? "var(--color-danger-soft)"
           : "var(--color-danger-soft)"};
@@ -371,7 +310,7 @@ export const PromotionBadge = styled.span<{
     $status === "active"
       ? "var(--color-success)"
       : $status === "scheduled"
-        ? "var(--color-pending)"
+        ? "var(--color-warning)"
         : "var(--color-danger)"};
   font-size: 0.78rem;
   font-weight: 800;
@@ -399,8 +338,13 @@ export const PromotionMenuButton = styled.button`
 `;
 
 export const PromotionCardContent = styled.div`
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
   padding: 10px 12px 3px;
   h3 {
+    min-height: 2.5em;
     margin: 0 0 5px;
     color: var(--color-text);
     font-size: 1.02rem;
@@ -414,13 +358,14 @@ export const PromotionCardContent = styled.div`
     font-size: 0.86rem;
     line-height: 1.4;
     display: -webkit-box;
-    -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
 `;
 
 export const PromotionCardFooter = styled.div`
+  flex: 0 0 auto;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -563,7 +508,7 @@ export const PromotionActions = styled.div`
   }
 `;
 
-/* Presentación de detalle de promoción: datos + composición */
+                                                               
 export const PromotionDetailsLayout = styled.div`
   display: grid;
   grid-template-columns: minmax(260px, 0.88fr) minmax(0, 1.12fr);

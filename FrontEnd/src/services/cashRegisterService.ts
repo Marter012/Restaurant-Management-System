@@ -6,9 +6,9 @@ import type {
 
 import { api } from "./api.ts";
 
-// --------------------------------------------------
-// OBTENER TODAS LAS CAJAS
-// --------------------------------------------------
+                                                     
+                          
+                                                     
 
 export const getCashRegistersAPI =
   async (): Promise<ICashRegister[]> => {
@@ -17,9 +17,9 @@ export const getCashRegistersAPI =
     return response.data;
   };
 
-// --------------------------------------------------
-// OBTENER UNA CAJA
-// --------------------------------------------------
+                                                     
+                   
+                                                     
 
 export const getCashRegisterAPI = async (
   id: string,
@@ -31,9 +31,9 @@ export const getCashRegisterAPI = async (
   return response.data;
 };
 
-// --------------------------------------------------
-// CREAR / ABRIR CAJA
-// --------------------------------------------------
+                                                     
+                     
+                                                     
 
 export const createCashRegisterAPI = async (
   cashRegister: ICreateCashRegister,
@@ -46,9 +46,9 @@ export const createCashRegisterAPI = async (
   return response.data;
 };
 
-// --------------------------------------------------
-// ACTUALIZAR CAJA
-// --------------------------------------------------
+                                                     
+                  
+                                                     
 
 export const updateCashRegisterAPI = async (
   id: string,

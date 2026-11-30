@@ -69,8 +69,8 @@ const APP_INITIALIZED_KEY = "app-initialized";
 const AppInitializer = ({ children }: AppInitializerProps) => {
   const dispatch = useDispatch<AppDispatch>();
 
-  // La pantalla completa solo se muestra durante la primera inicialización
-  // de esta pestaña. Las recargas posteriores actualizan los datos en segundo plano.
+                                                                           
+                                                                                     
   const [showInitialLoading, setShowInitialLoading] = useState(
     () => sessionStorage.getItem(APP_INITIALIZED_KEY) !== "true",
   );
@@ -91,9 +91,9 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
     setLoading({ ...INITIAL_LOADING_STATE });
 
     try {
-      /*
-       * PRODUCTOS
-       */
+        
+                  
+         
       const loadProducts = async () => {
         try {
           dispatch(setProductLoading(true));
@@ -112,9 +112,9 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
         }
       };
 
-      /*
-       * ÓRDENES
-       */
+        
+                
+         
       const loadOrders = async () => {
         try {
           dispatch(setOrderLoading(true));
@@ -133,9 +133,9 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
         }
       };
 
-      /*
-       * CAJA
-       */
+        
+             
+         
       const loadCashRegister = async () => {
         try {
           dispatch(setCashRegisterLoading(true));
@@ -156,9 +156,9 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
         }
       };
 
-      /*
-       * MOVIMIENTOS DE CAJA
-       */
+        
+                            
+         
       const loadCashMovements = async () => {
         try {
           dispatch(setCashMovemenvtLoading(true));
@@ -181,9 +181,9 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
         }
       };
 
-      /*
-       * PROMOCIONES
-       */
+        
+                    
+         
       const loadPromotions = async () => {
         try {
           dispatch(setPromotionLoading(true));
@@ -204,7 +204,7 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
 
       const loadPrintAgent = async () => {
         try {
-          // Comprueba si el agente está disponible.
+                                                    
           const agentConnected = await getHealth();
 
           if (!agentConnected) {
@@ -219,7 +219,7 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
             return;
           }
 
-          // Consulta el estado de la impresora únicamente si el agente responde.
+                                                                                 
           const printerStatus = await getPrinterStatusAPI();
 
           dispatch(
@@ -240,20 +240,19 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
             }),
           );
 
-          // El error del Print Agent no debe impedir iniciar la aplicación.
         }
       };
 
-      /*
-       * Abrimos el WebSocket antes de consultar el Print Agent.
-       * Las peticiones de impresión esperan a que la conexión esté autenticada.
-       * El estado del agente se consulta en segundo plano para no bloquear la carga
-       * principal si la PC de impresión está apagada o desconectada.
-       */
+        
+                                                                
+                                                                                
+                                                                                    
+                                                                     
+         
       startWebSocket(dispatch);
       void loadPrintAgent();
 
-      /* Las APIs principales siguen cargándose en paralelo. */
+                                                               
       await Promise.all([
         loadProducts(),
         loadOrders(),
@@ -262,15 +261,15 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
         loadPromotions(),
       ]);
 
-      /*
-       * Todo terminó correctamente.
-       */
+        
+                                    
+         
       updateLoading("server", true);
 
-      /*
-       * La inicialización se completó. En recargas posteriores no se mostrará
-       * la pantalla completa mientras los datos se actualizan.
-       */
+        
+                                                                              
+                                                               
+         
       sessionStorage.setItem(APP_INITIALIZED_KEY, "true");
       setShowInitialLoading(false);
 
@@ -286,13 +285,11 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
     return () => {
       stopWebSocket();
     };
-    // initializeApp se ejecuta al montar el inicializador.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  /*
-   * Si hubo error, conservamos el manejo existente.
-   */
+    
+                                                    
+     
   if (error) {
     return (
       <LoadingScreen
@@ -320,11 +317,11 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
     loading.cashMovements &&
     loading.promotions;
 
-  /*
-   * Solo mostramos la pantalla de carga completa durante la primera
-   * inicialización de la pestaña. En una recarga posterior, los children
-   * permanecen visibles mientras las APIs actualizan Redux.
-   */
+    
+                                                                    
+                                                                         
+                                                            
+     
   if (!isReady && showInitialLoading) {
     return (
       <LoadingScreen

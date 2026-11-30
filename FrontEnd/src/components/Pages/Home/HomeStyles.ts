@@ -44,7 +44,7 @@ export const HeaderTitle = styled.h1`
 
 export const HeaderSubtitle = styled.p`
   margin: 6px 0 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.88rem;
   line-height: 1.45;
 `;
@@ -67,7 +67,7 @@ export const HeaderTools = styled.div`
   gap: 12px;
   width: auto;
   min-width: 0;
-  /* TABLET: reserva espacio para fecha/turno y perfil sin comprimir el banner. */
+                                                                                  
   @media (min-width: 621px) and (max-width: 1024px) {
     width: auto;
     min-width: 0;
@@ -84,8 +84,8 @@ export const HeaderTools = styled.div`
     }
   }
 
-  /* MÓVIL: el CashStatus principal ya está en el navbar.
-     Se oculta únicamente esta segunda instancia dentro del banner. */
+                                                         
+                                                                      
   @media (max-width: 620px) {
     width: 100%;
     min-width: 0;
@@ -114,7 +114,7 @@ export const DatePill = styled.div`
   border-radius: var(--radius-md);
   background: var(--color-surface);
   color: var(--color-text);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   font-size: 0.76rem;
   white-space: nowrap;
 
@@ -151,7 +151,7 @@ export const Profile = styled.div`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   transition:
     border-color var(--transition-normal),
@@ -161,7 +161,7 @@ export const Profile = styled.div`
   &:hover {
     border-color: var(--color-border-strong);
     background: var(--color-surface-muted);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   &:hover .buttonExit {
@@ -201,7 +201,7 @@ export const ProfileText = styled.div`
   }
 
   span {
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     font-size: 0.67rem;
   }
 `;
@@ -214,8 +214,8 @@ export const LogoutButton = styled.button`
   height: 32px;
   border: 0;
   border-radius: var(--radius-sm);
-  background: transparent;
-  color: var(--color-text-muted);
+  background: rgb(from var(--color-surface) r g b / 0);
+  color: var(--color-text-secondary);
   cursor: pointer;
   transition:
     background-color var(--transition-normal),
@@ -242,16 +242,16 @@ export const HeroBanner = styled.section<{ $image: string }>`
   align-items: center;
   overflow: hidden;
   padding: 22px clamp(20px, 3vw, 34px);
-  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 12%, rgb(from var(--color-surface) r g b / 0));
   border-radius: var(--radius-lg);
   background-color: var(--color-primary);
   background-image:
     linear-gradient(
       90deg,
       var(--color-primary) 0%,
-      color-mix(in srgb, var(--color-primary) 97%, transparent) 37%,
-      color-mix(in srgb, var(--color-primary) 68%, transparent) 59%,
-      color-mix(in srgb, var(--color-primary) 4%, transparent) 100%
+      color-mix(in srgb, var(--color-primary) 97%, rgb(from var(--color-surface) r g b / 0)) 37%,
+      color-mix(in srgb, var(--color-primary) 68%, rgb(from var(--color-surface) r g b / 0)) 59%,
+      color-mix(in srgb, var(--color-primary) 4%, rgb(from var(--color-surface) r g b / 0)) 100%
     ),
     url(${({ $image }) => $image});
   background-position:
@@ -261,7 +261,7 @@ export const HeroBanner = styled.section<{ $image: string }>`
   background-size:
     cover,
     auto 100%;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   &::after {
     content: "";
@@ -271,20 +271,20 @@ export const HeroBanner = styled.section<{ $image: string }>`
     height: 176px;
     right: 33%;
     top: -78px;
-    border: 2px solid color-mix(in srgb, var(--color-white) 10%, transparent);
+    border: 2px solid color-mix(in srgb, var(--color-white) 10%, rgb(from var(--color-surface) r g b / 0));
     border-radius: 50%;
-    box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-white) 3.5%, transparent);
+    box-shadow: 0 0 0 18px color-mix(in srgb, var(--color-white) 3.5%, rgb(from var(--color-surface) r g b / 0));
   }
 
-  /* TABLET: permite que el texto y las herramientas compartan el banner
-     sin que uno comprima o se superponga con el otro. */
+                                                                        
+                                                         
   @media (min-width: 621px) and (max-width: 1024px) {
     min-height: 150px;
     gap: 14px;
     padding: 18px 20px;
   }
 
-  /* MÓVIL: texto arriba y perfil debajo, sin superposiciones. */
+                                                                 
   @media (max-width: 620px) {
     min-height: 150px;
     flex-direction: column;
@@ -347,7 +347,7 @@ export const HeroTitle = styled.h2`
 
 export const HeroDescription = styled.p`
   margin: 7px 0 0;
-  color: color-mix(in srgb, var(--color-white) 86%, transparent);
+  color: color-mix(in srgb, var(--color-white) 86%, rgb(from var(--color-surface) r g b / 0));
   font-size: 0.83rem;
   line-height: 1.45;
 
@@ -386,14 +386,14 @@ export const StatCard = styled.article`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   transition:
     transform var(--transition-normal),
     box-shadow var(--transition-normal);
 
   &:hover {
     transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   @media (max-width: 620px) {
@@ -443,7 +443,7 @@ export const StatIcon = styled.div`
 export const StatFootnote = styled.span`
   display: block;
   margin-top: 8px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.67rem;
   line-height: 1.3;
 `;
@@ -501,7 +501,7 @@ export const Panel = styled.article`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const ActivityPanel = styled(Panel)`
@@ -531,7 +531,7 @@ export const PanelTitle = styled.h2`
 
 export const PanelSubtitle = styled.p`
   margin: 5px 0 0;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.72rem;
   line-height: 1.4;
 `;
@@ -585,7 +585,7 @@ export const ChartYAxis = styled.div`
   flex-direction: column;
   justify-content: space-between;
   padding: 0 0 25px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.64rem;
   text-align: right;
 
@@ -611,7 +611,7 @@ export const ChartGridLine = styled.i`
   right: 0;
   z-index: 0;
   height: 1px;
-  background: color-mix(in srgb, var(--color-border) 65%, transparent);
+  background: color-mix(in srgb, var(--color-border) 65%, rgb(from var(--color-surface) r g b / 0));
 
   &:nth-child(1) {
     top: 0;
@@ -652,7 +652,7 @@ export const ChartBar = styled.i<{ $height: number; $active?: boolean }>`
     $active
       ? "linear-gradient(180deg, var(--color-accent), var(--color-primary))"
       : "linear-gradient(180deg, var(--color-primary-soft), var(--color-accent))"};
-  box-shadow: 0 3px 8px color-mix(in srgb, var(--color-text) 10%, transparent);
+  box-shadow: 0 3px 8px color-mix(in srgb, var(--color-text) 10%, rgb(from var(--color-surface) r g b / 0));
   transition:
     height 220ms ease,
     filter var(--transition-normal);
@@ -662,7 +662,7 @@ export const ChartLabel = styled.span<{ $active?: boolean }>`
   position: absolute;
   bottom: 0;
   color: ${({ $active }) =>
-    $active ? "var(--color-primary)" : "var(--color-text-muted)"};
+    $active ? "var(--color-primary)" : "var(--color-text-secondary)"};
   font-size: 0.68rem;
   font-weight: ${({ $active }) => ($active ? 850 : 600)};
   text-transform: capitalize;
@@ -681,7 +681,7 @@ export const ChartTooltip = styled.span`
   font-weight: 800;
   text-align: center;
   white-space: nowrap;
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const ActivityList = styled.div`
@@ -701,7 +701,7 @@ export const ActivityItem = styled.div`
   gap: 10px;
   min-width: 0;
   padding: 10px 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 62%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 62%, rgb(from var(--color-surface) r g b / 0));
 
   &:last-child {
     border-bottom: 0;
@@ -755,14 +755,14 @@ export const ActivityDescription = styled.span`
   display: block;
   overflow: hidden;
   margin-top: 3px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.68rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 `;
 
 export const ActivityTime = styled.time`
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.66rem;
   white-space: nowrap;
 
@@ -774,7 +774,7 @@ export const ActivityTime = styled.time`
 export const ViewAllButton = styled.button`
   flex: 0 0 auto;
   padding: 7px 11px;
-  border: 1px solid transparent;
+  border: 1px solid rgb(from var(--color-surface) r g b / 0);
   border-radius: 10px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
@@ -798,7 +798,7 @@ export const QuickAccessSection = styled.section`
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 `;
 
 export const QuickAccessHeader = styled.div`
@@ -826,7 +826,7 @@ export const QuickAccessTitle = styled.h2`
 
 export const QuickAccessDescription = styled.p`
   margin: 5px 0 0 29px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.72rem;
 `;
 
@@ -874,11 +874,11 @@ export const QuickAccessButton = styled.button`
     transform: translateY(-2px);
     border-color: var(--color-border-strong);
     background: var(--color-surface);
-    box-shadow: var(--shadow-md);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   &:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-accent) 28%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 28%, rgb(from var(--color-surface) r g b / 0));
     outline-offset: 2px;
   }
 `;
@@ -932,7 +932,7 @@ export const AdminPreferenceCopy = styled.div`
   }
 
   span {
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     font-size: 0.7rem;
     line-height: 1.45;
   }
@@ -1018,7 +1018,7 @@ export const ActivityRow = styled.div`
   }
 
   time {
-    color: var(--color-text-muted);
+    color: var(--color-text-secondary);
     font-size: 0.68rem;
     white-space: nowrap;
   }
@@ -1042,7 +1042,7 @@ export const EmptyState = styled.div`
   justify-content: center;
   gap: 9px;
   padding: 18px;
-  color: var(--color-text-muted);
+  color: var(--color-text-secondary);
   font-size: 0.76rem;
   text-align: center;
 

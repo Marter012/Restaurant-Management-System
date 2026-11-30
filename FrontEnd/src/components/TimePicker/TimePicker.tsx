@@ -34,7 +34,7 @@ export default function TimePicker({
 
   const [inputValue, setInputValue] = useState(value || "");
 
-  // Sincroniza cambios externos cuando el usuario no está editando.
+                                                                    
   useEffect(() => {
     if (!isFocused.current) {
       setInputValue(value || "");
@@ -58,7 +58,7 @@ export default function TimePicker({
     setInputValue(normalized);
     onChange(normalized);
 
-    // Mantiene el cursor al final después de normalizar.
+                                                         
     requestAnimationFrame(() => {
       const input = textInputRef.current;
 

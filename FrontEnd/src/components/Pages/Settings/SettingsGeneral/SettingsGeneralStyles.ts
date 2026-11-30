@@ -4,17 +4,19 @@ export const CommercialContent = styled.div`
   display: flex;
   flex-direction: column;
   gap: 18px;
-  width: 100%;
+  width: min(100%, 1080px);
+  margin: 0 auto;
   min-width: 0;
   color: var(--color-text);
 `;
 
 export const CommercialHeader = styled.header`
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 16px;
-  padding: 2px 0 5px;
+  padding: 3px 2px 8px;
+  flex-wrap: wrap;
 `;
 
 export const Eyebrow = styled.span`
@@ -46,9 +48,10 @@ export const Section = styled.section`
   min-width: 0;
   padding: 19px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: 17px;
   background: var(--color-surface);
-  box-shadow: var(--shadow-sm);
+  box-shadow: 0 8px 24px var(--color-text);
+  transition: border-color .18s ease, box-shadow .18s ease;
 
   @media (max-width: 600px) {
     padding: 14px;
@@ -118,7 +121,8 @@ export const Input = styled.input`
 
   &:focus {
     border-color: var(--color-accent);
-    outline: 2px solid var(--color-primary-soft);
+    outline: 0;
+    box-shadow: 0 0 0 3px var(--color-primary-soft);
   }
 
   &:disabled {
@@ -187,7 +191,7 @@ export const Toggle = styled.button<{ $enabled: boolean }>`
     height: 20px;
     border-radius: 50%;
     background: var(--color-white);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transition: left var(--transition-normal);
   }
 
@@ -283,16 +287,16 @@ export const RetentionPreview = styled.div`
   flex-direction: column;
   gap: 12px;
   padding: 13px;
-  border: 1px solid var(--color-partial);
+  border: 1px solid var(--color-warning);
   border-radius: var(--radius-md);
-  background: var(--color-partial-soft);
+  background: var(--color-warning-soft);
 `;
 
 export const WarningBox = styled.div`
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  color: var(--color-partial);
+  color: var(--color-warning);
 
   > svg {
     flex: 0 0 auto;

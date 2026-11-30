@@ -29,9 +29,16 @@ import {
   CashRegisterNoticeDetail,
 } from "./CashRegisterNoticeStyles.ts";
 
-import { Warning, CalendarBlank, Clock } from "@phosphor-icons/react";
+import {
+  WarningIcon,
+  CalendarBlankIcon,
+  ClockIcon
+} from "@phosphor-icons/react";
 
-import { CashRegister as CashRegisterIcon, Lock } from "@phosphor-icons/react";
+import {
+  CashRegisterIcon as CashRegisterIcon,
+  LockIcon
+} from "@phosphor-icons/react";
 import ModalForm from "../../ModalForm/ModalForm.tsx";
 
 import { CashBlockedConfirmButton } from "./CashRegisterStyles.ts";
@@ -44,17 +51,17 @@ const CashRegister = () => {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("today");
 
-  // Conserva los datos de la caja abierta.
+                                           
   const [pendingCashRegister, setPendingCashRegister] =
     useState<CashRegisterItem | null>(null);
 
-  // Controla independientemente la visibilidad del modal.
+                                                          
   const [showBlockedModal, setShowBlockedModal] = useState(false);
 
-  // Controla la visibilidad del aviso.
+                                       
   const [showBlockedNotice, setShowBlockedNotice] = useState(false);
 
-  // Controla que el modal solo aparezca una vez por montaje de la página.
+                                                                          
   const hasShownBlockedModal = useRef(false);
 
   const handleBlockedByOpenCash = useCallback(
@@ -70,20 +77,20 @@ const CashRegister = () => {
         return;
       }
 
-      // Si el modal ya apareció, mostrar directamente el aviso habitual.
+                                                                         
       setShowBlockedModal(false);
       setShowBlockedNotice(true);
     },
     [],
   );
 
-  // Cerrar el modal conserva los datos de la caja abierta.
+                                                           
   const handleCloseBlockedModal = () => {
     setShowBlockedModal(false);
     setShowBlockedNotice(true);
   };
 
-  // Navegar hacia la caja que actualmente está abierta.
+                                                        
   const handleGoToOpenCash = () => {
     if (!pendingCashRegister) return;
 
@@ -110,11 +117,11 @@ const CashRegister = () => {
     <ContainerPage>
       <PageHeader title="Caja" description="Control y gestión de cajas" />
 
-      {/* AVISO DE CAJA ABIERTA */}
+      
       {activeTab === "today" && showBlockedNotice && (
         <CashRegisterNotice role="status" aria-live="polite">
           <CashRegisterNoticeIcon>
-            <Warning />
+            <WarningIcon />
           </CashRegisterNoticeIcon>
 
           <CashRegisterNoticeContent>
@@ -128,14 +135,14 @@ const CashRegister = () => {
             {pendingCashRegister && (
               <CashRegisterNoticeDetails>
                 <CashRegisterNoticeDetail>
-                  <CalendarBlank />
+                  <CalendarBlankIcon />
                   <span>
                     <strong>Día:</strong> {formatDate(blockedCashDate)}
                   </span>
                 </CashRegisterNoticeDetail>
 
                 <CashRegisterNoticeDetail>
-                  <Clock />
+                  <ClockIcon />
                   <span>
                     <strong>Turno:</strong>{" "}
                     {pendingCashRegister.shift === "morning"
@@ -154,7 +161,7 @@ const CashRegister = () => {
         </CashRegisterNotice>
       )}
 
-      {/* CONTENIDO PRINCIPAL */}
+      
       {activeTab === "today" ? (
         <CashDay
           setActiveTab={setActiveTab}
@@ -164,7 +171,7 @@ const CashRegister = () => {
         <HistoryCash />
       )}
 
-      {/* MODAL DE CAJA ABIERTA */}
+      
       {showBlockedModal && pendingCashRegister && (
         <ModalForm
           isOpen={showBlockedModal}
@@ -176,7 +183,7 @@ const CashRegister = () => {
               type="button"
               onClick={handleGoToOpenCash}
             >
-              <CashRegisterIcon />
+              <CashRegisterIcon size={96} />
               Ir a la caja abierta
             </CashBlockedConfirmButton>
           }
@@ -187,7 +194,7 @@ const CashRegister = () => {
                 <CashRegisterIcon className="register-icon" />
 
                 <div className="lock-icon">
-                  <Lock />
+                  <LockIcon />
                 </div>
               </div>
             </CashBlockedIllustration>
@@ -200,13 +207,13 @@ const CashRegister = () => {
 
               <CashBlockedDetails>
                 <CashBlockedDetailRow>
-                  <CalendarBlank />
+                  <CalendarBlankIcon />
                   <strong>Día:</strong>
                   <span>{formatDate(blockedCashDate)}</span>
                 </CashBlockedDetailRow>
 
                 <CashBlockedDetailRow>
-                  <Clock />
+                  <ClockIcon />
                   <strong>Turno:</strong>
 
                   <span>

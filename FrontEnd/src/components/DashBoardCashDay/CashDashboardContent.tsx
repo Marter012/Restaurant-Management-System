@@ -160,7 +160,7 @@ const CashDashboardContent = ({
     return order.status_payment === "paid" ? getOrderAmount(order) : 0;
   };
 
-  // Una sola lista visual: órdenes + movimientos manuales.
+                                                           
   const cashActivities = [
     ...orders.map((order) => ({
       id: String(order.id),
@@ -316,8 +316,8 @@ const CashDashboardContent = ({
                 : activity.type === "inflow"
                   ? "Ingreso"
                   : "Egreso";
-              // El color de las órdenes depende del estado original del backend,
-              // no del texto traducido que se muestra en pantalla.
+                                                                                 
+                                                                   
               const tone = isOrder
                 ? activity.order?.status_payment === "paid"
                   ? "income"

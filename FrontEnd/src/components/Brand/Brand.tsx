@@ -28,7 +28,7 @@ const Brand = () => {
           dispatch(setEstablishmentLogo(establishment.logo ?? null));
         }
       } catch (error) {
-        // Se conserva el nombre predeterminado si el backend no está disponible.
+                                                                                 
         console.error(
           "No se pudo cargar el nombre del establecimiento:",
           error,

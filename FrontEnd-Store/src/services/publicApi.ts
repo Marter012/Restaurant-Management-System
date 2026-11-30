@@ -3,7 +3,7 @@ import type { StoreInfo, StoreProduct, StorePromotion, CartItem, CheckoutData } 
 
 const publicApi = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  // La creación de preferencias puede tardar más que las consultas de catálogo.
+                                                                                
   timeout: 45000,
   headers: { "Content-Type": "application/json" },
 });

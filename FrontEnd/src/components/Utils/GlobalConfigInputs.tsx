@@ -2,29 +2,28 @@ import { useEffect } from "react";
 
 export default function GlobalConfigInputs() {
   useEffect(() => {
+    const handleWheel = (event: WheelEvent) => {
+      const input = event.target;
+
+      if (input instanceof HTMLInputElement && input.type === "number") {
+        input.blur();
+      }
+    };
     const handleFocus = (event: FocusEvent) => {
       const input = event.target;
 
-      if (
-        input instanceof HTMLInputElement &&
-        input.type === "number"
-      ) {
+      if (input instanceof HTMLInputElement && input.type === "number") {
         input.select();
       }
     };
 
-    // Capitaliza únicamente la primera letra de cada palabra
-    // de más de dos caracteres, respetando las demás mayúsculas.
     const capitalizeWords = (value: string) =>
       value.replace(/\p{L}+/gu, (word) => {
         if (word.length <= 2) {
           return word;
         }
 
-        return (
-          word.charAt(0).toLocaleUpperCase("es") +
-          word.slice(1)
-        );
+        return word.charAt(0).toLocaleUpperCase("es") + word.slice(1);
       });
 
     const handleInput = (event: Event) => {
@@ -43,7 +42,6 @@ export default function GlobalConfigInputs() {
       const formattedValue = capitalizeWords(input.value);
 
       if (input.value !== formattedValue) {
-        // Utiliza el setter nativo para mantener sincronizado React.
         const setter = Object.getOwnPropertyDescriptor(
           HTMLInputElement.prototype,
           "value",
@@ -57,12 +55,14 @@ export default function GlobalConfigInputs() {
       }
     };
 
+    document.addEventListener("wheel", handleWheel, true);
+
     document.addEventListener("focusin", handleFocus);
 
-    // Captura el evento antes de que React procese el cambio.
     document.addEventListener("input", handleInput, true);
 
     return () => {
+      document.removeEventListener("wheel", handleWheel, true);
       document.removeEventListener("focusin", handleFocus);
       document.removeEventListener("input", handleInput, true);
     };

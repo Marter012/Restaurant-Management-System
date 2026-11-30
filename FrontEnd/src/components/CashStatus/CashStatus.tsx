@@ -3,7 +3,16 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { createPortal } from "react-dom";
 
-import { CalendarBlank, Sun, Moon, CaretDown, CaretLeft, CaretRight, Check, Stack } from "@phosphor-icons/react";
+import {
+  CalendarBlankIcon,
+  SunIcon,
+  MoonIcon,
+  CaretDownIcon,
+  CaretLeftIcon,
+  CaretRightIcon,
+  CheckIcon,
+  StackIcon
+} from "@phosphor-icons/react";
 
 import { useDispatch, useSelector } from "react-redux";
 import { NavLink } from "react-router-dom";
@@ -74,7 +83,7 @@ const formatLocalDate = (date: Date): string => {
 const getToday = () => formatLocalDate(new Date());
 
 interface CashStatusProps {
-  /** Vista responsive exclusiva de esta instancia. */
+                                                      
   viewMode?: ViewMode;
 }
 
@@ -91,16 +100,16 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     (state: RootState) => state.daySelected.shift,
   );
 
-  // ---------------------------------------
-  // REFS
-  // ---------------------------------------
+                                            
+         
+                                            
 
   const selectorRef = useRef<HTMLDivElement>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // ---------------------------------------
-  // ESTADOS
-  // ---------------------------------------
+                                            
+            
+                                            
 
   const [showDropdown, setShowDropdown] = useState(false);
 
@@ -112,19 +121,19 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     visibility: "hidden",
   });
 
-  // Estado de cada turno para la fecha operativa seleccionada.
+                                                               
   const [shiftStatus, setShiftStatus] = useState<ShiftStatus>({
     morning: "not-open",
     night: "not-open",
   });
 
-  // Mes visible en el calendario del dropdown.
+                                               
   const [calendarMonth, setCalendarMonth] = useState<Date>(() => {
     const initialDate = new Date(`${selectedDate}T00:00:00`);
     return new Date(initialDate.getFullYear(), initialDate.getMonth(), 1);
   });
 
-  // Al iniciar la aplicación, seleccionar el turno según la hora local.
+                                                                        
   useEffect(() => {
     const currentHour = new Date().getHours();
     const defaultShift: ShiftType =
@@ -133,8 +142,8 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     dispatch(selectShift(defaultShift));
   }, [dispatch]);
 
-  // FECHA FORMATEADA
-  // ---------------------------------------
+                     
+                                            
 
   const selectedDateObject = new Date(`${selectedDate}T00:00:00`);
 
@@ -148,7 +157,7 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     month: "long",
   });
 
-  // Formato compacto utilizado únicamente en celular: "17 nov".
+                                                                
   const shortDateLabel = selectedDateObject
     .toLocaleDateString("es-AR", {
       day: "numeric",
@@ -156,9 +165,9 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     })
     .replace(".", "");
 
-  // ---------------------------------------
-  // ESTADOS DE CAJA
-  // ---------------------------------------
+                                            
+                    
+                                            
 
   useEffect(() => {
     if (!cashRegisters || cashRegisters.length === 0) {
@@ -204,9 +213,9 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     });
   }, [selectedDate, cashRegisters]);
 
-  // ---------------------------------------
-  // TURNO SELECCIONADO
-  // ---------------------------------------
+                                            
+                       
+                                            
 
   const currentStatus =
     selectedShift === "morning" ? shiftStatus.morning : shiftStatus.night;
@@ -226,9 +235,9 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
     }
   };
 
-  // ---------------------------------------
-  // POSICIONAMIENTO DEL DROPDOWN
-  // ---------------------------------------
+                                            
+                                 
+                                            
 
   const updateDropdownPosition = () => {
     if (!selectorRef.current || !dropdownRef.current) return;
@@ -265,8 +274,8 @@ const CashStatus = ({ viewMode = "auto" }: CashStatusProps) => {
 
     const dropdownHeight = Math.min(dropdownRect.height, viewportHeight - 24);
 
-    // El portal toma como referencia la parte superior
-// de CashStatus, no la parte inferior de la tarjeta.
+                                                       
+                                                     
 const spaceBelow = viewportHeight - rect.top;
 const spaceAbove = rect.top;
 
@@ -303,9 +312,9 @@ let top =
     });
   };
 
-  // ---------------------------------------
-  // ABRIR / CERRAR DROPDOWN
-  // ---------------------------------------
+                                            
+                            
+                                            
 
   const toggleDropdown = () => {
     if (!showDropdown) {
@@ -327,9 +336,9 @@ let top =
     }
   };
 
-  // ---------------------------------------
-  // CALCULAR POSICIÓN ANTES DEL PINTADO
-  // ---------------------------------------
+                                            
+                                        
+                                            
 
   useLayoutEffect(() => {
     if (!showDropdown) return;
@@ -353,9 +362,9 @@ let top =
     };
   }, [showDropdown, viewMode]);
 
-  // ---------------------------------------
-  // CERRAR AL HACER CLICK FUERA
-  // ---------------------------------------
+                                            
+                                
+                                            
 
   useEffect(() => {
     if (!showDropdown) return;
@@ -387,9 +396,9 @@ let top =
     };
   }, [showDropdown]);
 
-  // ---------------------------------------
-  // CALENDARIO
-  // ---------------------------------------
+                                            
+               
+                                            
 
   const today = getToday();
 
@@ -465,17 +474,17 @@ let top =
     );
   };
 
-  // ---------------------------------------
-  // CAMBIAR TURNO
-  // ---------------------------------------
+                                            
+                  
+                                            
 
   const handleShiftChange = (shift: ShiftType) => {
     dispatch(selectShift(shift));
   };
 
-  // ---------------------------------------
-  // OPCIONES DE TURNO
-  // ---------------------------------------
+                                            
+                      
+                                            
 
   const renderShiftOption = (
     shift: ShiftType,
@@ -492,7 +501,7 @@ let top =
         onClick={() => handleShiftChange(shift)}
       >
         <span className="option-icon">
-          {shift === "morning" ? <Sun /> : <Moon />}
+          {shift === "morning" ? <SunIcon /> : <MoonIcon />}
         </span>
 
         <ShiftOptionInfo>
@@ -503,23 +512,23 @@ let top =
 
         <StatusDot $status={status} />
 
-        {isSelected && <Check className="check" />}
+        {isSelected && <CheckIcon className="check" />}
       </ShiftOption>
     );
   };
 
-  // ---------------------------------------
-  // PORTAL INDEPENDIENTE
-  // ---------------------------------------
+                                            
+                         
+                                            
 
   const dropdownPortal =
     showDropdown && typeof document !== "undefined"
       ? createPortal(
           <>
-            {/* OVERLAY */}
+            
             <CashStatusOverlay onClick={() => setShowDropdown(false)} />
 
-            {/* DROPDOWN */}
+            
             <Dropdown
               ref={dropdownRef}
               $placement={dropdownPlacement}
@@ -527,7 +536,7 @@ let top =
               style={dropdownStyle}
             >
               <DropdownContent>
-                {/* CALENDARIO */}
+                
                 <CalendarSection>
                   <CalendarHeader>
                     <CalendarNavigation
@@ -535,7 +544,7 @@ let top =
                       onClick={() => changeMonth(-1)}
                       aria-label="Mes anterior"
                     >
-                      <CaretLeft />
+                      <CaretLeftIcon />
                     </CalendarNavigation>
 
                     <strong>{monthLabel}</strong>
@@ -545,7 +554,7 @@ let top =
                       onClick={() => changeMonth(1)}
                       aria-label="Mes siguiente"
                     >
-                      <CaretRight />
+                      <CaretRightIcon />
                     </CalendarNavigation>
                   </CalendarHeader>
 
@@ -570,7 +579,7 @@ let top =
                   </CalendarGrid>
 
                   <CalendarFooter type="button" onClick={handleToday}>
-                    <CalendarBlank />
+                    <CalendarBlankIcon />
                     <span>
                       Hoy,{" "}
                       {new Date().toLocaleDateString("es-AR", {
@@ -582,7 +591,7 @@ let top =
                   </CalendarFooter>
                 </CalendarSection>
 
-                {/* SELECTOR DE TURNO */}
+                
                 <ShiftSection>
                   <ShiftSectionTitle>
                     <span>Seleccionar turno</span>
@@ -609,9 +618,9 @@ let top =
         )
       : null;
 
-  // ---------------------------------------
-  // RENDER
-  // ---------------------------------------
+                                            
+           
+                                            
 
   return (
     <>
@@ -632,7 +641,7 @@ let top =
           <DateTimeGroup>
             <DateButton as="div" $active={showDropdown}>
               <span className="date-icon-wrap">
-                <CalendarBlank className="calendar-icon" />
+                <CalendarBlankIcon className="calendar-icon" />
                 <span className="calendar-day-number" aria-hidden="true">
                   {selectedDateObject.getDate()}
                 </span>
@@ -642,7 +651,7 @@ let top =
                 <span className="date-medium">{mediumDateLabel}</span>
                 <span className="date-short">{shortDateLabel}</span>
               </DateInfo>
-              <CaretDown
+              <CaretDownIcon
                 className={`arrow ${showDropdown ? "open" : ""}`}
               />
             </DateButton>
@@ -662,7 +671,7 @@ let top =
                 handleShiftChange("morning");
               }}
             >
-              <Sun />
+              <SunIcon />
               <span>Mañana</span>
             </ShiftChoice>
             <ShiftChoice
@@ -676,7 +685,7 @@ let top =
                 handleShiftChange("night");
               }}
             >
-              <Moon />
+              <MoonIcon />
               <span>Noche</span>
             </ShiftChoice>
           </ShiftToggle>
@@ -685,7 +694,7 @@ let top =
             $status={currentStatus}
             title={getStatusText(currentStatus)}
           >
-            <Stack className="cash-icon" />
+            <StackIcon className="cash-icon" />
             <span className="cash-copy">
               <small>Caja</small>
               <strong>

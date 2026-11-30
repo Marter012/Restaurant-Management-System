@@ -1,7 +1,12 @@
-import { Check, Plus, X, ForkKnife } from "../../utils/icons.ts";
+import {
+  CheckIcon,
+  PlusIcon,
+  XIcon,
+  ForkKnifeIcon
+} from "../../utils/icons.ts";
 import type { StoreProduct } from "../../types/store.ts";
 import { money } from "../../utils/money.ts";
-import { imageSource } from "../../utils/images.ts";
+import { productImage } from "../../utils/images.ts";
 import {
   ModalOverlay,
   ProductDialog,
@@ -59,7 +64,7 @@ export const ProductModal = ({
 }: Props) => {
   if (!product) return null;
 
-  const productImage = imageSource(product.image);
+  const resolvedProductImage = productImage(product);
 
   return (
     <ModalOverlay
@@ -78,17 +83,17 @@ export const ProductModal = ({
             <ModalTitle>Personalizá tu producto</ModalTitle>
           </div>
           <CloseButton type="button" onClick={onClose} aria-label="Cerrar">
-            <X />
+            <XIcon />
           </CloseButton>
         </ModalHeader>
 
         <ModalContent>
           <ProductSummary>
-            {productImage ? (
-              <DialogProductImage src={productImage} alt={product.name} />
+            {resolvedProductImage ? (
+              <DialogProductImage src={resolvedProductImage} alt={product.name} />
             ) : (
               <ImageFallback aria-hidden="true">
-                <ForkKnife />
+                <ForkKnifeIcon />
               </ImageFallback>
             )}
 
@@ -121,7 +126,7 @@ export const ProductModal = ({
                       onChange={() => onGarnishChange(option)}
                     />
                     <OptionText>{option}</OptionText>
-                    {garnish === option && <Check aria-hidden="true" />}
+                    {garnish === option && <CheckIcon aria-hidden="true" />}
                   </OptionRow>
                 ))}
               </OptionList>
@@ -180,7 +185,7 @@ export const ProductModal = ({
 
         <ModalFooter>
           <AddButton type="button" onClick={onAdd}>
-            <Plus />
+            <PlusIcon />
             <span>Agregar al pedido</span>
             <strong>{money(product.final_price)}</strong>
           </AddButton>

@@ -1,8 +1,23 @@
-import CardLoading from "../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
-import { Lightning, CheckCircle, WarningCircle, ClockCounterClockwise, ListBullets, Printer, Stack, Receipt, ArrowsClockwise, MagnifyingGlass, Gear, Warning, WifiHigh, WifiSlash } from "@phosphor-icons/react";
+import {
+  LightningIcon,
+  CheckCircleIcon,
+  WarningCircleIcon,
+  ClockCounterClockwiseIcon,
+  ListBulletsIcon,
+  PrinterIcon,
+  StackIcon,
+  ReceiptIcon,
+  ArrowsClockwiseIcon,
+  MagnifyingGlassIcon,
+  GearIcon,
+  WarningIcon,
+  WifiHighIcon,
+  WifiSlashIcon
+} from "@phosphor-icons/react";
 
 import { useSelector } from "react-redux";
 
@@ -261,11 +276,11 @@ const PrintStatus = () => {
     }
   };
 
-  /*
-   * =========================================================
-   * ESTADO REMOTO
-   * =========================================================
-   */
+    
+                                                              
+                  
+                                                              
+     
 
   useEffect(() => {
     if (isPrintServer()) {
@@ -294,11 +309,11 @@ const PrintStatus = () => {
     setLoading(false);
   }, [remoteAgentConnected, remotePrinterStatus]);
 
-  /*
-   * =========================================================
-   * PRINT SERVER
-   * =========================================================
-   */
+    
+                                                              
+                 
+                                                              
+     
 
   useEffect(() => {
     if (!isPrintServer()) {
@@ -308,11 +323,11 @@ const PrintStatus = () => {
     void loadInitialData();
   }, []);
 
-  /*
-   * =========================================================
-   * DATOS DE IMPRESORA
-   * =========================================================
-   */
+    
+                                                              
+                       
+                                                              
+     
 
   const printerConnected = printerStatus?.connected ?? false;
 
@@ -326,11 +341,11 @@ const PrintStatus = () => {
 
   const agentQueueCount = printerStatus?.agent_queue_count ?? 0;
 
-  /*
-   * =========================================================
-   * COMANDAS
-   * =========================================================
-   */
+    
+                                                              
+             
+                                                              
+     
 
   const cashOrders = useMemo(() => {
     if (!selectedCashRegisterId) {
@@ -346,11 +361,11 @@ const PrintStatus = () => {
     return orders.find((order) => order.id === selectedOrderId);
   }, [orders, selectedOrderId]);
 
-  /*
-   * =========================================================
-   * REIMPRIMIR COMANDA
-   * =========================================================
-   */
+    
+                                                              
+                       
+                                                              
+     
 
   const handleReprintOrder = async () => {
     if (!selectedOrder) {
@@ -389,11 +404,11 @@ const PrintStatus = () => {
     }
   };
 
-  /*
-   * =========================================================
-   * CAMBIAR IMPRESORA
-   * =========================================================
-   */
+    
+                                                              
+                      
+                                                              
+     
 
   const handlePrinterChange = async (printerName: string) => {
     if (!isPrintServer() || !config) {
@@ -428,11 +443,11 @@ const PrintStatus = () => {
     }
   };
 
-  /*
-   * =========================================================
-   * GUARDAR CONFIGURACIÓN
-   * =========================================================
-   */
+    
+                                                              
+                          
+                                                              
+     
 
   const handleSaveConfig = async () => {
     if (!isPrintServer() || !config) {
@@ -459,11 +474,11 @@ const PrintStatus = () => {
     }
   };
 
-  /*
-   * =========================================================
-   * PRUEBA DE IMPRESIÓN
-   * =========================================================
-   */
+    
+                                                              
+                        
+                                                              
+     
 
   const handleTestPrinter = async () => {
     try {
@@ -479,11 +494,11 @@ const PrintStatus = () => {
     }
   };
 
-  /*
-   * =========================================================
-   * CONSULTAS AVANZADAS DEL PRINT AGENT
-   * =========================================================
-   */
+    
+                                                              
+                                        
+                                                              
+     
 
   const runDiagnostic = async (
     key: "status" | "queue" | "jobs" | "history",
@@ -706,11 +721,11 @@ const PrintStatus = () => {
     return <ApiInfoValue>{readableValue(data)}</ApiInfoValue>;
   };
 
-  /*
-   * =========================================================
-   * ACTUALIZACIÓN MANUAL
-   * =========================================================
-   */
+    
+                                                              
+                         
+                                                              
+     
 
 const handleFullRefresh = async () => {
   if (loading) return;
@@ -724,11 +739,11 @@ const handleFullRefresh = async () => {
   }
 };
 
-  /*
-   * =========================================================
-   * ABRIR COLA DE WINDOWS
-   * =========================================================
-   */
+    
+                                                              
+                          
+                                                              
+     
 
   const handleOpenQueueWindows = async () => {
     if (diagnosticLoadingKey !== null || testingPrinter) return;
@@ -763,7 +778,7 @@ const handleFullRefresh = async () => {
         <div>
           <PrintCenterEyebrow>ADMINISTRACIÓN DEL DISPOSITIVO</PrintCenterEyebrow>
           <PrintCenterTitle>
-            <Printer /> Centro de impresión
+            <PrinterIcon /> Centro de impresión
           </PrintCenterTitle>
           <PrintCenterLead>
             Gestioná la conexión del agente, las impresoras y los trabajos de impresión.
@@ -777,21 +792,21 @@ const handleFullRefresh = async () => {
             <small>{systemReady ? "Sistema listo para imprimir" : printerStatusMessage}</small>
           </PrintCenterStatus>
           <RefreshButton type="button" onClick={handleFullRefresh} disabled={loading}>
-            <ArrowsClockwise />
+            <ArrowsClockwiseIcon />
             {loading ? "Actualizando..." : "Actualizar"}
           </RefreshButton>
         </HeaderActions>
       </PrintCenterHeader>
 
       {loading && !config && isPrintServer() ? (
-        <CardLoading icon={<ArrowsClockwise />} text="Conectando con el sistema de impresión..." progress={62} />
+        <ProcessingOverlay title="Conectando con impresión" message="Estamos estableciendo comunicación con Print Agent." />
       ) : (
         <>
           <DashboardGrid>
             <StatusCard $active={online}>
               <StatusCardHeader>
                 <StatusIcon $active={online}>
-                  {online ? <WifiHigh /> : <WifiSlash />}
+                  {online ? <WifiHighIcon /> : <WifiSlashIcon />}
                 </StatusIcon>
                 <StatusDot $active={online} />
               </StatusCardHeader>
@@ -805,7 +820,7 @@ const handleFullRefresh = async () => {
             <StatusCard $active={printerConnected && printerOnline}>
               <StatusCardHeader>
                 <StatusIcon $active={printerConnected && printerOnline}>
-                  {printerConnected && printerOnline ? <Printer /> : <Warning />}
+                  {printerConnected && printerOnline ? <PrinterIcon /> : <WarningIcon />}
                 </StatusIcon>
                 <StatusDot $active={printerConnected && printerOnline} />
               </StatusCardHeader>
@@ -819,7 +834,7 @@ const handleFullRefresh = async () => {
             <StatusCard $active={windowsQueueCount === 0 && agentQueueCount === 0}>
               <StatusCardHeader>
                 <StatusIcon $active={windowsQueueCount === 0 && agentQueueCount === 0}>
-                  <Stack />
+                  <StackIcon />
                 </StatusIcon>
                 <StatusDot $active={windowsQueueCount === 0 && agentQueueCount === 0} />
               </StatusCardHeader>
@@ -835,7 +850,7 @@ const handleFullRefresh = async () => {
             <StatusCard $active={Boolean(historyCount)}>
               <StatusCardHeader>
                 <StatusIcon $active={Boolean(historyCount)}>
-                  <ClockCounterClockwise />
+                  <ClockCounterClockwiseIcon />
                 </StatusIcon>
                 <StatusDot $active={Boolean(historyCount)} />
               </StatusCardHeader>
@@ -858,7 +873,7 @@ const handleFullRefresh = async () => {
               <SectionHeader>
                 <div>
                   <SectionTitle>
-                    <SectionIcon><Gear /></SectionIcon>
+                    <SectionIcon><GearIcon /></SectionIcon>
                     Configuración de impresión
                   </SectionTitle>
                   <SectionDescription>
@@ -919,7 +934,7 @@ const handleFullRefresh = async () => {
                       onClick={handleSaveConfig}
                       disabled={!isPrintServer() || !config || savingConfig}
                     >
-                      <Gear />
+                      <GearIcon />
                       {savingConfig ? "Guardando..." : "Guardar configuración"}
                     </SaveButton>
                     {!isPrintServer() && (
@@ -939,7 +954,7 @@ const handleFullRefresh = async () => {
                 <SectionHeader>
                   <div>
                     <SectionTitle>
-                      <SectionIcon><Lightning /></SectionIcon>
+                      <SectionIcon><LightningIcon /></SectionIcon>
                       Acciones rápidas
                     </SectionTitle>
                     <SectionDescription>
@@ -954,7 +969,7 @@ const handleFullRefresh = async () => {
                     onClick={() => void handleTestPrinter()}
                     disabled={testingPrinter || diagnosticLoadingKey !== null || !isPrintServer() || !hasAvailablePrinter}
                   >
-                    <Printer />
+                    <PrinterIcon />
                     {testingPrinter ? "Probando..." : "Prueba de impresión"}
                   </ActionButton>
                   <SecondaryButton
@@ -962,7 +977,7 @@ const handleFullRefresh = async () => {
                     onClick={() => void handleDiscoverPrinters()}
                     disabled={printerDiscoveryLoading || loading}
                   >
-                    <MagnifyingGlass />
+                    <MagnifyingGlassIcon />
                     {printerDiscoveryLoading ? "Buscando..." : "Buscar impresoras"}
                   </SecondaryButton>
                   <SecondaryButton
@@ -973,7 +988,7 @@ const handleFullRefresh = async () => {
                     }}
                     disabled={diagnosticLoadingKey !== null}
                   >
-                    <ListBullets />
+                    <ListBulletsIcon />
                     Diagnóstico
                   </SecondaryButton>
                   <SecondaryButton
@@ -981,7 +996,7 @@ const handleFullRefresh = async () => {
                     onClick={() => void handleOpenQueueWindows()}
                     disabled={diagnosticLoadingKey !== null || testingPrinter}
                   >
-                    <Stack />
+                    <StackIcon />
                     Abrir cola Windows
                   </SecondaryButton>
                 </ActionGrid>
@@ -990,13 +1005,13 @@ const handleFullRefresh = async () => {
               <WorkPanel>
                 <WorkTabs role="tablist" aria-label="Información de impresión">
                   <WorkTab type="button" role="tab" aria-selected={activeWorkTab === "queue"} $active={activeWorkTab === "queue"} onClick={() => selectWorkTab("queue")}>
-                    <Stack /> Cola de impresión
+                    <StackIcon /> Cola de impresión
                   </WorkTab>
                   <WorkTab type="button" role="tab" aria-selected={activeWorkTab === "jobs"} $active={activeWorkTab === "jobs"} onClick={() => selectWorkTab("jobs")}>
-                    <ClockCounterClockwise /> Trabajos recientes
+                    <ClockCounterClockwiseIcon /> Trabajos recientes
                   </WorkTab>
                   <WorkTab type="button" role="tab" aria-selected={activeWorkTab === "orders"} $active={activeWorkTab === "orders"} onClick={() => selectWorkTab("orders")}>
-                    <Receipt /> Comandas
+                    <ReceiptIcon /> Comandas
                   </WorkTab>
                 </WorkTabs>
 
@@ -1005,31 +1020,31 @@ const handleFullRefresh = async () => {
                     <>
                       <QueueSummary>
                         <QueueSummaryItem>
-                          <QueueSummaryIcon><Printer /></QueueSummaryIcon>
+                          <QueueSummaryIcon><PrinterIcon /></QueueSummaryIcon>
                           <div>
                             <QueueBadgeLabel>Cola de Windows</QueueBadgeLabel>
                             <QueueBadgeValue>{windowsQueueCount}</QueueBadgeValue>
                           </div>
                         </QueueSummaryItem>
                         <QueueSummaryItem>
-                          <QueueSummaryIcon><ListBullets /></QueueSummaryIcon>
+                          <QueueSummaryIcon><ListBulletsIcon /></QueueSummaryIcon>
                           <div>
                             <QueueBadgeLabel>Trabajos del agente</QueueBadgeLabel>
                             <QueueBadgeValue>{agentQueueCount}</QueueBadgeValue>
                           </div>
                         </QueueSummaryItem>
                         <QueueBadge $warning={windowsQueueCount + agentQueueCount > 0}>
-                          {windowsQueueCount + agentQueueCount > 0 ? <Warning /> : <CheckCircle />}
+                          {windowsQueueCount + agentQueueCount > 0 ? <WarningIcon /> : <CheckCircleIcon />}
                           {windowsQueueCount + agentQueueCount > 0 ? "Hay trabajos pendientes de impresión" : "No hay trabajos pendientes"}
                         </QueueBadge>
                       </QueueSummary>
                       <ResponsiveRow>
                         <SecondaryButton type="button" onClick={() => void runDiagnostic("queue")} disabled={diagnosticLoadingKey !== null}>
-                          <ArrowsClockwise />
+                          <ArrowsClockwiseIcon />
                           {diagnosticLoadingKey === "queue" ? "Consultando cola..." : "Actualizar información de cola"}
                         </SecondaryButton>
                         <SecondaryButton type="button" onClick={() => void handleOpenQueueWindows()} disabled={diagnosticLoadingKey !== null || testingPrinter}>
-                          <Stack />
+                          <StackIcon />
                           Abrir cola de Windows
                         </SecondaryButton>
                       </ResponsiveRow>
@@ -1050,7 +1065,7 @@ const handleFullRefresh = async () => {
                           <SectionDescription>Consultá los trabajos y cancelá los que todavía estén en proceso.</SectionDescription>
                         </div>
                         <RefreshButton type="button" onClick={() => void runDiagnostic("jobs")} disabled={diagnosticLoadingKey !== null}>
-                          <ArrowsClockwise /> Consultar
+                          <ArrowsClockwiseIcon /> Consultar
                         </RefreshButton>
                       </ResponsiveRow>
                       {diagnosticLoadingKey === "jobs" ? (
@@ -1099,7 +1114,7 @@ const handleFullRefresh = async () => {
                         <>
                           <QueueSummary>
                             <QueueSummaryItem>
-                              <QueueSummaryIcon><Receipt /></QueueSummaryIcon>
+                              <QueueSummaryIcon><ReceiptIcon /></QueueSummaryIcon>
                               <div>
                                 <QueueBadgeLabel>Comandas encontradas</QueueBadgeLabel>
                                 <QueueBadgeValue>{cashOrders.length}</QueueBadgeValue>
@@ -1112,7 +1127,7 @@ const handleFullRefresh = async () => {
                             <OrderList>
                               {cashOrders.map((order) => (
                                 <OrderItem key={order.id} $selected={selectedOrderId === order.id} onClick={() => setSelectedOrderId(order.id)}>
-                                  <OrderIcon><Receipt /></OrderIcon>
+                                  <OrderIcon><ReceiptIcon /></OrderIcon>
                                   <OrderInfo>
                                     <OrderTitle>Comanda #{order.order_number}</OrderTitle>
                                     <OrderCustomer>{order.customer_name || "Sin cliente"}</OrderCustomer>
@@ -1124,7 +1139,7 @@ const handleFullRefresh = async () => {
                           )}
                           <ResponsiveRow>
                             <ActionButton type="button" disabled={!selectedOrder || printingOrderId !== null} onClick={() => void handleReprintOrder()}>
-                              <Printer />
+                              <PrinterIcon />
                               {printingOrderId === selectedOrder?.id ? "Enviando..." : selectedOrder ? `Reimprimir comanda #${selectedOrder.order_number}` : "Seleccioná una comanda"}
                             </ActionButton>
                           </ResponsiveRow>
@@ -1144,7 +1159,7 @@ const handleFullRefresh = async () => {
               <SectionHeader>
                 <div>
                   <SectionTitle>
-                    <SectionIcon><Gear /></SectionIcon>
+                    <SectionIcon><GearIcon /></SectionIcon>
                     Diagnóstico avanzado
                   </SectionTitle>
                   <SectionDescription>
@@ -1155,10 +1170,10 @@ const handleFullRefresh = async () => {
               </SectionHeader>
 
               <ActionGrid>
-                <SecondaryButton type="button" onClick={() => void runDiagnostic("status")} disabled={diagnosticLoadingKey !== null}><WifiHigh /> Estado del agente</SecondaryButton>
-                <SecondaryButton type="button" onClick={() => void runDiagnostic("queue")} disabled={diagnosticLoadingKey !== null}><Stack /> Consultar cola</SecondaryButton>
-                <SecondaryButton type="button" onClick={() => void runDiagnostic("jobs")} disabled={diagnosticLoadingKey !== null}><ListBullets /> Consultar trabajos</SecondaryButton>
-                <SecondaryButton type="button" onClick={() => void runDiagnostic("history")} disabled={diagnosticLoadingKey !== null}><ClockCounterClockwise /> Historial</SecondaryButton>
+                <SecondaryButton type="button" onClick={() => void runDiagnostic("status")} disabled={diagnosticLoadingKey !== null}><WifiHighIcon /> Estado del agente</SecondaryButton>
+                <SecondaryButton type="button" onClick={() => void runDiagnostic("queue")} disabled={diagnosticLoadingKey !== null}><StackIcon /> Consultar cola</SecondaryButton>
+                <SecondaryButton type="button" onClick={() => void runDiagnostic("jobs")} disabled={diagnosticLoadingKey !== null}><ListBulletsIcon /> Consultar trabajos</SecondaryButton>
+                <SecondaryButton type="button" onClick={() => void runDiagnostic("history")} disabled={diagnosticLoadingKey !== null}><ClockCounterClockwiseIcon /> Historial</SecondaryButton>
               </ActionGrid>
 
               <div ref={diagnosticResultRef}>
@@ -1198,7 +1213,7 @@ const handleFullRefresh = async () => {
 
           {error && (
             <ErrorMessage>
-              <WarningCircle />
+              <WarningCircleIcon />
               <span>No se pudo completar la operación. Revisá la conexión con el Print Agent.</span>
             </ErrorMessage>
           )}

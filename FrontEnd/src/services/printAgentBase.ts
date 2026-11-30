@@ -1,8 +1,8 @@
-/**
- * Compatibilidad temporal con imports históricos del Print Agent.
- * Este módulo NO realiza peticiones HTTP ni fetch al equipo local.
- * Todas las operaciones pasan por websocketService -> API backend -> Print Agent.
- */
+   
+                                                                  
+                                                                   
+                                                                                  
+   
 
 export const getPrintAgentConnectionState = () => ({
   consecutiveFailures: 0,

@@ -3,6 +3,7 @@ import styled from "styled-components";
 export const BrandContainer = styled.div`
   display: flex;
   align-items: center;
+  height: 10%;
   gap: 12px;
   min-width: 0;
   flex-shrink: 0;
@@ -14,7 +15,7 @@ export const BrandContainer = styled.div`
     width: 44px;
     height: 44px;
 
-    border: 1px solid color-mix(in srgb, var(--color-white) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-white) 14%, rgb(from var(--color-surface) r g b / 0));
     border-radius: var(--radius-md);
     background: var(--color-accent);
     color: var(--color-white);
@@ -24,7 +25,7 @@ export const BrandContainer = styled.div`
     font-weight: 800;
     letter-spacing: -0.04em;
 
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     overflow: hidden;
 
     img {
@@ -44,7 +45,7 @@ export const BrandContainer = styled.div`
 
   .brand-info h2 {
     margin: 0;
-    color: var(--color-sidebar-text);
+    color: var(--color-white);
     font-family: var(--font-family-heading);
     font-size: var(--font-size-md);
     font-weight: 700;
@@ -54,7 +55,7 @@ export const BrandContainer = styled.div`
   }
 
   .brand-info span {
-    color: var(--color-sidebar-muted);
+    color: var(--color-surface-muted);
     font-family: var(--font-family-description);
     font-size: var(--font-size-xs);
     font-weight: 600;
@@ -62,7 +63,6 @@ export const BrandContainer = styled.div`
     line-height: 1.2;
     text-transform: uppercase;
   }
-
 
   @media (min-width: 621px) {
     justify-content: center;
@@ -78,7 +78,7 @@ export const BrandContainer = styled.div`
     }
   }
 
-  /* TABLET */
+              
   @media (min-width: 621px) and (max-width: 1024px) {
     width: 100%;
     justify-content: center;
@@ -94,7 +94,7 @@ export const BrandContainer = styled.div`
     }
   }
 
-  /* MOBILE */
+              
   @media (max-width: 620px) {
     gap: 9px;
 

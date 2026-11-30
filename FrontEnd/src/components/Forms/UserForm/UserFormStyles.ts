@@ -56,7 +56,7 @@ export const FormGroup = styled.div`
     font-weight: 550;
     line-height: 1.4;
     outline: none;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transition:
       border-color 180ms ease,
       box-shadow 180ms ease,
@@ -196,7 +196,7 @@ export const SubmitButton = styled.button`
   &:hover:not(:disabled) {
     border-color: var(--color-primary-hover);
     background: var(--color-primary-hover);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     transform: translateY(-1px);
   }
 

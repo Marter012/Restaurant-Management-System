@@ -13,7 +13,7 @@ export const CashRegisterNotice = styled.section`
   border-left: 5px solid var(--color-danger);
   border-radius: var(--radius-lg);
   background: var(--color-surface);
-  box-shadow: var(--shadow-md);
+  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   @media (max-width: 600px) {
     gap: 12px;

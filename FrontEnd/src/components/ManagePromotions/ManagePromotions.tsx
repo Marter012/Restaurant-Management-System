@@ -1,7 +1,16 @@
-import CardLoading from "../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
+import SearchInput from "../../components/SearchInput/SearchInput.tsx";
 import { forwardRef, useImperativeHandle, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Plus, MagnifyingGlass, X, Percent, Tag, CalendarBlank, DotsThreeVertical, CheckCircle, Clock, XCircle } from "@phosphor-icons/react";
+import {
+  PlusIcon,
+  PercentIcon,
+  CalendarBlankIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  XCircleIcon,
+  DotsThreeCircleVerticalIcon
+} from "@phosphor-icons/react";
 
 import ModalForm from "../../components/ModalForm/ModalForm";
 import type { AppDispatch, RootState } from "../../store/store";
@@ -27,7 +36,6 @@ import {
   PromotionCardFooter,
   PromotionBadge,
   PromotionMenuButton,
-  SearchControl,
   FilterSelect,
   EmptyPromotions,
 } from "./ManagePromotionsStyles.ts";
@@ -69,7 +77,7 @@ const formatDate = (value?: string) => {
 
 export const AddPromotion = ({ onClick }: { onClick: () => void }) => (
   <AddPromotionButton type="button" onClick={onClick}>
-    <Plus /> Nueva promoción
+    <PlusIcon /> Nueva promoción
   </AddPromotionButton>
 );
 
@@ -240,28 +248,20 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
 
     return (
       <ContainerManagePromotions>
+        {isSubmitting && (
+          <ProcessingOverlay
+            title="Guardando oferta"
+            message="Estamos registrando la promoción y actualizando el catálogo. No cierres esta ventana."
+          />
+        )}
         <Filter>
-          <SearchControl className="promotion-search">
-            <MagnifyingGlass aria-hidden="true" />
-
-            <input
-              value={promotionSearch}
-              onChange={(event) => setPromotionSearch(event.target.value)}
-              placeholder="Buscar promoción"
-              aria-label="Buscar promoción"
-            />
-
-            {promotionSearch && (
-              <button
-                type="button"
-                className="clear-search"
-                onClick={() => setPromotionSearch("")}
-                aria-label="Limpiar búsqueda"
-              >
-                <X />
-              </button>
-            )}
-          </SearchControl>
+          <SearchInput
+            className="promotion-search"
+            value={promotionSearch}
+            onChange={setPromotionSearch}
+            placeholder="Buscar promoción"
+            ariaLabel="Buscar promoción"
+          />
 
           <label className="select-filter">
             <span>Estado</span>
@@ -281,7 +281,9 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
           <AddPromotion onClick={() => openModal("create")} />
         </Filter>
 
-        {loading && <CardLoading icon={<Tag />} text="Cargando promociones..." />}
+        {loading && (
+          <ProcessingOverlay title="Cargando ofertas" message="Estamos obteniendo las promociones." />
+        )}
         {error && <p className="promotions-feedback">{error}</p>}
 
         {!loading && !error && (
@@ -312,7 +314,7 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
                     : isExpired
                       ? "Finalizada"
                       : "Activa";
-                // Obtener una sola fotografía representativa por categoría.
+                                                                            
                 const promotionProducts = Array.from(
                   new Map(
                     (promotion.items ?? [])
@@ -348,7 +350,12 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
                           src={promotion.image}
                           alt={promotion.name}
                           onError={(event) => {
-                            event.currentTarget.src = "/images/Products.png";
+                            event.currentTarget.src = promotionProducts[0]
+                              ? getProductImage(
+                                  promotionProducts[0].image,
+                                  promotionProducts[0].category,
+                                )
+                              : "/images/Products.png";
                           }}
                         />
                       ) : (
@@ -392,13 +399,13 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
                         }
                       >
                         {!promotion.status ? (
-                          <XCircle />
+                          <XCircleIcon />
                         ) : isScheduled ? (
-                          <Clock />
+                          <ClockIcon />
                         ) : isExpired ? (
-                          <XCircle />
+                          <XCircleIcon />
                         ) : (
-                          <CheckCircle />
+                          <CheckCircleIcon />
                         )}
                         {badgeLabel}
                       </PromotionBadge>
@@ -414,7 +421,8 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
                           );
                         }}
                       >
-                        <DotsThreeVertical />
+                        {" "}
+                        <DotsThreeCircleVerticalIcon size={52} />
                       </PromotionMenuButton>
                       {menuPromotionId === promotion.id && (
                         <div
@@ -456,7 +464,7 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
                           ${promotion.price.toLocaleString("es-AR")}
                         </strong>
                         <span>
-                          <CalendarBlank />{" "}
+                          <CalendarBlankIcon />{" "}
                           {isScheduled
                             ? `Desde ${start}`
                             : isExpired
@@ -478,7 +486,7 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
           isOpen={modalOpen}
           title={getModalTitle()}
           description={getModalDescription()}
-          icon={<Percent />}
+          icon={<PercentIcon />}
           size={modalMode === "delete" ? "compact" : "default"}
           onClose={closeModal}
           footerActions={
@@ -606,6 +614,7 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
             <ModalPromotionOptions
               promotion={selectedPromotion}
               getProductName={getProductName}
+              products={products}
             />
           )}
 

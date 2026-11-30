@@ -57,13 +57,13 @@ export const buildCashTicket = (cashRegister: ICashRegister): string => {
 
   const lines: string[] = [];
 
-  // HEADER
+           
   lines.push("=".repeat(LINE_WIDTH));
   lines.push(centerText("BOUTIQUE DE SABORES"));
   lines.push(centerText("CIERRE DE CAJA"));
   lines.push("=".repeat(LINE_WIDTH));
 
-  // DATOS DEL CIERRE
+                     
   lines.push(
     line(formatDate(cashRegister.date), formatShift(cashRegister.shift)),
   );
@@ -77,7 +77,7 @@ export const buildCashTicket = (cashRegister: ICashRegister): string => {
 
   lines.push("-".repeat(LINE_WIDTH));
 
-  // VENTAS
+           
   lines.push("VENTAS");
 
   lines.push(line("Ventas totales:", formatMoney(cashRegister.sales_total)));
@@ -94,7 +94,7 @@ export const buildCashTicket = (cashRegister: ICashRegister): string => {
 
   lines.push("-".repeat(LINE_WIDTH));
 
-  // MOVIMIENTOS
+                
   lines.push("MOVIMIENTOS");
 
   lines.push(line("Ingresos:", formatMoney(cashRegister.manual_income)));
@@ -111,7 +111,7 @@ export const buildCashTicket = (cashRegister: ICashRegister): string => {
 
   lines.push("-".repeat(LINE_WIDTH));
 
-  // CONTROL DE EFECTIVO
+                        
   lines.push("CONTROL DE EFECTIVO");
 
   lines.push(line("Apertura:", formatMoney(cashRegister.opening_amount)));
@@ -141,12 +141,12 @@ export const buildCashTicket = (cashRegister: ICashRegister): string => {
 
   lines.push("-".repeat(LINE_WIDTH));
 
-  // ESTADO
+           
   lines.push(line("ESTADO:", status));
 
   lines.push("");
 
-  // FOOTER
+           
   lines.push(centerText("¡Gracias por trabajar"));
   lines.push(centerText("con Boutique de Sabores!"));
 

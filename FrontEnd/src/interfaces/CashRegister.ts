@@ -13,20 +13,20 @@ export interface ICashRegister {
 
   opening_amount: number;
 
-  // Resumen de ventas
+                      
   sales_total?: number;
   sales_cash?: number;
   sales_transfer?: number;
   sales_qr?: number;
   sales_debit_card?: number;
 
-  // Movimientos manuales
+                         
   manual_income?: number;
   manual_expense?: number;
   manual_income_cash?: number;
   manual_expense_cash?: number;
 
-  // Cierre de caja
+                   
   closed_at?: string | null;
 
   closing_amount?: number | null;

@@ -23,15 +23,15 @@ const SettingsStorePage = () => (
 const Router = () => {
   return (
     <Routes>
-      {/* ========================= */}
-      {/* RUTA PÚBLICA */}
-      {/* ========================= */}
+      
+      
+      
 
       <Route path="/login" element={<Login />} />
 
-      {/* ========================= */}
-      {/* RUTAS PROTEGIDAS */}
-      {/* ========================= */}
+      
+      
+      
 
       <Route element={<ProtectedRoute />}>
         <Route element={<PrivateLayout />}>
@@ -48,9 +48,9 @@ const Router = () => {
         </Route>
       </Route>
 
-      {/* ========================= */}
-      {/* RUTA NO EXISTENTE */}
-      {/* ========================= */}
+      
+      
+      
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

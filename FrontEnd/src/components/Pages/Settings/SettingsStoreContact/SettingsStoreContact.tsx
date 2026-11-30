@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { WhatsappLogo, Storefront } from "@phosphor-icons/react";
-import CardLoading from "../../../CardLoading/CardLoading.tsx";
+import {
+  WhatsappLogoIcon,
+} from "@phosphor-icons/react";
+import ProcessingOverlay from "../../../ProcessingOverlay/ProcessingOverlay.tsx";
 import {
   getEstablishmentSettingsAPI,
   updateEstablishmentSettingsAPI,
@@ -82,14 +84,14 @@ const SettingsStoreContact = () => {
   };
 
   if (loading) {
-    return <CardLoading icon={<Storefront />} text="Cargando teléfono comercial..." />;
+    return <ProcessingOverlay title="Cargando configuración" message="Estamos obteniendo el teléfono comercial." />;
   }
 
   return (
     <StoreContactPanel>
       <StoreContactCopy>
         <strong>
-          <WhatsappLogo /> WhatsApp de pedidos
+          <WhatsappLogoIcon /> WhatsApp de pedidos
         </strong>
         <p>
           Este número se utilizará en el botón de confirmación de la tienda para

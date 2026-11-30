@@ -1,4 +1,6 @@
-import { MagnifyingGlass } from "../../utils/icons.ts";
+import {
+  MagnifyingGlassIcon
+} from "../../utils/icons.ts";
 import type { StoreProduct } from "../../types/store.ts";
 import { EmptyState } from "../../styles/AppStyles.ts";
 import { ProductCard } from "./ProductCard.tsx";
@@ -36,7 +38,7 @@ export const ProductGrid = ({
       })
     ) : (
       <EmptyState>
-        <MagnifyingGlass size={25} />
+        <MagnifyingGlassIcon size={25} />
         <strong>No encontramos productos</strong>
         <span>Probá con otra búsqueda o categoría.</span>
       </EmptyState>

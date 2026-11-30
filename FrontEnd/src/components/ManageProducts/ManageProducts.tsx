@@ -1,9 +1,22 @@
-import CardLoading from "../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
+import SearchInput from "../../components/SearchInput/SearchInput.tsx";
 import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
 
 import { useDispatch, useSelector } from "react-redux";
 
-import { Plus, Package, MagnifyingGlass, X, SquaresFour, Hamburger, Pizza, BeerBottle, IceCream, ForkKnife, DotsThreeVertical, CheckCircle, WarningCircle } from "@phosphor-icons/react";
+import {
+  PlusIcon,
+  PackageIcon,
+  SquaresFourIcon,
+  HamburgerIcon,
+  PizzaIcon,
+  BeerBottleIcon,
+  IceCreamIcon,
+  ForkKnifeIcon,
+  CheckCircleIcon,
+  WarningCircleIcon,
+  DotsThreeCircleVerticalIcon,
+} from "@phosphor-icons/react";
 
 import {
   ContainerManageProducts,
@@ -58,7 +71,7 @@ interface ManageProductsProps {
 export const AddProduct = ({ onClick }: { onClick: () => void }) => {
   return (
     <AddProductButton type="button" onClick={onClick}>
-      <Plus />
+      <PlusIcon />
       Nuevo producto
     </AddProductButton>
   );
@@ -107,6 +120,8 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
     );
 
     const [bulkOpen, setBulkOpen] = useState(false);
+
+    const [menuProductId, setMenuProductId] = useState<string | null>(null);
 
     const [isAdmin, setIsAdmin] = useState(false);
 
@@ -210,27 +225,27 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
     const getCategoryIcon = (category: string) => {
       const value = category.toLocaleLowerCase("es");
 
-      if (value.includes("hamburg")) return <Hamburger />;
+      if (value.includes("hamburg")) return <HamburgerIcon />;
 
-      if (value.includes("pizza")) return <Pizza />;
+      if (value.includes("pizza")) return <PizzaIcon />;
 
       if (
         value.includes("bebida") ||
         value.includes("agua") ||
         value.includes("gaseosa")
       ) {
-        return <BeerBottle />;
+        return <BeerBottleIcon />;
       }
 
       if (value.includes("postre") || value.includes("dulce")) {
-        return <IceCream />;
+        return <IceCreamIcon />;
       }
 
       if (value.includes("guarn") || value.includes("adicional")) {
-        return <ForkKnife />;
+        return <ForkKnifeIcon />;
       }
 
-      return <ForkKnife />;
+      return <ForkKnifeIcon />;
     };
 
     const openModal = (mode: ModalMode, product?: Product) => {
@@ -241,6 +256,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
     const closeModal = () => {
       setModalOpen(false);
+      setMenuProductId(null);
       setSelectedProduct(null);
       setModalMode("options");
       setDeleting(false);
@@ -397,34 +413,25 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
     return (
       <ContainerManageProducts>
+        {isSubmitting && (
+          <ProcessingOverlay
+            title="Guardando producto"
+            message="Estamos registrando los cambios y actualizando el catálogo. No cierres esta ventana."
+          />
+        )}
         <ModalPrintFalse
           show={showPrinterModal}
           setShow={setShowPrinterModal}
         />
 
         <Filter>
-          <label className="product-search">
-            <MagnifyingGlass aria-hidden="true" />
-
-            <input
-              type="text"
-              value={productSearch}
-              onChange={(event) => setProductSearch(event.target.value)}
-              placeholder="Buscar producto"
-              aria-label="Buscar producto"
-            />
-
-            {productSearch && (
-              <button
-                type="button"
-                className="clear-search"
-                onClick={() => setProductSearch("")}
-                aria-label="Limpiar búsqueda"
-              >
-                <X />
-              </button>
-            )}
-          </label>
+          <SearchInput
+            className="product-search"
+            value={productSearch}
+            onChange={setProductSearch}
+            placeholder="Buscar producto"
+            ariaLabel="Buscar producto"
+          />
 
           <label className="select-filter">
             <span>Estado</span>
@@ -468,7 +475,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
             className="new-product"
             onClick={() => openModal("create")}
           >
-            <Plus />
+            <PlusIcon />
             Nuevo producto
           </button>
 
@@ -491,7 +498,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
             className={selectedCategory === "Todas" ? "selected" : ""}
             onClick={() => setSelectedCategory("Todas")}
           >
-            <SquaresFour />
+            <SquaresFourIcon />
 
             <span>Todos</span>
 
@@ -517,7 +524,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
         </div>
 
         {loading && (
-          <CardLoading icon={<Package />} text="Cargando productos..." />
+          <ProcessingOverlay title="Cargando productos" message="Estamos obteniendo el catálogo de productos." />
         )}
 
         {error && <p className="products-feedback error">{error}</p>}
@@ -569,12 +576,12 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                       >
                         {product.quantity > 0 ? (
                           <>
-                            <CheckCircle />
+                            <CheckCircleIcon />
                             Disponible
                           </>
                         ) : (
                           <>
-                            <WarningCircle />
+                            <WarningCircleIcon />
                             Sin stock
                           </>
                         )}
@@ -586,12 +593,18 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                         aria-label={`Editar ${product.name}`}
                         onClick={(event) => {
                           event.stopPropagation();
-
-                          openModal("options", product);
+                          setMenuProductId(menuProductId === product.id ? null : product.id);
                         }}
                       >
-                        <DotsThreeVertical />
+                        <DotsThreeCircleVerticalIcon size={52} />
                       </button>
+                      {menuProductId === product.id && (
+                        <div className="product-card-menu" onClick={(event) => event.stopPropagation()}>
+                          <button type="button" onClick={() => { setMenuProductId(null); openModal("options", product); }}>Ver detalles</button>
+                          {product.status && <button type="button" onClick={() => { setMenuProductId(null); openModal("edit", product); }}>Editar producto</button>}
+                          <button type="button" onClick={() => { setMenuProductId(null); setDeleteAction("status"); openModal("delete", product); }}>{product.status ? "Desactivar" : "Activar"}</button>
+                        </div>
+                      )}
                     </div>
 
                     <div className="product-visual-content">
@@ -609,7 +622,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                         </strong>
 
                         <span>
-                          <Package />
+                          <PackageIcon />
                           Stock: {product.quantity}
                         </span>
                       </div>
@@ -621,13 +634,13 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
           </div>
         )}
 
-        {/* MODALES */}
+        {}
 
         <ModalForm
           isOpen={modalOpen}
           title={getModalTitle()}
           description={getModalDescription()}
-          icon={<Package />}
+          icon={<PackageIcon />}
           onClose={closeModal}
           size={modalMode === "delete" ? "compact" : "default"}
           footerActions={
@@ -647,7 +660,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                     type="button"
                     onClick={() => setModalMode("updateQuantity")}
                   >
-                    <Package />
+                    <PackageIcon />
                     stock
                   </ActionButton>
 
@@ -686,7 +699,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
               {modalMode === "updateQuantity" && (
                 <ActionButton type="submit" form="manage-stock-form">
-                  <Package />
+                  <PackageIcon />
                   Actualizar
                 </ActionButton>
               )}
@@ -737,7 +750,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
             </>
           }
         >
-          {/* CONTENIDO DE LOS MODALES */}
+          {}
 
           {modalMode === "options" && selectedProduct && (
             <ModalProductOptions product={selectedProduct} />

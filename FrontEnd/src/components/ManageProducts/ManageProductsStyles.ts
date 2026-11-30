@@ -22,7 +22,7 @@ export const ContainerManageProducts = styled.div`
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: 13px;
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     scrollbar-width: none;
 
     button {
@@ -36,7 +36,7 @@ export const ContainerManageProducts = styled.div`
       border: 0;
       border-right: 1px solid var(--color-border);
       border-radius: 0px;
-      background: transparent;
+      background: rgb(from var(--color-surface) r g b / 0);
       color: var(--color-primary);
       font: inherit;
       font-size: 0.82rem;
@@ -58,7 +58,7 @@ export const ContainerManageProducts = styled.div`
       &.selected {
         background: var(--color-primary);
         color: var(--color-white);
-        border-color: transparent;
+        border-color: rgb(from var(--color-surface) r g b / 0);
       }
     }
   }
@@ -79,7 +79,7 @@ export const ContainerManageProducts = styled.div`
   .product-catalog-grid {
     width: 100%;
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 12px;
     align-content: start;
   }
@@ -90,14 +90,14 @@ export const ContainerManageProducts = styled.div`
     border: 1px solid var(--color-border);
     border-radius: 14px;
     background: var(--color-surface);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     cursor: pointer;
     transition:
       transform 0.18s ease,
       box-shadow 0.18s ease;
     &:hover {
       transform: translateY(-2px);
-      box-shadow: var(--shadow-md);
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
     }
   }
 
@@ -132,13 +132,42 @@ export const ContainerManageProducts = styled.div`
     background: var(--color-danger-soft);
     color: var(--color-danger);
   }
+  .product-card-menu {
+    position: absolute;
+    z-index: 8;
+    top: 42px;
+    right: 8px;
+    min-width: 160px;
+    display: grid;
+    gap: 3px;
+    padding: 6px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-surface);
+    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+
+    button {
+      padding: 9px 10px;
+      border: 0;
+      border-radius: 7px;
+      background: rgb(from var(--color-surface) r g b / 0);
+      color: var(--color-text);
+      text-align: left;
+      font: inherit;
+      font-size: 0.8rem;
+      cursor: pointer;
+      &:hover { background: var(--color-surface-muted); }
+    }
+  }
+
   .product-edit {
     position: absolute;
     right: 8px;
     top: 8px;
     width: 27px;
     height: 27px;
-    display: grid;
+    display: flex;
+    justify-content: center;
     place-items: center;
     border: 0;
     border-radius: 7px;
@@ -205,23 +234,26 @@ export const ContainerManageProducts = styled.div`
     color: var(--color-danger);
   }
 
+  @media (max-width: 1200px) {
+    .product-catalog-grid {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
+
   @media (max-width: 1100px) {
+    .product-catalog-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 840px) {
     .product-catalog-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 550px) {
     .product-catalog-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 9px;
-    }
-    .product-visual-image {
-      height: 110px;
-    }
-  }
-  @media (max-width: 420px) {
-    .product-catalog-grid {
-      gap: 7px;
+      
     }
     .product-visual-image {
       height: 90px;
@@ -281,51 +313,7 @@ export const Filter = styled.div`
   align-items: flex-end;
   gap: 10px;
   box-sizing: border-box;
-  .product-search {
-    min-width: 180px;
-    height: 42px;
-    flex: 1 1 auto;
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 0 12px;
-    border: 1px solid var(--color-border);
-    border-radius: 10px;
-    background: var(--color-surface);
-    color: var(--color-accent);
-    box-sizing: border-box;
-    &:focus-within {
-      border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 14%, transparent);
-    }
-    > svg {
-      flex: 0 0 auto;
-    }
-    input {
-      width: 100%;
-      height: 100%;
-      min-width: 0;
-      border: 0;
-      outline: 0;
-      background: transparent;
-      color: var(--color-primary);
-      font: inherit;
-      font-size: 0.84rem;
-    }
-    input::placeholder {
-      color: var(--color-text-secondary);
-    }
-    button.clear-search {
-      min-width: 28px;
-      width: 28px;
-      height: 28px;
-      min-height: 28px;
-      padding: 0;
-      border: 0;
-      background: transparent;
-      color: var(--color-text-secondary);
-    }
-  }
+
   .select-filter {
     min-width: 125px;
     display: flex;
@@ -417,10 +405,6 @@ export const Filter = styled.div`
   }
 `;
 
-// =========================================================
-// OPCIONES DEL PRODUCTO
-// =========================================================
-
 export const ProductOptions = styled.div`
   display: flex;
   flex-direction: column;
@@ -479,7 +463,7 @@ export const ProductInfo = styled.div`
     min-height: 50px;
     padding: 12px 15px;
     box-sizing: border-box;
-    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--color-accent) 45%, rgb(from var(--color-surface) r g b / 0));
     border-radius: 12px;
     background: var(--color-surface-muted);
 
@@ -616,7 +600,7 @@ export const BulkStockSelect = styled.select`
 
   &:focus-visible {
     border-color: var(--color-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-accent) 16%, rgb(from var(--color-surface) r g b / 0));
   }
 
   &:disabled {
@@ -706,7 +690,7 @@ export const BulkStockInput = styled.input`
   text-align: center;
 
   &:focus-visible {
-    outline: 3px solid color-mix(in srgb, var(--color-accent) 25%, transparent);
+    outline: 3px solid color-mix(in srgb, var(--color-accent) 25%, rgb(from var(--color-surface) r g b / 0));
     border-color: var(--color-accent);
   }
 
@@ -726,10 +710,6 @@ export const BulkStockActions = styled.div`
     min-width: 120px;
   }
 `;
-
-// =========================================================
-// CONTENEDOR PRINCIPAL DEL PRODUCTO
-// =========================================================
 
 export const ProductModalLayout = styled.div`
   display: grid;
@@ -760,17 +740,9 @@ export const ProductModalLayout = styled.div`
   }
 `;
 
-// =========================================================
-// PRESENTACIÓN PRINCIPAL
-// =========================================================
-
 export const ProductHero = styled.div`
   display: contents;
 `;
-
-// =========================================================
-// IMAGEN DEL PRODUCTO
-// =========================================================
 
 export const ProductImage = styled.div`
   grid-column: 1;
@@ -823,10 +795,6 @@ export const ProductImage = styled.div`
     height: 220px;
   }
 `;
-
-// =========================================================
-// INFORMACIÓN PRINCIPAL
-// =========================================================
 
 export const ProductMainInfo = styled.div`
   grid-column: 2;
@@ -935,10 +903,6 @@ export const ProductMainInfo = styled.div`
   }
 `;
 
-// =========================================================
-// ESTADO DEL PRODUCTO
-// =========================================================
-
 export const ProductStatusBadge = styled.span<{ $active: boolean }>`
   display: inline-flex;
   align-items: center;
@@ -972,10 +936,6 @@ export const ProductStatusBadge = styled.span<{ $active: boolean }>`
   }
 `;
 
-// =========================================================
-// MÉTRICAS DEL PRODUCTO
-// =========================================================
-
 export const ProductMetrics = styled.div`
   grid-column: 2;
   grid-row: 2;
@@ -1006,10 +966,6 @@ export const ProductMetrics = styled.div`
     grid-template-columns: 1fr;
   }
 `;
-
-// =========================================================
-// TARJETA INDIVIDUAL DE MÉTRICA
-// =========================================================
 
 export const ProductMetric = styled.div`
   display: flex;
@@ -1092,10 +1048,6 @@ export const ProductMetric = styled.div`
   }
 `;
 
-// =========================================================
-// SECCIONES DE INGREDIENTES Y GUARNICIONES
-// =========================================================
-
 export const ProductDetailSections = styled.div`
   grid-column: 1 / -1;
   grid-row: 3;
@@ -1116,10 +1068,6 @@ export const ProductDetailSections = styled.div`
     gap: 14px;
   }
 `;
-
-// =========================================================
-// TARJETAS DE DETALLES
-// =========================================================
 
 export const ProductDetailCard = styled.section`
   display: flex;
@@ -1200,10 +1148,6 @@ export const ProductDetailCard = styled.section`
   }
 `;
 
-// =========================================================
-// LISTA DE INGREDIENTES Y GUARNICIONES
-// =========================================================
-
 export const ProductChipList = styled.div`
   display: flex;
   align-items: center;
@@ -1214,10 +1158,6 @@ export const ProductChipList = styled.div`
   width: 100%;
   min-width: 0;
 `;
-
-// =========================================================
-// ETIQUETA INDIVIDUAL
-// =========================================================
 
 export const ProductChip = styled.span`
   display: inline-flex;
@@ -1249,10 +1189,6 @@ export const ProductChip = styled.span`
     font-size: 0.85rem;
   }
 `;
-
-// =========================================================
-// DESCRIPCIÓN DEL PRODUCTO
-// =========================================================
 
 export const ProductDescription = styled.section`
   grid-column: 1 / -1;

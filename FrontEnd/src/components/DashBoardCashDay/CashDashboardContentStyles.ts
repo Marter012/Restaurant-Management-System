@@ -3,13 +3,13 @@ import styled from "styled-components";
 import ListTable from "../../components/Tables/ListTable.tsx";
 import { TableRow } from "../../components/Tables/ListTableStyles.ts";
 
-/**
- * Tabla de movimientos de caja.
- * Reproduce la estética de CashDashboardTable de CashDayStyles:
- * encabezado compacto, filas planas, separadores inferiores y hover suave.
- */
+   
+                                
+                                                                
+                                                                           
+   
 export const CashMovementTable = styled(ListTable)`
-  /* El contenedor conserva el espacio del panel, pero no agrega una segunda tarjeta. */
+                                                                                        
   background: var(--color-white);
   border: none;
   border-radius: 0;
@@ -29,7 +29,7 @@ export const CashMovementTable = styled(ListTable)`
     box-sizing: border-box;
   }
 
-  /* Encabezado equivalente al th de la tabla anterior. */
+                                                          
   && .table-header {
     width: 100%;
     min-width: 100%;
@@ -64,7 +64,7 @@ export const CashMovementTable = styled(ListTable)`
     display: none;
   }
 
-  /* ContainerRows de ListTable: elimina el espaciado propio de las filas-card. */
+                                                                                  
   .table-scroll > div:last-child {
     width: 100%;
     min-width: 0;
@@ -186,13 +186,13 @@ export const CashMovementRow = styled(TableRow)`
   }
 
   .movement-badge.pending {
-    background: var(--color-pending-soft);
-    color: var(--color-pending);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
   }
 
   .movement-badge.partially_paid {
-    background: var(--color-partial-soft);
-    color: var(--color-partial);
+    background: var(--color-warning-soft);
+    color: var(--color-warning);
   }
 
   .movement-amount {

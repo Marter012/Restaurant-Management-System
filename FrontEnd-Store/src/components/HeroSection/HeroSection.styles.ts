@@ -10,14 +10,14 @@ export const Hero = styled.section<{ $image?: string | null }>`
   width: 100%;
   height: 100%;
   padding: clamp(28px, 4.2vw, 58px);
-  border: 1px solid #f0dfcf;
+  border: 1px solid var(--literal-63993c0d);
   border-radius: 30px;
-  color: #2d211b;
+  color: var(--literal-4936d419);
   background: ${({ $image }) =>
     $image
-      ? `linear-gradient(105deg, rgba(255,248,239,.97) 0%, rgba(255,248,239,.94) 46%, rgba(255,248,239,.72) 100%), url("${$image}") center/cover`
-      : "radial-gradient(circle at 88% 10%, #ffe0bd 0, transparent 27%), radial-gradient(circle at 8% 100%, #ffe6dc 0, transparent 30%), linear-gradient(125deg, #fffaf3 0%, #fff3e7 54%, #fff8ee 100%)"};
-  box-shadow: 0 24px 70px rgba(89, 54, 30, .10);
+      ? `linear-gradient(105deg, var(--literal-56a0ee75) 0%, var(--literal-2a31441e) 46%, var(--literal-89395ff7) 100%), url("${$image}") center/cover`
+      : "radial-gradient(circle at 88% 10%, var(--literal-5fa52997) 0, transparent 27%), radial-gradient(circle at 8% 100%, var(--literal-3636e086) 0, transparent 30%), linear-gradient(125deg, var(--literal-6aaa006d)af3 0%, var(--literal-6aaa006d)3e7 54%, var(--literal-6aaa006d)8ee 100%)"};
+  box-shadow: 0 24px 70px var(--literal-aa5247e4);
 
   @media (max-width: 760px) {
     width: calc(100% - 24px);
@@ -47,23 +47,23 @@ export const HeroBackdrop = styled.div`
     right: 27%;
     width: 250px;
     height: 250px;
-    background: rgba(255, 180, 119, .14);
+    background: var(--literal-4a00e78a);
   }
   span:nth-child(2) {
     right: -80px;
     bottom: -145px;
     width: 360px;
     height: 360px;
-    border: 1px solid rgba(231, 119, 72, .17);
-    box-shadow: 0 0 0 28px rgba(231, 119, 72, .035), 0 0 0 58px rgba(231, 119, 72, .025);
+    border: 1px solid var(--literal-2af848b4);
+    box-shadow: 0 0 0 28px var(--literal-622afac7), 0 0 0 58px var(--literal-a05490a5);
   }
   span:nth-child(3) {
     right: 46%;
     bottom: 35px;
     width: 12px;
     height: 12px;
-    background: #f2b66d;
-    box-shadow: 22px -14px 0 #f6d4a7, 42px 5px 0 #efb4a0;
+    background: var(--literal-2dd8b2c1);
+    box-shadow: 22px -14px 0 var(--literal-b1b80a86), 42px 5px 0 var(--literal-344ce1a1);
   }
 `;
 
@@ -96,23 +96,23 @@ export const StoreStatusBadge = styled.div<{ $open: boolean }>`
   max-width: 100%;
   margin-bottom: 29px;
   padding: 11px 15px;
-  border: 1px solid ${({ $open }) => ($open ? "#b7dfc2" : "#f0c99d")};
+  border: 1px solid ${({ $open }) => ($open ? "var(--literal-98427e5d)" : "var(--literal-a7ca3f87)")};
   border-radius: 15px;
-  background: ${({ $open }) => ($open ? "#effaf1" : "#fff5e8")};
-  color: ${({ $open }) => ($open ? "#176b3a" : "#965319")};
-  box-shadow: 0 8px 22px rgba(83, 54, 29, .055);
+  background: ${({ $open }) => ($open ? "var(--literal-5acb9a53)" : "var(--literal-6aaa006d)5e8")};
+  color: ${({ $open }) => ($open ? "var(--literal-99863b7e)" : "var(--literal-bdb6a8cf)")};
+  box-shadow: 0 8px 22px var(--literal-0565b716);
 
   .status-indicator {
     flex: 0 0 auto;
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: ${({ $open }) => ($open ? "#22a653" : "#e69a37")};
-    box-shadow: 0 0 0 5px ${({ $open }) => ($open ? "#22a6531c" : "#e69a371c")};
+    background: ${({ $open }) => ($open ? "var(--literal-234e4b5d)" : "var(--literal-e2529ff4)")};
+    box-shadow: 0 0 0 5px ${({ $open }) => ($open ? "var(--literal-234e4b5d)1c" : "var(--literal-e2529ff4)1c")};
   }
   .status-copy { display: grid; gap: 2px; }
   .status-copy strong { font-size: .88rem; font-weight: 900; line-height: 1.2; }
-  .status-copy small { color: #78675a; font-size: .69rem; line-height: 1.35; }
+  .status-copy small { color: var(--literal-88cf5397); font-size: .69rem; line-height: 1.35; }
   .status-check { margin-left: 4px; font-size: 1.12rem; }
 
   @media (max-width: 520px) {
@@ -128,20 +128,20 @@ export const HeroEyebrow = styled.div`
   align-items: center;
   gap: 10px;
   margin-bottom: 15px;
-  color: #b65a2e;
+  color: var(--literal-ac73ba8b);
   font-size: .72rem;
   font-weight: 900;
   letter-spacing: .12em;
   line-height: 1.4;
   text-transform: uppercase;
 
-  .eyebrow-line { width: 27px; height: 2px; border-radius: 2px; background: #ed8a4d; }
+  .eyebrow-line { width: 27px; height: 2px; border-radius: 2px; background: var(--literal-864a454c); }
 `;
 
 export const HeroTitle = styled.h1`
   max-width: 720px;
   margin: 0;
-  color: #30221b;
+  color: var(--literal-9f9e289e);
   font-size: clamp(2.45rem, 5vw, 4.55rem);
   font-weight: 950;
   letter-spacing: -.065em;
@@ -154,7 +154,7 @@ export const HeroTitle = styled.h1`
 export const HeroDescription = styled.p`
   max-width: 590px;
   margin: 19px 0 0;
-  color: #766357;
+  color: var(--literal-c04e1410);
   font-size: clamp(.96rem, 1.25vw, 1.08rem);
   font-weight: 500;
   line-height: 1.72;
@@ -191,29 +191,29 @@ const actionBase = css`
 
   svg { font-size: 1.22rem; }
   &:hover { transform: translateY(-2px); }
-  &:focus-visible { outline: 3px solid #2d211b; outline-offset: 3px; }
+  &:focus-visible { outline: 3px solid var(--literal-4936d419); outline-offset: 3px; }
   @media (max-width: 520px) { width: 100%; }
 `;
 
 export const PrimaryAction = styled.button`
   ${actionBase}
-  background: linear-gradient(135deg, #f28a42, #e65d38);
-  color: #fff;
-  box-shadow: 0 10px 22px rgba(225, 91, 49, .24);
+  background: linear-gradient(135deg, var(--literal-9eacff7b), var(--literal-136efeb9));
+  color: var(--literal-6aaa006d);
+  box-shadow: 0 10px 22px var(--literal-27049927);
 
-  &:hover { background: linear-gradient(135deg, #f59a56, #e96c48); box-shadow: 0 13px 26px rgba(225, 91, 49, .29); }
+  &:hover { background: linear-gradient(135deg, var(--literal-b5217276), var(--literal-12aed5ac)); box-shadow: 0 13px 26px var(--literal-3cc1e25a); }
 `;
 
 export const WhatsAppAction = styled.a<{ $disabled?: boolean }>`
   ${actionBase}
-  border: 1px solid ${({ $disabled }) => ($disabled ? "#ddd2c8" : "#b9ddc3")};
-  background: ${({ $disabled }) => ($disabled ? "#f3eee9" : "#eff9f1")};
-  color: ${({ $disabled }) => ($disabled ? "#9a8b80" : "#187342")};
-  box-shadow: ${({ $disabled }) => ($disabled ? "none" : "0 8px 18px rgba(34, 126, 72, .08)")};
+  border: 1px solid ${({ $disabled }) => ($disabled ? "var(--literal-517555a9)" : "var(--literal-66ef236e)")};
+  background: ${({ $disabled }) => ($disabled ? "var(--literal-2265c88c)" : "var(--literal-592a2561)")};
+  color: ${({ $disabled }) => ($disabled ? "var(--literal-c0dfc556)" : "var(--literal-deed146f)")};
+  box-shadow: ${({ $disabled }) => ($disabled ? "none" : "0 8px 18px var(--literal-b50e0962)")};
   cursor: ${({ $disabled }) => ($disabled ? "not-allowed" : "pointer")};
 
   svg { font-size: 1.35rem; }
-  &:hover { background: ${({ $disabled }) => ($disabled ? "#f3eee9" : "#e4f5e8")}; }
+  &:hover { background: ${({ $disabled }) => ($disabled ? "var(--literal-2265c88c)" : "var(--literal-a4559a7d)")}; }
 `;
 
 export const HeroTrustLine = styled.div`
@@ -221,21 +221,21 @@ export const HeroTrustLine = styled.div`
   flex-wrap: wrap;
   gap: 10px 19px;
   margin-top: 25px;
-  color: #806e61;
+  color: var(--literal-8c29c9a1);
   font-size: .73rem;
   font-weight: 750;
 
   span { display: inline-flex; align-items: center; gap: 6px; }
-  svg { color: #d87942; font-size: .98rem; }
+  svg { color: var(--literal-ebc6c7a3); font-size: .98rem; }
 `;
 
 export const HowToCard = styled.aside`
   position: relative;
   padding: clamp(22px, 2.8vw, 34px);
-  border: 1px solid rgba(255, 255, 255, .9);
+  border: 1px solid var(--literal-d70bbfec);
   border-radius: 25px;
-  background: rgba(255, 255, 255, .83);
-  box-shadow: 0 20px 48px rgba(103, 65, 37, .12), inset 0 1px 0 #fff;
+  background: var(--literal-f066d31b);
+  box-shadow: 0 20px 48px var(--literal-a3c47178), inset 0 1px 0 var(--literal-6aaa006d);
   backdrop-filter: blur(14px);
 
   &::before {
@@ -246,7 +246,7 @@ export const HowToCard = styled.aside`
     width: 52px;
     height: 16px;
     border-radius: 999px;
-    background: #f4b35e;
+    background: var(--literal-2601ba5d);
     transform: rotate(8deg);
   }
 `;
@@ -257,19 +257,19 @@ export const HowToHeader = styled.div`
   .howto-kicker {
     display: inline-block;
     margin-bottom: 9px;
-    color: #c66b3c;
+    color: var(--literal-ea72894f);
     font-size: .65rem;
     font-weight: 950;
     letter-spacing: .16em;
   }
   h2 {
     margin: 0;
-    color: #33251e;
+    color: var(--literal-f47e4feb);
     font-size: clamp(1.25rem, 2vw, 1.65rem);
     font-weight: 950;
     letter-spacing: -.045em;
   }
-  p { margin: 6px 0 0; color: #8b796c; font-size: .8rem; }
+  p { margin: 6px 0 0; color: var(--literal-853a268f); font-size: .8rem; }
 `;
 
 export const StepsList = styled.div`
@@ -284,16 +284,16 @@ export const Step = styled.div`
   gap: 11px;
   min-width: 0;
   padding: 10px 11px;
-  border: 1px solid #f1e8df;
+  border: 1px solid var(--literal-e343a550);
   border-radius: 15px;
-  background: #fffdfb;
+  background: var(--literal-6aaa006d)dfb;
   transition: transform .18s ease, border-color .18s ease, box-shadow .18s ease;
 
-  &:hover { transform: translateX(3px); border-color: #f0c9a9; box-shadow: 0 7px 16px rgba(87, 55, 34, .055); }
+  &:hover { transform: translateX(3px); border-color: var(--literal-e9e46a41); box-shadow: 0 7px 16px var(--literal-0f389f53); }
 `;
 
 export const StepIndex = styled.span`
-  color: #c3a28a;
+  color: var(--literal-68112cd0);
   font-size: .68rem;
   font-weight: 950;
   letter-spacing: .04em;
@@ -308,10 +308,10 @@ export const StepIcon = styled.span<{ $tone: StepTone }>`
   font-size: 1.35rem;
   ${({ $tone }) => {
     const tones: Record<StepTone, { bg: string; color: string }> = {
-      orange: { bg: "#fff0e4", color: "#d86b31" },
-      yellow: { bg: "#fff6d9", color: "#b78320" },
-      pink: { bg: "#ffedf0", color: "#c45b78" },
-      green: { bg: "#eaf6ed", color: "#398252" },
+      orange: { bg: "var(--literal-6aaa006d)0e4", color: "var(--literal-809865e3)" },
+      yellow: { bg: "var(--literal-6aaa006d)6d9", color: "var(--literal-7371c1d3)" },
+      pink: { bg: "var(--literal-1625219d)", color: "var(--literal-946842ea)" },
+      green: { bg: "var(--literal-a6d58e11)", color: "var(--literal-761af70f)" },
     };
     return css`background: ${tones[$tone].bg}; color: ${tones[$tone].color};`;
   }}
@@ -322,8 +322,8 @@ export const StepText = styled.div`
   gap: 3px;
   min-width: 0;
 
-  strong { color: #403027; font-size: .82rem; font-weight: 900; }
-  span { color: #8b7a6f; font-size: .7rem; line-height: 1.4; }
+  strong { color: var(--literal-5d44ae66); font-size: .82rem; font-weight: 900; }
+  span { color: var(--literal-8f4295a7); font-size: .7rem; line-height: 1.4; }
 `;
 
 export const CardFootnote = styled.div`
@@ -332,10 +332,10 @@ export const CardFootnote = styled.div`
   gap: 8px;
   margin-top: 18px;
   padding-top: 15px;
-  border-top: 1px dashed #eaded3;
-  color: #7d6b5e;
+  border-top: 1px dashed var(--literal-8a6e9b01);
+  color: var(--literal-447390d4);
   font-size: .72rem;
   font-weight: 750;
 
-  svg { color: #239653; font-size: 1.1rem; }
+  svg { color: var(--literal-1e49fd93); font-size: 1.1rem; }
 `;

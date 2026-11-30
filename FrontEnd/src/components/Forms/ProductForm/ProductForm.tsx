@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Formik, Form, Field, ErrorMessage } from "formik";
-import { Check, Plus } from "@phosphor-icons/react";
+import { Formik, Form, Field, useFormikContext } from "formik";
+import {
+  CheckIcon,
+  PlusIcon
+} from "@phosphor-icons/react";
 
 import {
   FormContainer,
   FormGroup,
-  ErrorText,
   CategorySuggestions,
   CategorySuggestion,
   IngredientSuggestions,
@@ -35,6 +37,7 @@ import {
 } from "../../Schemas/ProductSchema.tsx";
 
 import { useAlert } from "../../context/AlertContext.tsx";
+import { deleteImageAPI, uploadImageAPI } from "../../../services/mediaService.ts";
 
 const normalizeText = (value: string) =>
   value
@@ -64,6 +67,33 @@ const getIngredients = (value: unknown): string[] => {
   return [];
 };
 
+const ProductFormValidationAlert = () => {
+  const { errors, submitCount } = useFormikContext<any>();
+  const { showAlert } = useAlert();
+  const lastSubmit = useRef(0);
+
+  useEffect(() => {
+    if (submitCount <= lastSubmit.current) return;
+    lastSubmit.current = submitCount;
+
+    const firstError = (value: any): string | null => {
+      if (typeof value === "string") return value;
+      if (value && typeof value === "object") {
+        for (const item of Object.values(value)) {
+          const message = firstError(item);
+          if (message) return message;
+        }
+      }
+      return null;
+    };
+
+    const message = firstError(errors);
+    if (message) showAlert(message, "error");
+  }, [errors, submitCount, showAlert]);
+
+  return null;
+};
+
 const ProductForm = ({
   mode,
   product,
@@ -81,6 +111,15 @@ const ProductForm = ({
 
   const [showCategorySuggestions, setShowCategorySuggestions] =
     useState(false);
+  const [pendingImageFile, setPendingImageFile] = useState<File | null>(null);
+  const [previewImageUrl, setPreviewImageUrl] = useState<string | null>(null);
+  const [selectedImageName, setSelectedImageName] = useState("");
+
+  useEffect(() => {
+    return () => {
+      if (previewImageUrl) URL.revokeObjectURL(previewImageUrl);
+    };
+  }, [previewImageUrl]);
 
   const categoryRef = useRef<HTMLDivElement>(null);
 
@@ -118,6 +157,8 @@ const ProductForm = ({
       validationSchema={ProductSchema}
       onSubmit={async (values, { setSubmitting }) => {
         onSubmittingChange?.(true);
+        let newlyUploadedPublicId: string | null = null;
+        const previousImagePublicId = product?.image_public_id ?? values.image_public_id ?? null;
 
         try {
           const formattedValues = {
@@ -157,8 +198,22 @@ const ProductForm = ({
               if (!confirmed) return;
             }
 
+            let dataToSave = { ...formattedValues };
+            if (pendingImageFile) {
+              const uploaded = await uploadImageAPI(
+                pendingImageFile,
+                "boutique-sabores/productos",
+              );
+              newlyUploadedPublicId = uploaded.image_public_id;
+              dataToSave = {
+                ...dataToSave,
+                image: uploaded.image,
+                image_public_id: uploaded.image_public_id,
+              };
+            }
+
             const productData = {
-              ...formattedValues,
+              ...dataToSave,
               quantity: 0,
             };
 
@@ -168,13 +223,37 @@ const ProductForm = ({
           }
 
           if (mode === "edit" && product) {
+            let dataToSave = { ...formattedValues };
+            if (pendingImageFile) {
+              const uploaded = await uploadImageAPI(
+                pendingImageFile,
+                "boutique-sabores/productos",
+              );
+              newlyUploadedPublicId = uploaded.image_public_id;
+              dataToSave = {
+                ...dataToSave,
+                image: uploaded.image,
+                image_public_id: uploaded.image_public_id,
+              };
+            }
+
             const updatedProduct = await updateProductApi(
               product.id,
-              formattedValues,
+              dataToSave,
             );
 
             dispatch(updateProduct(updatedProduct));
           }
+
+          if (newlyUploadedPublicId && previousImagePublicId && newlyUploadedPublicId !== previousImagePublicId) {
+            try {
+              await deleteImageAPI(previousImagePublicId);
+            } catch (cleanupError) {
+              console.error("No se pudo eliminar la imagen anterior del producto:", cleanupError);
+            }
+          }
+          setPendingImageFile(null);
+          setPreviewImageUrl(null);
 
           showAlert(
             mode === "create"
@@ -185,6 +264,13 @@ const ProductForm = ({
 
           onSuccess();
         } catch (error) {
+          if (newlyUploadedPublicId) {
+            try {
+              await deleteImageAPI(newlyUploadedPublicId);
+            } catch (cleanupError) {
+              console.error("No se pudo limpiar la nueva imagen del producto:", cleanupError);
+            }
+          }
           console.error("Error guardando producto:", error);
 
           showAlert("No se pudo guardar el producto", "error");
@@ -256,273 +342,225 @@ const ProductForm = ({
 
         return (
           <Form id="manage-product-form" className="activadoform">
+            <ProductFormValidationAlert />
             <FormContainer>
               <div className="fieldsForm">
-                <FormGroup>
-                  <label htmlFor="product-image">
-                    Fotografía del producto
-                  </label>
+                <div className="product-main-grid">
+                  <FormGroup className="product-image-group">
+                    <label htmlFor="product-image">Fotografía</label>
 
-                  <input
-                    id="product-image"
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={(event) => {
-                      const file = event.currentTarget.files?.[0];
+                    <div className="product-image-content">
+                      <div className="product-image-preview">
+                        {(previewImageUrl || values.image) ? (
+                          <img
+                            src={previewImageUrl || values.image}
+                            alt="Vista previa del producto"
+                          />
+                        ) : (
+                          <span>Sin foto</span>
+                        )}
+                      </div>
 
-                      if (!file) return;
+                      <div className="product-image-controls">
+                        <label className="product-file-button" htmlFor="product-image">
+                          {selectedImageName ? "Cambiar fotografía" : "Seleccionar fotografía"}
+                        </label>
 
-                      if (file.size > 5 * 1024 * 1024) {
-                        showAlert(
-                          "La imagen no puede superar los 5 MB.",
-                          "error",
-                        );
+                        <input
+                          id="product-image"
+                          className="product-file-input"
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp"
+                          onChange={(event) => {
+                            const input = event.currentTarget;
+                            const file = input.files?.[0];
+                            if (!file) return;
 
-                        event.currentTarget.value = "";
-                        return;
-                      }
+                            const allowedTypes = ["image/jpeg", "image/png", "image/webp"];
+                            if (!allowedTypes.includes(file.type)) {
+                              showAlert("Seleccioná una imagen JPG, PNG o WebP.", "error");
+                              input.value = "";
+                              return;
+                            }
 
-                      const reader = new FileReader();
+                            if (file.size > 5 * 1024 * 1024) {
+                              showAlert("La imagen no puede superar los 5 MB.", "error");
+                              input.value = "";
+                              return;
+                            }
 
-                      reader.onload = () =>
-                        setFieldValue("image", String(reader.result || ""));
+                            setPendingImageFile(file);
+                            setSelectedImageName(file.name);
+                            setPreviewImageUrl(URL.createObjectURL(file));
+                            input.value = "";
+                          }}
+                        />
 
-                      reader.readAsDataURL(file);
-                    }}
-                  />
+                        <span className="product-file-name" title={selectedImageName || undefined}>
+                          {selectedImageName ||
+                            (values.image ? "Se conservará la fotografía actual" : "Ninguna fotografía seleccionada")}
+                        </span>
 
-                  <small>
-                    JPG, PNG o WebP. Máximo 5 MB. Si no cargás una imagen se
-                    utilizará la imagen predeterminada.
-                  </small>
-
-                  {values.image && (
-                    <img
-                      src={values.image}
-                      alt="Vista previa del producto"
-                      style={{
-                        width: 120,
-                        height: 90,
-                        objectFit: "cover",
-                        borderRadius: 12,
-                      }}
-                    />
-                  )}
-                </FormGroup>
-
-                <div className="twoItems">
-                  <FormGroup>
-                    <label htmlFor="name">Nombre</label>
-
-                    <Field
-                      id="name"
-                      name="name"
-                      type="text"
-                      data-capitalize-words="true"
-                      placeholder="Ej.: Empanada de jamón y queso"
-                    />
-
-                    <ErrorMessage name="name" component={ErrorText} />
+                        <small>JPG, PNG o WebP · Máximo 5 MB. La imagen se subirá al guardar.</small>
+                      </div>
+                    </div>
                   </FormGroup>
 
-                  <FormGroup className="price-group">
-                    <label htmlFor="price">Precio</label>
+                  <div className="product-fields-grid">
+                    <div className="twoItems">
+                      <FormGroup>
+                        <label htmlFor="name">Nombre</label>
+                        <Field
+                          id="name"
+                          name="name"
+                          type="text"
+                          data-capitalize-words="true"
+                          placeholder="Ej.: Empanada de jamón y queso"
+                        />
+                      </FormGroup>
 
-                    <Field
-                      id="price"
-                      name="price"
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      onFocus={(event: React.FocusEvent<HTMLInputElement>) =>
-                        event.target.select()
-                      }
-                    />
+                      <FormGroup className="price-group">
+                        <label htmlFor="price">Precio</label>
+                        <Field
+                          id="price"
+                          name="price"
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          onFocus={(event: React.FocusEvent<HTMLInputElement>) => event.target.select()}
+                        />
+                      </FormGroup>
+                    </div>
 
-                    <ErrorMessage name="price" component={ErrorText} />
-                  </FormGroup>
+                    <div className="twoItems category-discount-row">
+                      <FormGroup className="category-group">
+                        <label htmlFor="category">Categoría</label>
+                        <div className="category-input" ref={categoryRef}>
+                          <Field
+                            id="category"
+                            name="category"
+                            type="text"
+                            autoComplete="off"
+                            data-capitalize-words="true"
+                            placeholder="Escribí o seleccioná una categoría"
+                            onFocus={() => setShowCategorySuggestions(true)}
+                            onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
+                              setFieldValue("category", event.target.value);
+                              setShowCategorySuggestions(true);
+                            }}
+                          />
+
+                          {showCategorySuggestions && values.category.trim() && filteredCategories.length > 0 && (
+                            <CategorySuggestions>
+                              {filteredCategories.map((category) => (
+                                <CategorySuggestion
+                                  key={category}
+                                  type="button"
+                                  onClick={() => {
+                                    setFieldValue("category", formatCategory(category));
+                                    setShowCategorySuggestions(false);
+                                  }}
+                                >
+                                  {formatCategory(category)}
+                                </CategorySuggestion>
+                              ))}
+                            </CategorySuggestions>
+                          )}
+                        </div>
+                      </FormGroup>
+
+                      <FormGroup className="discount-field">
+                        <label htmlFor="discount_percentage">Descuento individual (%)</label>
+                        <Field
+                          id="discount_percentage"
+                          name="discount_percentage"
+                          type="number"
+                          min="0"
+                          max="100"
+                          step="0.1"
+                          placeholder="Sin descuento"
+                        />
+                        <small>Si queda vacío, se utiliza el descuento general del establecimiento.</small>
+                      </FormGroup>
+                    </div>
+                  </div>
                 </div>
 
-
-
-                <FormGroup>
-                  <label htmlFor="discount_percentage">
-                    Descuento individual (%)
-                  </label>
-                  <Field
-                    id="discount_percentage"
-                    name="discount_percentage"
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.1"
-                    placeholder="Sin descuento individual"
-                  />
-                  <small>
-                    Si lo configurás, este porcentaje tiene prioridad sobre el descuento general del establecimiento.
-                    Dejá el campo vacío para utilizar el descuento general cuando esté activo.
-                  </small>
-                  <ErrorMessage name="discount_percentage" component={ErrorText} />
-                </FormGroup>
-
-                {/* CATEGORÍA */}
-
-                <FormGroup className="category-group">
-                  <label htmlFor="category">Categoría</label>
-
-                  <div className="category-input" ref={categoryRef}>
+                <div className="product-details-grid">
+                  <FormGroup className="ingredients-group">
+                    <label htmlFor="ingredients">Ingredientes del producto</label>
                     <Field
-                      id="category"
-                      name="category"
+                      id="ingredients"
+                      name="ingredients"
                       type="text"
-                      autoComplete="off"
                       data-capitalize-words="true"
-                      placeholder="Escribí o seleccioná una categoría"
-                      onFocus={() => setShowCategorySuggestions(true)}
-                      onChange={(event: React.ChangeEvent<HTMLInputElement>) => {
-                        setFieldValue("category", event.target.value);
-                        setShowCategorySuggestions(true);
-                      }}
+                      placeholder="Ej.: pollo, cebolla, morrón, condimentos"
                     />
+                    <small>Separá los ingredientes con comas. En Nueva comanda se podrán quitar individualmente por porción.</small>
 
-                    {showCategorySuggestions &&
-                      values.category.trim() &&
-                      filteredCategories.length > 0 && (
-                        <CategorySuggestions>
-                          {filteredCategories.map((category) => (
-                            <CategorySuggestion
-                              key={category}
-                              type="button"
-                              onClick={() => {
-                                setFieldValue(
-                                  "category",
-                                  formatCategory(category),
-                                );
+                    {values.category.trim() && (
+                      <IngredientSuggestions>
+                        <IngredientSuggestionsTitle>
+                          <span>Ingredientes de esta categoría</span>
+                          <small>{suggestedIngredients.length} disponibles</small>
+                        </IngredientSuggestionsTitle>
 
-                                setShowCategorySuggestions(false);
-                              }}
-                            >
-                              {formatCategory(category)}
-                            </CategorySuggestion>
-                          ))}
-                        </CategorySuggestions>
-                      )}
-                  </div>
+                        {suggestedIngredients.length > 0 ? (
+                          <div className="ingredient-chips">
+                            {suggestedIngredients.map((ingredient) => {
+                              const selected = currentIngredients.some(
+                                (item) => normalizeText(item) === normalizeText(ingredient),
+                              );
 
-                  <ErrorMessage name="category" component={ErrorText} />
-                </FormGroup>
+                              return (
+                                <IngredientChip
+                                  key={normalizeText(ingredient)}
+                                  type="button"
+                                  $selected={selected}
+                                  onClick={() => toggleIngredient(ingredient)}
+                                >
+                                  {selected ? <CheckIcon /> : <PlusIcon />}
+                                  {formatCategory(ingredient)}
+                                </IngredientChip>
+                              );
+                            })}
+                          </div>
+                        ) : (
+                          <p className="no-ingredients">Todavía no hay ingredientes registrados en esta categoría. Podés agregarlos escribiendo en el campo.</p>
+                        )}
+                      </IngredientSuggestions>
+                    )}
+                  </FormGroup>
 
-                {/* INGREDIENTES */}
-
-                <FormGroup className="ingredients-group">
-                  <label htmlFor="ingredients">
-                    Ingredientes del producto
-                  </label>
-
-                  <Field
-                    id="ingredients"
-                    name="ingredients"
-                    type="text"
-                    data-capitalize-words="true"
-                    placeholder="Ej.: pollo, cebolla, morrón, condimentos"
-                  />
-
-                  <small>
-                    Separá los ingredientes con comas. En Nueva comanda se
-                    podrán quitar individualmente para cada porción.
-                  </small>
-
-                  {values.category.trim() && (
-                    <IngredientSuggestions>
-                      <IngredientSuggestionsTitle>
-                        <span>Ingredientes utilizados en esta categoría</span>
-
-                        <small>
-                          {suggestedIngredients.length} disponibles
-                        </small>
-                      </IngredientSuggestionsTitle>
-
-                      {suggestedIngredients.length > 0 ? (
-                        <div className="ingredient-chips">
-                          {suggestedIngredients.map((ingredient) => {
-                            const selected = currentIngredients.some(
-                              (item) =>
-                                normalizeText(item) ===
-                                normalizeText(ingredient),
-                            );
-
-                            return (
-                              <IngredientChip
-                                key={normalizeText(ingredient)}
-                                type="button"
-                                $selected={selected}
-                                onClick={() => toggleIngredient(ingredient)}
-                              >
-                                {selected ? <Check /> : <Plus />}
-
-                                {formatCategory(ingredient)}
-                              </IngredientChip>
-                            );
-                          })}
-                        </div>
-                      ) : (
-                        <p className="no-ingredients">
-                          Todavía no hay ingredientes registrados en esta
-                          categoría. Podés agregarlos escribiendo en el campo.
-                        </p>
-                      )}
-                    </IngredientSuggestions>
-                  )}
-
-                  <ErrorMessage name="ingredients" component={ErrorText} />
-                </FormGroup>
-
-                {/* GUARNICIONES */}
-
-                <FormGroup className="garnish-group">
-                  <label className="garnish-toggle" htmlFor="has_garnish">
-                    <Field
-                      id="has_garnish"
-                      type="checkbox"
-                      name="has_garnish"
-
-                      className="garnish-checkbox"
-                    />
-
-                    <span className="garnish-toggle-copy">
-                      <strong>Incluye guarnición sin costo</strong>
-
-                      <small>
-                        El cliente podrá elegir una opción al pedir este
-                        producto.
-                      </small>
-                    </span>
-                  </label>
-
-                  {values.has_garnish && (
-                    <div className="garnish-options">
-                      <label htmlFor="garnish_options">
-                        Opciones disponibles
-                      </label>
-
+                  <FormGroup className="garnish-group">
+                    <label className="garnish-toggle" htmlFor="has_garnish">
                       <Field
-                        id="garnish_options"
-                        name="garnish_options"
-                        type="text"
-                    data-capitalize-words="true"
-
-                        placeholder="Ej.: Papas fritas, ensalada"
+                        id="has_garnish"
+                        type="checkbox"
+                        name="has_garnish"
+                        className="garnish-checkbox"
                       />
+                      <span className="garnish-toggle-copy">
+                        <strong>Incluye guarnición sin costo</strong>
+                        <small>El cliente podrá elegir una opción al pedir este producto.</small>
+                      </span>
+                    </label>
 
-                      <small>Separá cada opción con una coma.</small>
-
-                      <ErrorMessage
-                        name="garnish_options"
-                        component={ErrorText}
-                      />
-                    </div>
-                  )}
-                </FormGroup>
+                    {values.has_garnish && (
+                      <div className="garnish-options">
+                        <label htmlFor="garnish_options">Opciones disponibles</label>
+                        <Field
+                          id="garnish_options"
+                          name="garnish_options"
+                          type="text"
+                          data-capitalize-words="true"
+                          placeholder="Ej.: Papas fritas, ensalada"
+                        />
+                        <small>Separá cada opción con una coma.</small>
+                      </div>
+                    )}
+                  </FormGroup>
+                </div>
               </div>
             </FormContainer>
           </Form>

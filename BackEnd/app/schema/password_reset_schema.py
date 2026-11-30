@@ -1,7 +1,5 @@
 from datetime import datetime
-
 from pydantic import BaseModel
-
 
 class PasswordResetCreate(BaseModel):
     user_id: str
@@ -10,15 +8,12 @@ class PasswordResetCreate(BaseModel):
     used: bool = False
     created_at: datetime
 
-
 class ForgotPasswordRequest(BaseModel):
     email: str
-
 
 class VerifyResetCodeRequest(BaseModel):
     email: str
     code: str
-
 
 class ResetPasswordRequest(BaseModel):
     email: str

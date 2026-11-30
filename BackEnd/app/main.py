@@ -1,106 +1,64 @@
 from contextlib import asynccontextmanager
 import asyncio
-
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-
-from app.api.routes import (
-    products,
-    orders,
-    cash_registers,
-    stock_movements,
-    cash_movements,
-    promotions,
-    users,
-    auth,
-    settings,
-    audit,
-    public_store,
-    store,
-    invoicing,
-)
-
+from app.api.routes import products, orders, cash_registers, stock_movements, cash_movements, promotions, users, auth, settings, audit, public_store, store, invoicing, media
 from app.utils.handlers import validation_exception_handler
 from app.middleware.cors import configure_cors
-
 from app.websocket.router import router as websocket_router
-
 from app.database.indexes import create_indexes
-from app.database.seed import (
-    create_initial_admin,
-    initialize_app_settings,
-)
-
+from app.database.seed import create_initial_admin, initialize_app_settings
 from app.services.settings_service import SettingsService
 from app.services.store_service import cleanup_expired_online_orders
-
 
 async def _online_order_retention_worker():
     while True:
         try:
             await cleanup_expired_online_orders()
         except Exception as exc:
-            print(f"Error en limpieza de pedidos online vencidos: {exc}")
+            pass
         await asyncio.sleep(5 * 60)
-
 
 async def _audit_retention_worker():
     while True:
         try:
             await SettingsService.cleanup_expired_audit_logs()
-
         except Exception as exc:
-            print(f"Error en limpieza de actividad vencida: {exc}")
-
+            pass
         await asyncio.sleep(60 * 60)
-
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-
-    # 1. Crear índices
     await create_indexes()
-
-    # 2. Crear usuario administrador inicial
     await create_initial_admin()
-
-    # 3. Inicializar configuraciones del sistema
     await initialize_app_settings()
-
-    # 4. Iniciar limpieza automática de auditoría
     cleanup_task = asyncio.create_task(_audit_retention_worker())
     online_cleanup_task = asyncio.create_task(_online_order_retention_worker())
-
-    print("Backend iniciado correctamente.")
-
+    pass
     yield
-
     cleanup_task.cancel()
     online_cleanup_task.cancel()
-
     for task in (cleanup_task, online_cleanup_task):
         try:
             await task
         except asyncio.CancelledError:
             pass
+app = FastAPI(title='Boutique de Sabores', description='API gestion', version='1.0.0', lifespan=lifespan)
 
+@app.middleware('http')
+async def security_headers(request: Request, call_next):
+    response = await call_next(request)
+    response.headers['X-Content-Type-Options'] = 'nosniff'
+    response.headers['X-Frame-Options'] = 'DENY'
+    response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
+    response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
+    response.headers['Cross-Origin-Resource-Policy'] = 'same-site'
+    if request.url.scheme == 'https':
+        response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
+    return response
 
-app = FastAPI(
-    title="Boutique de Sabores",
-    description="API gestion",
-    version="1.0.0",
-    lifespan=lifespan,
-)
-
-# Middleware HTTP centralizado.
 configure_cors(app)
-
-app.add_exception_handler(
-    RequestValidationError,
-    validation_exception_handler,
-)
-
-
+app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.include_router(products.router)
 app.include_router(orders.router)
 app.include_router(stock_movements.router)
@@ -114,11 +72,9 @@ app.include_router(audit.router)
 app.include_router(public_store.router)
 app.include_router(store.router)
 app.include_router(invoicing.router)
+app.include_router(media.router)
 app.include_router(websocket_router)
 
-
-@app.get("/")
+@app.get('/')
 def root():
-    return {
-        "message": "API Gestion BDS funcionando"
-    }
+    return {'message': 'API Gestion BDS funcionando'}

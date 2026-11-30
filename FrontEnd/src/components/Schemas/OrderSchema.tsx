@@ -1,5 +1,5 @@
 import * as Yup from "yup";
-import type { IOrder } from "../../interfaces/Order";
+import type { IOrder, OrderFormValues } from "../../interfaces/Order";
 
 export const OrderSchema = Yup.object({
   customer_name: Yup.string().optional(),
@@ -29,9 +29,7 @@ export const OrderSchema = Yup.object({
   extra_items: Yup.array()
     .of(
       Yup.object({
-        name: Yup.string()
-          .trim()
-          .required("El extra necesita una descripción"),
+        name: Yup.string().trim().required("El extra necesita una descripción"),
         price: Yup.number()
           .typeError("El precio del extra debe ser un número")
           .min(0, "El precio del extra no puede ser negativo")
@@ -76,8 +74,7 @@ export const OrderSchema = Yup.object({
   "La comanda debe tener al menos un producto, promoción o producto extra agregado",
   (order) => Boolean(order?.items?.length || order?.extra_items?.length),
 );
-
-export const getOrderInitialValues = (order: IOrder) => ({
+export const getOrderInitialValues = (order: IOrder): OrderFormValues => ({
   order_number: order.order_number ?? 1,
   customer_name: order.customer_name ?? "",
   observations: order.observations ?? "",
@@ -93,16 +90,31 @@ export const getOrderInitialValues = (order: IOrder) => ({
 
   method_payment: order.method_payment ?? "cash",
   status_payment: order.status_payment ?? "pending",
+
+  discount_type:
+    order.discount_type === "percent" || order.discount_type === "amount"
+      ? order.discount_type
+      : "",
+
+  discount_value: Number(order.discount_value ?? 0),
   delivery_time: order.delivery_time ?? "",
   status: order.status ?? true,
-  extra_items: (order.extra_items ?? []).map((extra) => ({
+
+  extra_items: (order.extra_items?.length
+    ? order.extra_items
+    : (order.items ?? [])
+        .filter((item) => item.item_type === "extra")
+        .map((item) => ({
+          name: item.name ?? "",
+          price: Number(item.unit_price ?? 0),
+          quantity: Number(item.quantity ?? 1),
+        }))
+  ).map((extra) => ({
     name: extra.name ?? "",
     price: Number(extra.price ?? 0),
     quantity: Number(extra.quantity ?? 1),
   })),
 
-  // Solo las órdenes históricas marcadas como pagadas reciben el fallback.
-  // Pendientes y parciales nunca deben interpretarse como totalmente abonadas.
   payments: (order.payments?.length
     ? order.payments
     : order.status_payment === "paid"

@@ -1,4 +1,4 @@
-import CardLoading from "../CardLoading/CardLoading.tsx";
+import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
 import {
   useEffect,
   useMemo,
@@ -7,9 +7,25 @@ import {
   type KeyboardEvent,
 } from "react";
 
-import { Check, CheckCircle, CaretRight, CaretLeft, Envelope, Lock, PaperPlaneTilt, ShieldCheck, User, UserGear, UserMinus, Plus, Users } from "@phosphor-icons/react";
+import {
+  CheckIcon,
+  CheckCircleIcon,
+  CaretRightIcon,
+  CaretLeftIcon,
+  EnvelopeIcon,
+  LockIcon,
+  PaperPlaneTiltIcon,
+  ShieldCheckIcon,
+  UserIcon,
+  UserGearIcon,
+  UserMinusIcon,
+  PlusIcon,
+  UsersIcon
+} from "@phosphor-icons/react";
 
-import { UserPlus } from "@phosphor-icons/react";
+import {
+  UserPlusIcon
+} from "@phosphor-icons/react";
 
 import {
   getUsersAPI,
@@ -27,8 +43,12 @@ import {
 
 import { getAxiosErrorMessage } from "../Utils/ErrorAxios.tsx";
 
-import { Eye } from "@phosphor-icons/react";
-import { EyeSlash } from "@phosphor-icons/react";
+import {
+  EyeIcon
+} from "@phosphor-icons/react";
+import {
+  EyeSlashIcon
+} from "@phosphor-icons/react";
 
 import {
   ManageUserPage,
@@ -164,8 +184,8 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
   const editorPanelRef = useRef<HTMLElement>(null);
 
   const scrollToUserEditor = (_editor: "create" | "edit") => {
-    // En desktop el editor tiene scroll propio; en tablet/mobile
-    // se desplaza la página para mostrar el editor completo.
+                                                                 
+                                                             
     window.requestAnimationFrame(() => {
       window.requestAnimationFrame(() => {
         const editor = editorPanelRef.current;
@@ -203,11 +223,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     });
   };
 
-  /*
-   * ---------------------------------------------------------
-   * RESTAURAR USUARIO SELECCIONADO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                                   
+                                                              
+     
 
   const saveSelectedUser = (user: SystemUser) => {
     localStorage.setItem(
@@ -223,11 +243,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     localStorage.removeItem(SELECTED_USER_STORAGE_KEY);
   };
 
-  /*
-   * ---------------------------------------------------------
-   * RESET SECURITY
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                   
+                                                              
+     
 
   const resetSecurity = () => {
     setCode("");
@@ -301,11 +321,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * CONSULTAR ESTADO DE RECUPERACIÓN
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                                     
+                                                              
+     
 
   const loadResetStatus = async (userEmail: string) => {
     if (!userEmail.trim()) {
@@ -332,11 +352,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * CARGAR USUARIOS
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                    
+                                                              
+     
 
   const loadUsers = async () => {
     try {
@@ -347,10 +367,10 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
 
       setUsers(data);
 
-      /*
-       * Intentamos restaurar el usuario seleccionado
-       * antes de recargar la página.
-       */
+        
+                                                     
+                                     
+         
 
       const storedUser = localStorage.getItem(SELECTED_USER_STORAGE_KEY);
 
@@ -411,11 +431,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * MODAL
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+          
+                                                              
+     
 
   useEffect(() => {
     if (!forceCredentialUpdate) {
@@ -439,11 +459,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     };
   }, []);
 
-  /*
-   * ---------------------------------------------------------
-   * FILTROS
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+            
+                                                              
+     
 
   const filteredUsers = useMemo(() => {
     if (statusFilter === "active") {
@@ -457,11 +477,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     return users;
   }, [users, statusFilter]);
 
-  /*
-   * ---------------------------------------------------------
-   * CREAR USUARIO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                  
+                                                              
+     
 
   const handleCreateUser = () => {
     setSelectedUser(null);
@@ -483,11 +503,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     scrollToUserEditor("create");
   };
 
-  /*
-   * ---------------------------------------------------------
-   * USUARIO CREADO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                   
+                                                              
+     
 
   const handleUserCreated = (newUser: SystemUser) => {
     setUsers((currentUsers) => [...currentUsers, newUser]);
@@ -515,11 +535,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }, 3500);
   };
 
-  /*
-   * ---------------------------------------------------------
-   * SELECCIONAR USUARIO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                        
+                                                              
+     
 
   const handleSelectUser = async (user: SystemUser) => {
     setIsCreatingUser(false);
@@ -538,16 +558,16 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
 
     saveSelectedUser(user);
 
-    // Desplaza inmediatamente; no depende de que la consulta de seguridad termine.
+                                                                                   
     scrollToUserEditor("edit");
     await loadResetStatus(user.email);
   };
 
-  /*
-   * ---------------------------------------------------------
-   * CANCELAR
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+             
+                                                              
+     
 
   const handleCancelEdit = () => {
     setSelectedUser(null);
@@ -641,11 +661,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * ENVIAR CÓDIGO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                  
+                                                              
+     
 
   const handleSendCode = async () => {
     if (!email.trim()) {
@@ -685,11 +705,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * VERIFICAR CÓDIGO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                     
+                                                              
+     
 
   const handleVerifyCode = async () => {
     if (!email.trim()) {
@@ -728,11 +748,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * INPUT DEL CÓDIGO
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                     
+                                                              
+     
 
   const handleCodeChange = (index: number, value: string) => {
     const digits = value.replace(/\D/g, "");
@@ -773,11 +793,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * CAMBIAR CONTRASEÑA
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                       
+                                                              
+     
 
   const handleChangePassword = async () => {
     if (securityStep !== "verified") {
@@ -838,11 +858,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     }
   };
 
-  /*
-   * ---------------------------------------------------------
-   * ESTADOS VISUALES
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+                     
+                                                              
+     
 
   const isSending = securityStep === "sending";
 
@@ -855,11 +875,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
   const codeVerified =
     securityStep === "verified" || securityStep === "changing";
 
-  /*
-   * ---------------------------------------------------------
-   * RENDER
-   * ---------------------------------------------------------
-   */
+    
+                                                              
+           
+                                                              
+     
 
   if (forceCredentialUpdate) {
     return <InitialAdminCredentials />;
@@ -869,14 +889,14 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
     <ManageUserPage>
 
           {loading ? (
-            <CardLoading icon={<Users />} text="Cargando usuarios..." />
+            <ProcessingOverlay title="Cargando usuarios" message="Estamos obteniendo los usuarios del sistema." />
           ) : (
             <>
               {error && <ErrorMessage>{error}</ErrorMessage>}
 
               {success && (
                 <SuccessMessage>
-                  <CheckCircle />
+                  <CheckCircleIcon />
 
                   <span>{success}</span>
                 </SuccessMessage>
@@ -900,7 +920,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                         aria-label="Crear usuario"
                         title="Crear usuario"
                       >
-                        <UserPlus />
+                        <UserPlusIcon />
                         <span>Crear usuario</span>
                       </CreateUserButton>
                     </UsersPanelActions>
@@ -947,7 +967,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                           onClick={() => void handleSelectUser(user)}
                         >
                           <UserAvatar $active={user.status}>
-                            {user.status ? <User /> : <UserMinus />}
+                            {user.status ? <UserIcon /> : <UserMinusIcon />}
                           </UserAvatar>
 
                           <UserMain>
@@ -970,10 +990,10 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
 
                           {selectedUser?.id === user.id ? (
                             <SelectedIndicator>
-                              <Check />
+                              <CheckIcon />
                             </SelectedIndicator>
                           ) : (
-                            <CaretRight />
+                            <CaretRightIcon />
                           )}
                         </UserRow>
                       ))
@@ -982,11 +1002,11 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                 </UsersPanel>
 
                 {isCreatingUser ? (
-                  /*
-                   * -------------------------------------------------
-                   * NUEVO USUARIO
-                   * -------------------------------------------------
-                   */
+                    
+                                                                      
+                                  
+                                                                      
+                     
 
                   <EditorPanel
                     ref={editorPanelRef}
@@ -1003,7 +1023,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                     <EditorHeader>
                       <EditorUser>
                         <EditorAvatar $active>
-                          <UserPlus />
+                          <UserPlusIcon />
                         </EditorAvatar>
 
                         <EditorUserInfo>
@@ -1019,7 +1039,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                       <Section>
                         <SectionHeader>
                           <SectionIcon>
-                            <User />
+                            <UserIcon />
                           </SectionIcon>
 
                           <div>
@@ -1041,23 +1061,23 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
 
                     <EditorFooter>
                       <CancelButton type="button" onClick={handleCancelEdit}>
-                        {isMobile ? <CaretLeft /> : ""}
+                        {isMobile ? <CaretLeftIcon /> : ""}
 
                         {isMobile ? "Volver" : "Cancelar"}
                       </CancelButton>
 
                       <SaveButton type="submit" form="create-user-form">
-                        <CheckCircle />
+                        <CheckCircleIcon />
                         Crear usuario
                       </SaveButton>
                     </EditorFooter>
                   </EditorPanel>
                 ) : selectedUser ? (
-                  /*
-                   * -------------------------------------------------
-                   * EDITAR USUARIO
-                   * -------------------------------------------------
-                   */
+                    
+                                                                      
+                                   
+                                                                      
+                     
 
                   <EditorPanel
                     ref={editorPanelRef}
@@ -1074,7 +1094,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                     <EditorHeader>
                       <EditorUser>
                         <EditorAvatar $active={status}>
-                          {status ? <UserGear /> : <UserMinus />}
+                          {status ? <UserGearIcon /> : <UserMinusIcon />}
                         </EditorAvatar>
 
                         <EditorUserInfo>
@@ -1091,7 +1111,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                       <Section>
                         <SectionHeader>
                           <SectionIcon>
-                            <User />
+                            <UserIcon />
                           </SectionIcon>
 
                           <div>
@@ -1145,7 +1165,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                       <Section>
                         <SectionHeader>
                           <SectionIcon $security>
-                            <ShieldCheck />
+                            <ShieldCheckIcon />
                           </SectionIcon>
 
                           <div>
@@ -1161,7 +1181,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                         <SecurityCard>
                           <SecurityHeader>
                             <SecurityIcon>
-                              <Lock />
+                              <LockIcon />
                             </SecurityIcon>
 
                             <SecurityText>
@@ -1189,7 +1209,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                 >
                                   <SecurityStepNumber>
                                     {codeSent || codeVerified ? (
-                                      <Check />
+                                      <CheckIcon />
                                     ) : (
                                       "1"
                                     )}
@@ -1203,7 +1223,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                   $completed={codeVerified}
                                 >
                                   <SecurityStepNumber>
-                                    {codeVerified ? <Check /> : "2"}
+                                    {codeVerified ? <CheckIcon /> : "2"}
                                   </SecurityStepNumber>
 
                                   <SecurityStepText>Verificar</SecurityStepText>
@@ -1227,7 +1247,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                   onClick={() => void handleSendCode()}
                                   disabled={isSending}
                                 >
-                                  <PaperPlaneTilt />
+                                  <PaperPlaneTiltIcon />
 
                                   <span>
                                     {isSending
@@ -1235,7 +1255,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                       : "Enviar código de verificación"}
                                   </span>
 
-                                  {!isSending && <CaretRight />}
+                                  {!isSending && <CaretRightIcon />}
                                 </SendCodeButton>
                               )}
 
@@ -1251,7 +1271,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                     </div>
 
                                     <CodeStatus>
-                                      <Envelope />
+                                      <EnvelopeIcon />
                                       Enviado
                                     </CodeStatus>
                                   </CodeHeader>
@@ -1291,7 +1311,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                     onClick={() => void handleVerifyCode()}
                                     disabled={isVerifying || code.length !== 6}
                                   >
-                                    <CheckCircle />
+                                    <CheckCircleIcon />
 
                                     {isVerifying
                                       ? "Verificando..."
@@ -1303,7 +1323,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                     onClick={() => void handleSendCode()}
                                     disabled={isSending}
                                   >
-                                    <PaperPlaneTilt />
+                                    <PaperPlaneTiltIcon />
                                     Reenviar código
                                   </ResendButton>
                                 </CodeArea>
@@ -1312,7 +1332,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                               {codeVerified && (
                                 <>
                                   <SecuritySuccess>
-                                    <CheckCircle />
+                                    <CheckCircleIcon />
 
                                     <div>
                                       <strong>Identidad verificada</strong>
@@ -1339,13 +1359,13 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                         />
 
                                         {showPassword ? (
-                                          <Eye
+                                          <EyeIcon
                                             onClick={() =>
                                               setShowPassword(false)
                                             }
                                           />
                                         ) : (
-                                          <EyeSlash
+                                          <EyeSlashIcon
                                             onClick={() =>
                                               setShowPassword(true)
                                             }
@@ -1356,7 +1376,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
 
                                     <PasswordState>
                                       <PasswordStateIcon>
-                                        <Lock />
+                                        <LockIcon />
                                       </PasswordStateIcon>
 
                                       <PasswordStateText>
@@ -1377,7 +1397,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                                         isChanging || password.length < 6
                                       }
                                     >
-                                      <CheckCircle />
+                                      <CheckCircleIcon />
 
                                       {isChanging
                                         ? "Actualizando..."
@@ -1394,7 +1414,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                       <Section>
                         <SectionHeader>
                           <SectionIcon>
-                            {status ? <CheckCircle /> : <UserMinus />}
+                            {status ? <CheckCircleIcon /> : <UserMinusIcon />}
                           </SectionIcon>
 
                           <div>
@@ -1412,7 +1432,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                           onClick={() => setStatus((current) => !current)}
                         >
                           <StatusIcon $active={status}>
-                            {status ? <CheckCircle /> : <UserMinus />}
+                            {status ? <CheckCircleIcon /> : <UserMinusIcon />}
                           </StatusIcon>
 
                           <StatusContent>
@@ -1428,7 +1448,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                           </StatusContent>
 
                           <StatusArrow>
-                            <CaretRight />
+                            <CaretRightIcon />
                           </StatusArrow>
                         </StatusCard>
                       </Section>
@@ -1440,7 +1460,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                         onClick={handleCancelEdit}
                         disabled={saving}
                       >
-                        {isMobile ? <CaretLeft /> : ""}
+                        {isMobile ? <CaretLeftIcon /> : ""}
 
                         {isMobile ? "Volver" : "Cancelar"}
                       </CancelButton>
@@ -1450,18 +1470,18 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                         onClick={() => void handleSave()}
                         disabled={saving}
                       >
-                        <CheckCircle />
+                        <CheckCircleIcon />
 
                         {saving ? "Guardando..." : "Guardar cambios"}
                       </SaveButton>
                     </EditorFooter>
                   </EditorPanel>
                 ) : (
-                  /*
-                   * -------------------------------------------------
-                   * SIN USUARIO SELECCIONADO
-                   * -------------------------------------------------
-                   */
+                    
+                                                                      
+                                             
+                                                                      
+                     
 
                   <EditorPanel
                     ref={editorPanelRef}
@@ -1470,7 +1490,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                   >
                     <EmptyState>
                       <div>
-                        <UserGear />
+                        <UserGearIcon />
                       </div>
 
                       <strong>Seleccioná un usuario</strong>
@@ -1481,7 +1501,7 @@ const ManageUser = ({ forceCredentialUpdate = false }: ManageUserProps) => {
                       </span>
 
                       <button type="button" onClick={handleCreateUser}>
-                        <Plus />
+                        <PlusIcon />
                         Crear nuevo usuario
                       </button>
                     </EmptyState>

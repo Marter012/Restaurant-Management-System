@@ -1,8 +1,8 @@
 import { api } from "./api.ts";
 
-// ==============================
-// TIPOS
-// ==============================
+                                 
+        
+                                 
 
 export interface GeneralSettings {
   allow_out_of_stock: boolean;
@@ -28,14 +28,15 @@ export interface IngredientAvailabilityResponse {
   unavailable: boolean;
 }
 
-// ==============================
-// CONFIGURACIÓN DEL ESTABLECIMIENTO
-// ==============================
+                                 
+                                    
+                                 
 
 export interface EstablishmentSettings {
   name: string;
   phone_number?: string;
   logo?: string | null;
+  logo_public_id?: string | null;
 }
 
 export interface CommercialSettings {
@@ -63,18 +64,18 @@ export interface AuditRetentionUpdateResponse {
   message: string;
 }
 
-// ==============================
-// OBTENER CONFIGURACIÓN GENERAL
-// ==============================
+                                 
+                                
+                                 
 
 export const getSettingsAPI = async (): Promise<GeneralSettings> => {
   const response = await api.get("/settings/");
   return response.data;
 };
 
-// ==============================
-// ACTUALIZAR CONFIGURACIÓN GENERAL
-// ==============================
+                                 
+                                   
+                                 
 
 export const updateSettingsAPI = async (
   data: Partial<GeneralSettings>,
@@ -83,9 +84,9 @@ export const updateSettingsAPI = async (
   return response.data;
 };
 
-// ==============================
-// OBTENER AUDITORÍA
-// ==============================
+                                 
+                    
+                                 
 
 export const getAuditAPI = async (): Promise<AuditEntry[]> => {
   const response = await api.get("/audit/");
@@ -93,9 +94,9 @@ export const getAuditAPI = async (): Promise<AuditEntry[]> => {
   return Array.isArray(response.data) ? response.data : [];
 };
 
-// ==============================
-// OBTENER INGREDIENTES NO DISPONIBLES
-// ==============================
+                                 
+                                      
+                                 
 
 export const getUnavailableIngredientsAPI = async (): Promise<
   UnavailableIngredient[]
@@ -105,9 +106,9 @@ export const getUnavailableIngredientsAPI = async (): Promise<
   return Array.isArray(response.data) ? response.data : [];
 };
 
-// ==============================
-// ACTUALIZAR DISPONIBILIDAD DE INGREDIENTE
-// ==============================
+                                 
+                                           
+                                 
 
 export const updateIngredientAvailabilityAPI = async (
   ingredient: string,
@@ -121,9 +122,9 @@ export const updateIngredientAvailabilityAPI = async (
   return response.data;
 };
 
-// ==============================
-// OBTENER CONFIGURACIÓN DEL ESTABLECIMIENTO
-// ==============================
+                                 
+                                            
+                                 
 
 export const getEstablishmentAPI =
   async (): Promise<EstablishmentSettings> => {
@@ -133,12 +134,13 @@ export const getEstablishmentAPI =
       name: String(response.data?.name ?? "Boutique de Sabores"),
       phone_number: String(response.data?.phone_number ?? ""),
       logo: response.data?.logo ?? null,
+      logo_public_id: response.data?.logo_public_id ?? null,
     };
   };
 
-// ==============================
-// ACTUALIZAR CONFIGURACIÓN DEL ESTABLECIMIENTO
-// ==============================
+                                 
+                                               
+                                 
 
 export const updateEstablishmentAPI = async (
   data: EstablishmentSettings,
@@ -149,12 +151,13 @@ export const updateEstablishmentAPI = async (
     name: String(response.data?.name ?? data.name),
     phone_number: String(response.data?.phone_number ?? data.phone_number ?? ""),
     logo: response.data?.logo ?? data.logo ?? null,
+    logo_public_id: response.data?.logo_public_id ?? data.logo_public_id ?? null,
   };
 };
 
-// ==============================
-// OBTENER CONFIGURACIÓN COMERCIAL
-// ==============================
+                                 
+                                  
+                                 
 
 export const getCommercialSettingsAPI =
   async (): Promise<CommercialSettings> => {
@@ -162,9 +165,9 @@ export const getCommercialSettingsAPI =
     return response.data;
   };
 
-// ==============================
-// ACTUALIZAR CONFIGURACIÓN COMERCIAL
-// ==============================
+                                 
+                                     
+                                 
 
 export const updateCommercialSettingsAPI = async (
   data: CommercialSettings,
@@ -173,9 +176,9 @@ export const updateCommercialSettingsAPI = async (
   return response.data;
 };
 
-// ==============================
-// OBTENER CONFIGURACIÓN DE RETENCIÓN DE AUDITORÍA
-// ==============================
+                                 
+                                                  
+                                 
 
 export const getAuditRetentionAPI =
   async (): Promise<AuditRetentionSettings> => {
@@ -183,9 +186,9 @@ export const getAuditRetentionAPI =
     return response.data;
   };
 
-// ==============================
-// PREVISUALIZAR ELIMINACIÓN DE AUDITORÍA
-// ==============================
+                                 
+                                         
+                                 
 
 export const previewAuditRetentionAPI = async (
   retention_days: number,
@@ -197,9 +200,9 @@ export const previewAuditRetentionAPI = async (
   return response.data;
 };
 
-// ==============================
-// ACTUALIZAR RETENCIÓN DE AUDITORÍA
-// ==============================
+                                 
+                                    
+                                 
 
 export const updateAuditRetentionAPI = async (
   retention_days: number,

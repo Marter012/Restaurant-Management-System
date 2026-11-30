@@ -1,6 +1,13 @@
 import { Formik, Form, Field, ErrorMessage } from "formik";
 
-import { Package, Stack, ArrowsLeftRight, PlusCircle, MinusCircle, ClipboardText } from "@phosphor-icons/react";
+import {
+  PackageIcon,
+  StackIcon,
+  ArrowsLeftRightIcon,
+  PlusCircleIcon,
+  MinusCircleIcon,
+  ClipboardTextIcon
+} from "@phosphor-icons/react";
 
 import { useDispatch } from "react-redux";
 
@@ -36,6 +43,7 @@ import {
   ErrorText,
 } from "./StockFormStyles.ts";
 import { useAlert } from "../../context/AlertContext.tsx";
+import { getProductImage, getProductFallbackImage } from "../../Utils/productImage.ts";
 
 const StockForm = ({ product, onSuccess }: StockFormProps) => {
   const dispatch = useDispatch<AppDispatch>();
@@ -92,10 +100,10 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
           <StockFormContainer>
             <StockInfo>
               <StockProductImage
-                src={product.image || "/images/Products.png"}
+                src={getProductImage(product.image, product.category)}
                 alt={product.name}
                 onError={(event) => {
-                  event.currentTarget.src = "/images/Products.png";
+                  event.currentTarget.src = getProductFallbackImage(product.category);
                 }}
               />
 
@@ -112,7 +120,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
                   </StockCurrentQuantity>
                 </StockProductInformation>
 
-                <Package className="stock-info-icon" />
+                <PackageIcon className="stock-info-icon" />
               </StockProductHeader>
             </StockInfo>
 
@@ -120,7 +128,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
               <StockFormGrid>
                 <FormGroup>
                   <label htmlFor="quantity">
-                    <Stack />
+                    <StackIcon />
                     Cantidad
                   </label>
 
@@ -140,7 +148,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
 
                 <FormGroup>
                   <label>
-                    <ArrowsLeftRight />
+                    <ArrowsLeftRightIcon />
                     Tipo de movimiento
                   </label>
 
@@ -154,7 +162,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
                       }
                     >
                       <MovementIcon>
-                        <PlusCircle />
+                        <PlusCircleIcon />
                       </MovementIcon>
 
                       Ingreso
@@ -169,7 +177,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
                       }
                     >
                       <MovementIcon>
-                        <MinusCircle />
+                        <MinusCircleIcon />
                       </MovementIcon>
 
                       Egreso
@@ -185,7 +193,7 @@ const StockForm = ({ product, onSuccess }: StockFormProps) => {
 
               <FormGroup>
                 <label htmlFor="description">
-                  <ClipboardText />
+                  <ClipboardTextIcon />
                   Descripción
                 </label>
 

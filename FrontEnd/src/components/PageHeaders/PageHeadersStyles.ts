@@ -1,8 +1,8 @@
 import styled from "styled-components";
 
-/* =====================================================
-   PAGE HEADER
-===================================================== */
+                                                        
+              
+                                                        
 
 export const PageHeaderContainer = styled.header`
   position: relative;
@@ -31,9 +31,9 @@ export const PageHeaderContainer = styled.header`
   }
 `;
 
-/* =====================================================
-   TITLE
-===================================================== */
+                                                        
+        
+                                                        
 
 export const TitleContainer = styled.div`
   display: flex;
@@ -80,9 +80,9 @@ export const TitleContainer = styled.div`
     }
   }
 `;
-/* =====================================================
-   CASH STATUS
-===================================================== */
+                                                        
+              
+                                                        
 
 export const CashStatusHeaderSlot = styled.div`
   display: flex;
@@ -104,15 +104,13 @@ export const CashStatusHeaderSlot = styled.div`
   }
 
   @media (max-width: 620px) {
-    flex: 1 1 0;
-    display: flex;
-    min-width: 0;
+    display: none;
   }
 `;
 
-/* =====================================================
-   USER PROFILE
-===================================================== */
+                                                        
+               
+                                                        
 
 export const ProfileContainer = styled.div`
   position: relative;
@@ -128,6 +126,10 @@ export const ProfileContainer = styled.div`
 
   @media (max-width: 750px) {
     flex-shrink: 1;
+  }
+
+  @media (max-width : 620px) {
+    display: none;
   }
 `;
 export const ProfileButton = styled.button`
@@ -156,7 +158,7 @@ export const ProfileButton = styled.button`
   &:hover {
     border-color: var(--color-border-strong);
     background: var(--color-surface-hover);
-    box-shadow: var(--shadow-sm);
+    box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
 
   &:focus-visible {
@@ -240,9 +242,9 @@ export const ProfileArrow = styled.span<{ $isOpen: boolean }>`
   transition: transform var(--transition-normal);
 `;
 
-/* =====================================================
-   PROFILE DROPDOWN
-===================================================== */
+                                                        
+                   
+                                                        
 
 export const ProfileDropdown = styled.div`
   position: absolute;
@@ -257,7 +259,7 @@ export const ProfileDropdown = styled.div`
   border-radius: var(--radius-md);
 
   background: var(--color-surface);
-  box-shadow: var(--shadow-lg);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
   animation: dropdownAppear var(--transition-normal) both;
 
@@ -290,7 +292,7 @@ export const DropdownButton = styled.button`
   border: 0;
   border-radius: var(--radius-sm);
 
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: var(--color-danger);
 
   font-size: var(--font-size-sm);
@@ -315,9 +317,9 @@ export const DropdownButton = styled.button`
   }
 `;
 
-/* =====================================================
-   HEADER ACTIONS / TABS
-===================================================== */
+                                                        
+                        
+                                                        
 
 export const Actions = styled.div`
   display: flex;
@@ -356,9 +358,9 @@ export const Actions = styled.div`
   }
 `;
 
-/* =====================================================
-   TABS
-===================================================== */
+                                                        
+       
+                                                        
 
 export const Tab = styled.button`
   display: flex;
@@ -369,10 +371,10 @@ export const Tab = styled.button`
   min-height: 40px;
   padding: 9px 16px;
 
-  border: 1px solid transparent;
+  border: 1px solid rgb(from var(--color-surface) r g b / 0);
   border-radius: var(--radius-sm);
 
-  background: transparent;
+  background: rgb(from var(--color-surface) r g b / 0);
   color: var(--color-text-secondary);
 
   font-size: var(--font-size-sm);

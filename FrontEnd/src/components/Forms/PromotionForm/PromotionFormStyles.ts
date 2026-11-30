@@ -98,7 +98,7 @@ export const FormGroup = styled.div`
 
     &:focus {
       border-color: var(--color-accent);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 8%, transparent);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 8%, rgb(from var(--color-surface) r g b / 0));
     }
 
     &::placeholder {
@@ -191,6 +191,45 @@ export const PromotionImageUpload = styled.label`
   &:hover {
     opacity: 0.9;
     transform: translateY(-1px);
+  }
+`;
+
+
+
+export const PromotionSelectedFile = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: 0.72rem;
+
+  span {
+    flex: 0 0 auto;
+    font-weight: 700;
+  }
+
+  strong {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    color: var(--color-text);
+    font-size: 0.74rem;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 480px) {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
   }
 `;
 
@@ -293,7 +332,7 @@ export const PromotionItem = styled.section`
 
   &:hover {
     border-color: var(--color-accent);
-    box-shadow: 0 3px 12px color-mix(in srgb, var(--color-text) 5%, transparent);
+    box-shadow: 0 3px 12px color-mix(in srgb, var(--color-text) 5%, rgb(from var(--color-surface) r g b / 0));
   }
 `;
 
@@ -535,7 +574,7 @@ export const ProductSelection = styled.div`
   overflow-y: auto;
   padding: 2px;
   scrollbar-width: thin;
-  scrollbar-color: var(--color-accent) transparent;
+  scrollbar-color: var(--color-accent) rgb(from var(--color-surface) r g b / 0);
 
   &::-webkit-scrollbar {
     width: 5px;

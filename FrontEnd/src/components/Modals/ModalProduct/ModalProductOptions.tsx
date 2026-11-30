@@ -1,4 +1,14 @@
-import { CheckCircle, WarningCircle, ForkKnife, Tag, Package, GridFour, Image, Hand, AlignLeft } from "@phosphor-icons/react";
+import {
+  CheckCircleIcon,
+  WarningCircleIcon,
+  ForkKnifeIcon,
+  TagIcon,
+  PackageIcon,
+  GridFourIcon,
+  ImageIcon,
+  HandIcon,
+  AlignLeftIcon
+} from "@phosphor-icons/react";
 
 import {
   ProductOptionsContainer,
@@ -26,6 +36,7 @@ import {
   ProductDescriptionCard,
 } from "./ModalProductStyles.ts";
 import type { Product } from "../../../interfaces/Product.ts";
+import { getProductImage, getProductFallbackImage } from "../../Utils/productImage.ts";
 
 interface ModalProductOptionsProps {
   product: Product;
@@ -78,15 +89,15 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
       <ProductMain>
         <ProductImageWrapper>
           <ProductImage
-            src={product.image || "/images/Products.png"}
+            src={getProductImage(product.image, product.category)}
             alt={product.name}
             onError={(event) => {
-              event.currentTarget.src = "/images/Products.png";
+              event.currentTarget.src = getProductFallbackImage(product.category);
             }}
           />
 
           <ProductImageOverlay aria-hidden="true">
-            <Image />
+            <ImageIcon />
           </ProductImageOverlay>
         </ProductImageWrapper>
 
@@ -95,12 +106,12 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
           <ProductBadges>
             <ProductBadge variant="category">
-              <ForkKnife />
+              <ForkKnifeIcon />
               <span>{product.category || "Sin categoría"}</span>
             </ProductBadge>
 
             <ProductBadge variant={product.status ? "active" : "inactive"}>
-              <CheckCircle />
+              <CheckCircleIcon />
               <span>{product.status ? "Activo" : "Inactivo"}</span>
             </ProductBadge>
           </ProductBadges>
@@ -114,7 +125,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
           <ProductMetrics>
             <ProductMetric>
               <MetricIcon>
-                <Tag />
+                <TagIcon />
               </MetricIcon>
 
               <MetricInformation>
@@ -127,7 +138,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
             <ProductMetric>
               <MetricIcon>
-                <Package />
+                <PackageIcon />
               </MetricIcon>
 
               <MetricInformation>
@@ -141,7 +152,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
             <ProductMetric>
               <MetricIcon>
-                <WarningCircle />
+                <WarningCircleIcon />
               </MetricIcon>
 
               <MetricInformation>
@@ -154,7 +165,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
             <ProductMetric>
               <MetricIcon>
-                <GridFour />
+                <GridFourIcon />
               </MetricIcon>
 
               <MetricInformation>
@@ -169,7 +180,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
       <ProductDetailsGrid>
         <ProductDetailCard>
           <ProductDetailHeader>
-            <ForkKnife />
+            <ForkKnifeIcon />
             <h3>Ingredientes</h3>
           </ProductDetailHeader>
 
@@ -190,7 +201,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
         <ProductDetailCard>
           <ProductDetailHeader>
-            <Hand />
+            <HandIcon />
             <h3>Guarniciones sin costo</h3>
           </ProductDetailHeader>
 
@@ -211,7 +222,7 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
 
         <ProductDescriptionCard>
           <ProductDetailHeader>
-            <AlignLeft />
+            <AlignLeftIcon />
             <h3>Descripción</h3>
           </ProductDetailHeader>
 

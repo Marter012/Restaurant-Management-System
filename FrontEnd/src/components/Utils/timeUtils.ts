@@ -3,10 +3,10 @@ export const normalizeTimeInput = (value: string): string => {
 
   if (!digits) return "";
 
-  // Si ingresan más de cuatro números, conserva los últimos cuatro.
+                                                                    
   digits = digits.slice(-4);
 
-  // Controla las horas completas: 00 a 23.
+                                           
   if (digits.length >= 2) {
     const hours = Number(digits.slice(0, 2));
 
@@ -15,7 +15,7 @@ export const normalizeTimeInput = (value: string): string => {
     }
   }
 
-  // Controla los minutos completos: 00 a 59.
+                                             
   if (digits.length >= 4) {
     const minutes = Number(digits.slice(2, 4));
 

@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Minus, Plus } from "../../utils/icons.ts";
+import {
+  MinusIcon,
+  PlusIcon
+} from "../../utils/icons.ts";
 import type { StoreProduct } from "../../types/store.ts";
 import { money } from "../../utils/money.ts";
 import { productImage, categoryImage } from "../../utils/images.ts";
@@ -21,7 +24,7 @@ import {
   QuantityControl,
   QuantityButton,
   QuantityValue,
-} from "./ProductCard.styles.ts";
+} from "./ProductCardStyles.ts";
 import placeholderImage from "../../assets/product-placeholder.svg";
 
 interface Props {
@@ -86,7 +89,7 @@ export const ProductCard = ({
               onClick={onDecrement}
               aria-label={`Quitar una unidad de ${product.name}`}
             >
-              <Minus />
+              <MinusIcon />
             </QuantityButton>
             <QuantityValue aria-live="polite">{quantity}</QuantityValue>
             <QuantityButton
@@ -94,12 +97,12 @@ export const ProductCard = ({
               onClick={onIncrement}
               aria-label={`Agregar otra unidad de ${product.name}`}
             >
-              <Plus />
+              <PlusIcon />
             </QuantityButton>
           </QuantityControl>
         ) : (
           <AddButton type="button" onClick={onSelect}>
-            <Plus />
+            <PlusIcon />
             <span>Elegir producto</span>
           </AddButton>
         )}

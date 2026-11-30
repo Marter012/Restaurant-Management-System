@@ -8,7 +8,7 @@ name: Yup.string()
 .required("El nombre es obligatorio")
 .min(2, "El nombre debe tener al menos 2 caracteres"),
 
-// La descripción se genera automáticamente al guardar.
+                                                       
 description: Yup.string().optional(),
 
 price: Yup.number()
@@ -47,6 +47,7 @@ name: Yup.string()
 export const getPromotionInitialValues = (promotion?: PromotionFormValues) => ({
 name: promotion?.name ?? "",
   image: promotion?.image ?? "",
+  image_public_id: promotion?.image_public_id ?? null,
 description: promotion?.description ?? "",
 price: promotion?.price ?? 0,
 status: promotion?.status ?? true,

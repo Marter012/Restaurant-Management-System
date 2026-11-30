@@ -1,8 +1,10 @@
-import { ForkKnife } from "../../utils/icons.ts";
+import {
+  ForkKnifeIcon
+} from "../../utils/icons.ts";
 import type { StoreInfo } from "../../types/store.ts";
 import { Page } from "../../styles/AppStyles.ts";
-import { BrandMark } from "../StoreHeader/StoreHeader.styles.ts";
-import { ClosedScreen, RetryButton } from "./ClosedStoreScreen.styles.ts";
+import { BrandMark } from "../StoreHeader/StoreHeaderStyles.ts";
+import { ClosedScreen, RetryButton } from "./ClosedStoreScreenStyles.ts";
 interface Props {
   store: StoreInfo | null;
   error?: string;
@@ -13,7 +15,7 @@ export const ClosedStoreScreen = ({ store, error, onRetry }: Props) => (
     <ClosedScreen>
       {!error && (
         <BrandMark>
-          <ForkKnife />
+          <ForkKnifeIcon />
         </BrandMark>
       )}
       <strong>{error ? "No pudimos cargar la tienda" : store?.name}</strong>
