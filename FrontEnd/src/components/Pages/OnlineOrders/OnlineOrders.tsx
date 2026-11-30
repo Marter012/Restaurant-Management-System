@@ -7,7 +7,12 @@ import {
   MagnifyingGlassIcon,
   ShoppingBagIcon
 } from "@phosphor-icons/react";
-import { api } from "../../../services/api.ts";
+import {
+  getOnlineOrdersAPI,
+  refundOnlineOrderAPI,
+  retryOnlineOrderConversionAPI,
+  updateOnlineOrderAPI,
+} from "../../../services/onlineOrderService.ts";
 import { ContainerPage } from "../PageStyles.ts";
 import PageHeader from "../../../components/PageHeaders/PageHeaders.tsx";
 import {
@@ -71,7 +76,7 @@ export default function OnlineOrders() {
   const load = useCallback(async () => {
     setLoading(true);
     try {
-      const { data } = await api.get("/online-orders");
+      const data = await getOnlineOrdersAPI<OnlineOrder[]>();
       setOrders(Array.isArray(data) ? data : []);
       setError("");
     } catch {
@@ -120,7 +125,7 @@ export default function OnlineOrders() {
     if (refundingId) return;
     setRefundingId(id);
     try {
-      const { data } = await api.post(`/online-orders/${id}/refund`);
+      const data = await refundOnlineOrderAPI<OnlineOrder>(id);
       setOrders((old) => old.map((order) => order.id === id ? data : order));
       setError("");
     } catch (error) {
@@ -138,7 +143,7 @@ export default function OnlineOrders() {
     if (convertingId) return;
     setConvertingId(id);
     try {
-      const { data } = await api.post(`/online-orders/${id}/retry-conversion`);
+      const data = await retryOnlineOrderConversionAPI<OnlineOrder>(id);
       setOrders((old) => old.map((order) => order.id === id ? data : order));
       setError("");
     } catch (error) {
@@ -161,7 +166,7 @@ export default function OnlineOrders() {
       }
     }
     try {
-      const { data } = await api.patch(`/online-orders/${id}`, { status });
+      const data = await updateOnlineOrderAPI<OnlineOrder>(id, status);
       setOrders((old) => old.map((o) => (o.id === id ? data : o)));
     } catch {
       setError("No se pudo actualizar el estado del pedido.");

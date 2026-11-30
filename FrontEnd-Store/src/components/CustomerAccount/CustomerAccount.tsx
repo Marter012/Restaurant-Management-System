@@ -19,7 +19,7 @@ import {
   updateCustomerMe,
   type CustomerOrder,
   type CustomerProfile,
-} from "../../services/publicApi.ts";
+} from "../../services/customer/customerService.ts";
 import { money } from "../../utils/money.ts";
 import {
   clearCustomerSession,

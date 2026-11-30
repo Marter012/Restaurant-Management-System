@@ -82,6 +82,17 @@ async def handle_message(websocket: WebSocket, message: dict) -> None:
     if message_type == 'REGISTER_PRINT_SERVER':
         await _register_print_agent(websocket, message)
         return
+    if message_type == 'SUBSCRIBE_PUBLIC_STORE':
+        if manager.get_role(websocket) != 'pending':
+            await _reject_socket(websocket, 'STORE_SUBSCRIPTION_ERROR', 'La conexión ya fue registrada.')
+            return
+        # This role is deliberately read-only and can receive only redacted
+        # storefront invalidation events from ConnectionManager.broadcast().
+        if not manager.set_role(websocket, 'public_store'):
+            await _reject_socket(websocket, 'STORE_SUBSCRIPTION_ERROR', 'No se pudo iniciar la suscripción pública.')
+            return
+        await manager.send_to(websocket, {'type': 'PUBLIC_STORE_SUBSCRIBED', 'timestamp': utc_now()})
+        return
     if message_type == 'PRINT_STATUS':
         if manager.get_role(websocket) != 'print_server':
             return

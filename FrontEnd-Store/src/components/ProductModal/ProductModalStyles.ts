@@ -8,7 +8,7 @@ export const ModalOverlay = styled.div`
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: --palette-rgba-35-23-16-0-66;
+  background: var(--palette-rgba-35-23-16-0-66);
   backdrop-filter: blur(7px);
   -webkit-backdrop-filter: blur(7px);
 
@@ -24,11 +24,11 @@ export const ProductDialog = styled.div`
   display: flex;
   flex-direction: column;
   overflow: hidden;
-  border: 1px solid --palette-rgba-255-255-255-0-72;
+  border: 1px solid var(--palette-rgba-255-255-255-0-72);
   border-radius: 25px;
   background: var(--app-surface);
   color: var(--app-ink);
-  box-shadow: 0 28px 90px --palette-rgba-34-20-12-0-34;
+  box-shadow: 0 28px 90px var(--palette-rgba-34-20-12-0-34);
   animation: modal-enter 180ms ease-out;
 
   @keyframes modal-enter {
@@ -96,14 +96,14 @@ export const CloseButton = styled.button`
   place-items: center;
   border: 1px solid var(--app-border);
   border-radius: 50%;
-  background: --palette-fff;
+  background: var(--palette-fff);
   color: var(--app-primary);
   font-size: 0.95rem;
   transition: background 160ms ease, transform 160ms ease, border-color 160ms ease;
 
   &:hover {
     border-color: var(--app-accent);
-    background: --palette-f8eee1;
+    background: var(--palette-f8eee1);
     transform: rotate(90deg);
   }
 `;
@@ -114,7 +114,7 @@ export const ModalContent = styled.div`
   overscroll-behavior: contain;
   padding: 23px 26px 12px;
   scrollbar-width: thin;
-  scrollbar-color: var(--app-border) --color-transparent;
+  scrollbar-color: var(--app-border) var(--color-transparent);
 
   &::-webkit-scrollbar { width: 7px; }
   &::-webkit-scrollbar-thumb {
@@ -136,7 +136,7 @@ export const ProductSummary = styled.section`
   padding: 13px;
   border: 1px solid var(--app-border);
   border-radius: 17px;
-  background: linear-gradient(135deg, --palette-fffdf9, --palette-f8efe3);
+  background: linear-gradient(135deg, var(--palette-fffdf9), var(--palette-f8efe3));
 
   @media (max-width: 480px) {
     grid-template-columns: 94px minmax(0, 1fr);
@@ -150,7 +150,7 @@ export const DialogProductImage = styled.img`
   height: 116px;
   object-fit: cover;
   border-radius: 12px;
-  background: --palette-eadbc8;
+  background: var(--palette-eadbc8);
 
   @media (max-width: 480px) {
     width: 94px;
@@ -165,9 +165,9 @@ export const ImageFallback = styled.div`
   place-items: center;
   border-radius: 12px;
   background:
-    radial-gradient(circle at 50% 45%, --palette-rgba-255-255-255-8, --color-transparent 48%),
-    --palette-eadbc8;
-  color: --palette-8c735e;
+    radial-gradient(circle at 50% 45%, var(--palette-rgba-255-255-255-8), var(--color-transparent) 48%),
+    var(--palette-eadbc8);
+  color: var(--palette-8c735e);
   font-size: 2rem;
 
   @media (max-width: 480px) {
@@ -222,7 +222,7 @@ export const Price = styled.strong`
 `;
 
 export const OldPrice = styled.span`
-  color: --palette-9b8877;
+  color: var(--palette-9b8877);
   font-size: 0.78rem;
   text-decoration: line-through;
 `;
@@ -244,7 +244,7 @@ export const SectionHeading = styled.label`
   span {
     padding: 3px 7px;
     border-radius: 30px;
-    background: --palette-f1e5d6;
+    background: var(--palette-f1e5d6);
     color: var(--app-muted);
     font-size: 0.62rem;
     font-weight: 750;
@@ -274,8 +274,8 @@ export const OptionRow = styled.label<{ $selected?: boolean; $disabled?: boolean
   padding: 11px 13px;
   border: 1px solid ${({ $selected }) => $selected ? "var(--app-accent)" : "var(--app-border)"};
   border-radius: 12px;
-  background: ${({ $selected }) => $selected ? "--palette-f8eee1" : "--palette-fffdf9"};
-  color: ${({ $disabled }) => $disabled ? "--palette-9a8a7a" : "var(--app-ink)"};
+  background: ${({ $selected }) => $selected ? "var(--palette-f8eee1)" : "var(--palette-fffdf9)"};
+  color: ${({ $disabled }) => $disabled ? "var(--palette-9a8a7a)" : "var(--app-ink)"};
   cursor: ${({ $disabled }) => $disabled ? "not-allowed" : "pointer"};
   transition: border-color 150ms ease, background 150ms ease, transform 150ms ease;
 
@@ -300,9 +300,9 @@ export const OptionInput = styled.input`
   display: grid;
   place-content: center;
   margin: 0;
-  border: 1.5px solid --palette-c9b49d;
+  border: 1.5px solid var(--palette-c9b49d);
   border-radius: 5px;
-  background: --palette-fff;
+  background: var(--palette-fff);
   cursor: pointer;
 
   &[type="radio"] { border-radius: 50%; }
@@ -314,7 +314,7 @@ export const OptionInput = styled.input`
     transform: scale(0);
     transition: transform 120ms ease;
     border-radius: 2px;
-    background: --palette-fff;
+    background: var(--palette-fff);
   }
 
   &[type="radio"]::before { border-radius: 50%; }
@@ -340,7 +340,7 @@ export const OptionStatus = styled.span`
   flex-shrink: 0;
   padding: 4px 8px;
   border-radius: 30px;
-  background: --palette-f2e8dc;
+  background: var(--palette-f2e8dc);
   color: var(--app-muted);
   font-size: 0.65rem;
   font-weight: 750;
@@ -355,16 +355,16 @@ export const NoteInput = styled.textarea`
   border: 1px solid var(--app-border);
   border-radius: 12px;
   outline: none;
-  background: --palette-fffdf9;
+  background: var(--palette-fffdf9);
   color: var(--app-ink);
   font-size: 0.84rem;
   line-height: 1.5;
   transition: border-color 150ms ease, box-shadow 150ms ease;
 
-  &::placeholder { color: --palette-aa9a89; }
+  &::placeholder { color: var(--palette-aa9a89); }
   &:focus {
     border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px --palette-rgba-183-131-78-13;
+    box-shadow: 0 0 0 3px var(--palette-rgba-183-131-78-13);
   }
 `;
 
@@ -390,10 +390,10 @@ export const AddButton = styled.button`
   border: 0;
   border-radius: 13px;
   background: var(--app-primary);
-  color: --palette-fff;
+  color: var(--palette-fff);
   font-size: 0.88rem;
   font-weight: 850;
-  box-shadow: 0 7px 18px --palette-rgba-74-40-24-16;
+  box-shadow: 0 7px 18px var(--palette-rgba-74-40-24-16);
   transition: background 150ms ease, transform 150ms ease, box-shadow 150ms ease;
 
   strong {
@@ -404,7 +404,7 @@ export const AddButton = styled.button`
 
   &:hover {
     background: var(--app-primary-hover);
-    box-shadow: 0 10px 22px --palette-rgba-74-40-24-2;
+    box-shadow: 0 10px 22px var(--palette-rgba-74-40-24-2);
     transform: translateY(-1px);
   }
 

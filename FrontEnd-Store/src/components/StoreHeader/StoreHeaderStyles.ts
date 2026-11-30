@@ -11,12 +11,12 @@ export const DesktopNav = styled.aside`
   align-items: center;
   justify-content: space-between;
   gap: 22px;
-  background: --palette-f9f8f1ed;
+  background: var(--palette-f9f8f1ed);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--app-border);
   nav { display: flex; align-items: center; gap: 8px; }
   nav a { padding: 11px 15px; border-radius: 4px; color: var(--app-muted); font-size: .82rem; font-weight: 800; }
-  nav a:hover { background: --palette-e7e8dc; color: var(--app-primary); }
+  nav a:hover { background: var(--palette-e7e8dc); color: var(--app-primary); }
   @media (max-width: 760px) { display: none; }
 `;
 
@@ -29,7 +29,7 @@ export const Header = styled.header`
   justify-content: space-between;
   gap: 12px;
   padding: 10px 15px;
-  background: --palette-f9f8f1ed;
+  background: var(--palette-f9f8f1ed);
   backdrop-filter: blur(20px);
   border-bottom: 1px solid var(--app-border);
   @media (max-width: 760px) { display: flex; gap: 7px; }
@@ -57,7 +57,7 @@ export const BrandMark = styled.span`
   overflow: hidden;
   border-radius: 8px;
   background: var(--app-primary);
-  color: --palette-e2e7ae;
+  color: var(--palette-e2e7ae);
   font-size: 1.2rem;
   img { width: 100%; height: 100%; object-fit: contain; }
   @media (max-width: 420px) { width: 38px; height: 38px; }
@@ -80,9 +80,9 @@ export const CartButton = styled.button`
   border: 0;
   border-radius: 8px;
   background: var(--app-primary);
-  color: --palette-fff;
+  color: var(--palette-fff);
   font-weight: 850;
-  box-shadow: 0 7px 18px --palette-rgba-23-63-53-13;
+  box-shadow: 0 7px 18px var(--palette-rgba-23-63-53-13);
   white-space: nowrap;
   transition: transform .18s, background .18s;
   &:hover:not(:disabled) { background: var(--app-primary-hover); transform: translateY(-1px); }
@@ -113,7 +113,7 @@ export const CartCount = styled.span`
   width: 23px;
   height: 23px;
   border-radius: 6px;
-  background: --palette-e2e7ae;
+  background: var(--palette-e2e7ae);
   color: var(--app-primary);
   font-size: .75rem;
   font-weight: 950;
@@ -140,7 +140,7 @@ export const MobileMenu = styled.div`
   padding: 12px 15px 18px;
   background: var(--app-surface);
   border-bottom: 1px solid var(--app-border);
-  box-shadow: 0 16px 25px --palette-rgba-0-0-0-08;
+  box-shadow: 0 16px 25px var(--palette-rgba-0-0-0-08);
 `;
 
 export const MobileNav = styled.nav`
@@ -152,7 +152,7 @@ export const MobileNav = styled.nav`
     padding: 13px;
     border: 0;
     border-radius: 8px;
-    background: --color-transparent;
+    background: var(--color-transparent);
     color: var(--app-primary);
     text-align: left;
     font-weight: 850;

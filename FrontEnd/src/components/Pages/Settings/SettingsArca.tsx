@@ -9,7 +9,12 @@ import {
   UploadSimpleIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { api } from "../../../services/api.ts";
+import {
+  getInvoicingStatusAPI,
+  updateArcaConfigAPI,
+  uploadArcaCredentialsAPI,
+  testArcaConnectionAPI,
+} from "../../../services/invoicingService.ts";
 
 type ArcaStatus = {
   provider: string;
@@ -82,7 +87,7 @@ export default function SettingsArca() {
     setLoading(true);
     setError("");
     try {
-      const { data } = await api.get<ArcaStatus>("/invoicing/status");
+      const data = await getInvoicingStatusAPI<ArcaStatus>();
       setStatus(data);
       setForm({
         cuit: data.cuit || "",
@@ -113,7 +118,7 @@ export default function SettingsArca() {
     setFeedback("");
     setError("");
     try {
-      await api.put("/invoicing/config", {
+      await updateArcaConfigAPI({
         ...form,
         point_of_sale: Number(form.point_of_sale),
       });
@@ -145,9 +150,7 @@ export default function SettingsArca() {
     setFeedback("");
     setError("");
     try {
-      await api.post("/invoicing/credentials", body, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      await uploadArcaCredentialsAPI(body);
       setCertificate(null);
       setPrivateKey(null);
       setPassphrase("");
@@ -169,7 +172,7 @@ export default function SettingsArca() {
     setFeedback("");
     setError("");
     try {
-      const { data } = await api.post("/invoicing/test-connection");
+      const data = await testArcaConnectionAPI<{ message?: string }>();
       setFeedback(data.message || "Conexión verificada.");
       await load();
     } catch (e: any) {

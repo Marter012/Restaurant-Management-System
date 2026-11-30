@@ -2,7 +2,6 @@ import { createGlobalStyle } from "styled-components";
 export const GlobalStyles = createGlobalStyle`
  :root{
 
-  
   --palette-rgba-24-31-26-0-58: rgba(24, 31, 26, 0.58);
   --palette-rgba-0-0-0-0-25: rgba(0, 0, 0, 0.25);
   --palette-rgba-25-18-13-62: rgba(25,18,13,.62);
@@ -28,7 +27,6 @@ export const GlobalStyles = createGlobalStyle`
   --palette-00000022: #0002;
 
 
-  
   --palette-f8f7f0: #f8f7f0;
   --palette-ecefe5: #ecefe5;
   --palette-rgba-35-20-12-62: rgba(35,20,12,.62);
@@ -245,8 +243,8 @@ export const GlobalStyles = createGlobalStyle`
   --palette-94651b: #94651b;
   --palette-d66f4e44: #d66f4e44;
   --palette-rgba-24-59-54-025: rgba(24,59,54,.025);
---app-primary:#183b36;--app-primary-hover:#24564e;--app-accent:#d66f4e;--app-canvas:#f2f0e8;--app-surface:#fffefa;--app-surface-strong:#e7e8dc;--app-ink:#172d29;--app-muted:#71807a;--app-border:#dfe3d8;--app-success:#2b8059;--app-danger:#b9473d;--app-warning:#b4772e;--app-shadow:0 22px 60px rgba(24,59,54,.10);--app-radius:20px;--app-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
- *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;min-width:320px;background:var(--app-canvas);color:var(--app-ink);font-family:var(--app-font);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}img{display:block;max-width:100%}a{color:inherit;text-decoration:none}::selection{background:--palette-d66f4e44}:focus-visible{outline:3px solid var(--app-accent);outline-offset:3px}
- body{background-image:linear-gradient(90deg,--palette-rgba-24-59-54-025 1px,--color-transparent 1px),linear-gradient(--palette-rgba-24-59-54-025 1px,--color-transparent 1px);background-size:28px 28px}
+--app-primary:#173F35;--app-primary-hover:#173F35;--app-accent:#E9A23B;--app-canvas:#F7F6F0;--app-surface:#FFFFFF;--app-surface-strong:#FFFFFF;--app-ink:#1D2B26;--app-muted:#69766F;--app-border:#E3E8E1;--app-success:#2b8059;--app-danger:#b9473d;--app-warning:#b4772e;--app-shadow:0 22px 60px rgba(24,59,54,.10);--app-radius:20px;--app-font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+ *,*::before,*::after{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:92px}body{margin:0;min-width:320px;background:var(--app-canvas);color:var(--app-ink);font-family:var(--app-font);-webkit-font-smoothing:antialiased}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}img{display:block;max-width:100%}a{color:inherit;text-decoration:none}::selection{background:var(--palette-d66f4e44)}:focus-visible{outline:3px solid var(--app-accent);outline-offset:3px}
+ body{background-image:linear-gradient(90deg,var(--palette-rgba-24-59-54-025) 1px,var(--color-transparent) 1px),linear-gradient(var(--palette-rgba-24-59-54-025) 1px,var(--color-transparent) 1px);background-size:28px 28px}
  @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important}}
 `;

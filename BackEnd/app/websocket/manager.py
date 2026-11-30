@@ -127,13 +127,31 @@ class ConnectionManager:
         return False
 
     async def broadcast(self, message: dict[str, Any]) -> None:
-        allowed_roles = {'client', 'print_server'}
+        allowed_roles = {'client', 'print_server', 'public_store'}
+        public_resources = {
+            'product', 'promotion', 'cash_register', 'settings',
+            'stock_movement', 'store', 'catalog',
+        }
         disconnected: list[WebSocket] = []
         for websocket in list(self.active_connections):
-            if self.roles.get(websocket) not in allowed_roles:
+            role = self.roles.get(websocket)
+            if role not in allowed_roles:
                 continue
+            outgoing = message
+            # Public storefront sockets receive invalidation events only.
+            # They must refetch through public endpoints; internal documents,
+            # costs, customer data and administrative fields are never exposed.
+            if role == 'public_store':
+                if message.get('type') != 'DATA_CHANGED' or message.get('resource') not in public_resources:
+                    continue
+                outgoing = {
+                    'type': 'STORE_DATA_CHANGED',
+                    'resource': message.get('resource'),
+                    'action': message.get('action'),
+                    'timestamp': message.get('timestamp'),
+                }
             try:
-                await websocket.send_json(message)
+                await websocket.send_json(outgoing)
             except Exception:
                 disconnected.append(websocket)
         for websocket in disconnected:

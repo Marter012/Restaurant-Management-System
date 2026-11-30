@@ -6,7 +6,7 @@ export interface StoreConfiguration {
   store_title?: string;
   tagline: string; hero_title: string; hero_description: string;
   hero_image: string | null; logo_url: string | null;
-  featured_product_ids: string[]; enabled_product_ids: string[]; catalog_restricted: boolean; enabled_promotion_ids: string[]; featured_promotion_ids?: string[]; product_discounts: Record<string, number>; general_store_discount: number; theme: StoreTheme;
+  featured_product_ids: string[]; enabled_product_ids: string[]; catalog_restricted: boolean; enabled_promotion_ids: string[]; featured_promotion_ids?: string[]; product_discounts: Record<string, number>; general_store_discount: number; theme?: Partial<StoreTheme> | null;
   show_promotions: boolean; show_featured: boolean;
   delivery_enabled: boolean; pickup_enabled: boolean;
   allow_out_of_stock?: boolean;

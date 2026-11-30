@@ -46,8 +46,10 @@ export const CartDrawer = ({
   onChangeQuantity,
   onCheckout,
   promotionSavings = 0,
-}: Props) =>
-  !open ? null : (
+}: Props) => {
+  const hasUnavailableItems = cart.some((item) => !item.product.available);
+
+  return !open ? null : (
     <Overlay
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -81,6 +83,7 @@ export const CartDrawer = ({
                     {item.note}
                   </small>
                   <small>{money(item.product.final_price)} c/u</small>
+                  {!item.product.available && <small role="status" style={{ color: "var(--app-danger)", fontWeight: 800 }}>Producto no disponible. Quitalo para continuar.</small>}
                   <QuantityControl>
                     <button
                       type="button"
@@ -121,7 +124,8 @@ export const CartDrawer = ({
             <TotalRow><span>Subtotal (sin descuentos)</span><strong>{money(cartTotal)}</strong></TotalRow>
             <TotalRow><span>Descuentos</span><strong>{promotionSavings > 0 ? `− ${money(promotionSavings)}` : money(0)}</strong></TotalRow>
             <TotalRow><span>Subtotal</span><strong>{money(Math.max(0, cartTotal - promotionSavings))}</strong></TotalRow>
-            <PrimaryButton type="button" onClick={onCheckout}>
+            {hasUnavailableItems && <InlineNotice>Hay productos que ya no están disponibles. Quitalos del carrito para continuar.</InlineNotice>}
+            <PrimaryButton type="button" onClick={onCheckout} disabled={hasUnavailableItems}>
               Continuar con el pedido <ForwardArrowIcon />
             </PrimaryButton>
             <InlineNotice>
@@ -132,3 +136,4 @@ export const CartDrawer = ({
       </CartDrawerPanel>
     </Overlay>
   );
+};

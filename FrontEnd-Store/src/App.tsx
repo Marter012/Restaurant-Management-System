@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { StoreConfiguration, StorePromotion } from "./types/store.ts";
 import { useStore } from "./hooks/useStore.ts";
 import { useCart } from "./hooks/useCart.ts";
@@ -7,7 +7,8 @@ import { useCheckout } from "./hooks/useCheckout.ts";
 import { LoadingScreen } from "./components/LoadingScreen/LoadingScreen.tsx";
 import { ClosedStoreScreen } from "./components/ClosedStoreScreen/ClosedStoreScreen.tsx";
 import { buildWhatsAppUrl } from "./utils/whatsapp.ts";
-import { createMercadoPagoOrder, getStoreInfo } from "./services/publicApi.ts";
+import { createMercadoPagoOrder } from "./services/checkout/checkoutService.ts";
+import { resolveStoreTheme } from "./constants/defaultTheme.ts";
 import { calculatePromotionTotal, getEligiblePromotions } from "./utils/cart.ts";
 import { clearCustomerSession, readCustomerSession } from "./utils/customerSession.ts";
 import { Page } from "./components/Page/Page.tsx";
@@ -22,9 +23,12 @@ const App = () => {
     unavailableIngredients,
     loading,
     error,
+    refreshRequired,
+    retry,
   } = useStore();
   const {
     cart,
+    setCart,
     addItem,
     changeQuantity,
     getProductQuantity,
@@ -34,6 +38,24 @@ const App = () => {
   } = useCart();
   const selection = useProductSelection();
   const checkoutState = useCheckout();
+
+  useEffect(() => {
+    if (!products.length) return;
+    const latestById = new Map(products.map((product) => [product.id, product]));
+    setCart((current) => current.map((item) => {
+      const latestProduct = latestById.get(item.product.id);
+      if (!latestProduct) {
+        return item.product.available ? { ...item, product: { ...item.product, available: false } } : item;
+      }
+      return item.product === latestProduct ? item : { ...item, product: latestProduct };
+    }));
+
+    if (selection.selectedProduct) {
+      const latestSelected = latestById.get(selection.selectedProduct.id);
+      if (latestSelected) selection.setSelectedProduct(latestSelected);
+      else selection.setSelectedProduct({ ...selection.selectedProduct, available: false });
+    }
+  }, [products]);
   const [cartOpen, setCartOpen] = useState(false);
   const [checkoutOpen, setCheckoutOpen] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -45,8 +67,6 @@ const App = () => {
   >(null);
   const [customerSession, setCustomerSession] = useState(readCustomerSession);
   const [closedModalOpen, setClosedModalOpen] = useState(false);
-  const [refreshRequired, setRefreshRequired] = useState(false);
-  const operationalVersionRef = useRef<string | null>(null);
   const [toast, setToast] = useState<{
     message: string;
     kind: "success" | "error";
@@ -75,31 +95,6 @@ const App = () => {
           configuration: previewConfiguration,
         }
       : store;
-
-  useEffect(() => {
-    if (!store) return;
-    if (operationalVersionRef.current === null) {
-      operationalVersionRef.current = store.operational_updated_at || "";
-    }
-    let active = true;
-    const checkOperationalConfiguration = async () => {
-      try {
-        const latest = await getStoreInfo();
-        if (!active) return;
-        const latestVersion = latest.operational_updated_at || "";
-        if (latestVersion !== operationalVersionRef.current) {
-          operationalVersionRef.current = latestVersion;
-          setRefreshRequired(true);
-        }
-      } catch {
-      }
-    };
-    const interval = window.setInterval(checkOperationalConfiguration, 5000);
-    return () => {
-      active = false;
-      window.clearInterval(interval);
-    };
-  }, [store?.operational_updated_at]);
 
   useEffect(() => {
     const receivePreview = (event: MessageEvent) => {
@@ -158,6 +153,11 @@ const App = () => {
 
   const addSelectedProduct = () => {
     if (!selection.selectedProduct) return;
+    if (!selection.selectedProduct.available) {
+      notify("Este producto ya no está disponible. Actualizamos el catálogo.", "error");
+      selection.resetSelection();
+      return;
+    }
     addItem(
       selection.selectedProduct,
       selection.selectedGarnish,
@@ -229,7 +229,13 @@ const App = () => {
     setCartOpen(false);
   };
 
+  const hasUnavailableItems = cart.some((item) => !item.product.available);
+
   const startCheckout = () => {
+    if (hasUnavailableItems) {
+      notify("Hay productos del carrito que dejaron de estar disponibles. Quitalos para continuar.", "error");
+      return;
+    }
     if (!salesAvailable) {
       notify(
         "Las compras se habilitarán cuando el local abra una caja.",
@@ -310,8 +316,7 @@ const App = () => {
   }, [customerSession?.expiresAt]);
 
   useEffect(() => {
-    const theme = activeStore?.configuration?.theme;
-    if (!theme) return;
+    const theme = resolveStoreTheme(activeStore?.configuration?.theme);
     const root = document.documentElement;
     const variables: Record<string, string> = {
       "--app-primary": theme.primary,
@@ -327,9 +332,13 @@ const App = () => {
     Object.entries(variables).forEach(([key, value]) =>
       root.style.setProperty(key, value),
     );
-  }, [activeStore]);
+  }, [activeStore?.configuration?.theme]);
 
   const payWithMercadoPago = async () => {
+    if (hasUnavailableItems) {
+      checkoutState.setCheckoutError("Hay productos del carrito que dejaron de estar disponibles. Volvé al carrito y quitá esos productos.");
+      return;
+    }
     if (!salesAvailable) {
       checkoutState.setCheckoutError(
         "Las compras están deshabilitadas hasta que el comercio abra una caja y habilite las ventas online.",
@@ -373,6 +382,10 @@ const App = () => {
   };
 
   const confirmWhatsApp = () => {
+    if (hasUnavailableItems) {
+      checkoutState.setCheckoutError("Hay productos del carrito que dejaron de estar disponibles. Volvé al carrito y quitá esos productos.");
+      return;
+    }
     if (!salesAvailable) {
       checkoutState.setCheckoutError(
         "La tienda está en modo de vista previa. Las ventas se habilitarán cuando el comercio abra una caja.",
@@ -401,7 +414,7 @@ const App = () => {
       <ClosedStoreScreen
         store={activeStore}
         error={error}
-        onRetry={() => window.location.reload()}
+        onRetry={retry}
       />
     );
 

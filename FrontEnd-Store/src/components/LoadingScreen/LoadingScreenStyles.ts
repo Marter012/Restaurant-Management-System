@@ -21,15 +21,15 @@ export const Loading = styled.div`
   text-align: center;
   background: radial-gradient(
     circle at 50% 42%,
-    --palette-fffdf9 0,
-    --palette-f5eadb 58%,
-    --palette-ead8c3 100%
+    var(--palette-fffdf9) 0,
+    var(--palette-f5eadb) 58%,
+    var(--palette-ead8c3) 100%
   );
   &::before {
     content: "";
     width: 54px;
     height: 54px;
-    border: 4px solid --palette-d9c6b1;
+    border: 4px solid var(--palette-d9c6b1);
     border-top-color: var(--app-accent);
     border-radius: 50%;
     animation: ${spin} 0.9s linear infinite;

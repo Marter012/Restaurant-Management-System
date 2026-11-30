@@ -1,5 +1,5 @@
 import { CUSTOMER_SESSION_KEY } from "../constants/store.ts";
-import type { CustomerProfile } from "../services/publicApi.ts";
+import type { CustomerProfile } from "../services/customer/customerService.ts";
 
 export const CUSTOMER_SESSION_DURATION_SECONDS = 10 * 60;
 const CUSTOMER_SESSION_VERSION = 2;

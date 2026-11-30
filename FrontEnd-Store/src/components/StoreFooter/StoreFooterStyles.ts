@@ -4,11 +4,11 @@ export const Footer = styled.footer`
   width: min(1160px, calc(100% - 40px));
   margin: 30px auto 16px;
   padding: 22px 26px 15px;
-  border: 1px solid --palette-e4e3d8;
+  border: 1px solid var(--palette-e4e3d8);
   border-radius: 18px;
-  background: linear-gradient(115deg, --palette-fffefa 0%, --palette-f4f3e9 100%);
+  background: linear-gradient(115deg, var(--palette-fffefa) 0%, var(--palette-f4f3e9) 100%);
   color: var(--app-muted);
-  box-shadow: 0 10px 30px --palette-rgba-42-48-35-055;
+  box-shadow: 0 10px 30px var(--palette-rgba-42-48-35-055);
 
   @media (max-width: 620px) {
     width: calc(100% - 24px);
@@ -45,7 +45,7 @@ export const FooterBrand = styled.div`
     flex: 0 0 auto;
     border-radius: 13px;
     background: var(--app-primary);
-    color: --palette-fff;
+    color: var(--palette-fff);
     font-size: 1.35rem;
   }
 
@@ -61,10 +61,10 @@ export const FooterContact = styled.a`
   gap: 9px;
   min-height: 43px;
   padding: 0 15px;
-  border: 1px solid --palette-c9dfce;
+  border: 1px solid var(--palette-c9dfce);
   border-radius: 11px;
-  background: --palette-edf7ef;
-  color: --palette-176b3b;
+  background: var(--palette-edf7ef);
+  color: var(--palette-176b3b);
   font-size: .8rem;
   font-weight: 850;
   text-decoration: none;
@@ -72,8 +72,8 @@ export const FooterContact = styled.a`
 
   svg { font-size: 1.1rem; }
   .arrow { margin-left: 2px; font-size: .9rem; }
-  &:hover { transform: translateY(-1px); background: --palette-e2f2e6; box-shadow: 0 6px 16px --palette-176b3b14; }
-  &:focus-visible { outline: 3px solid --palette-80bd91; outline-offset: 3px; }
+  &:hover { transform: translateY(-1px); background: var(--palette-e2f2e6); box-shadow: 0 6px 16px var(--palette-176b3b14); }
+  &:focus-visible { outline: 3px solid var(--palette-80bd91); outline-offset: 3px; }
 
   @media (max-width: 620px) { width: 100%; }
 `;
@@ -85,8 +85,8 @@ export const FooterBottom = styled.div`
   gap: 12px;
   margin-top: 17px;
   padding-top: 13px;
-  border-top: 1px solid --palette-e8e7dd;
-  color: --palette-85877e;
+  border-top: 1px solid var(--palette-e8e7dd);
+  color: var(--palette-85877e);
   font-size: .68rem;
   line-height: 1.5;
 

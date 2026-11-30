@@ -40,7 +40,7 @@ export const ProfileCard = styled.aside`
   border: 1px solid var(--app-border);
   border-radius: 22px;
   background: var(--app-surface);
-  box-shadow: 0 12px 35px --palette-rgba-45-38-24-0-06;
+  box-shadow: 0 12px 35px var(--palette-rgba-45-38-24-0-06);
   .eyebrow {
     display: block;
     margin-top: 18px;
@@ -67,7 +67,7 @@ export const ProfileAvatar = styled.div`
   width: 66px;
   height: 66px;
   border-radius: 20px;
-  background: color-mix(in srgb, var(--app-accent) 15%, --color-white);
+  background: color-mix(in srgb, var(--app-accent) 15%, var(--color-white));
   color: var(--app-primary);
 `;
 export const ProfileDetails = styled.div`
@@ -96,7 +96,7 @@ export const OrdersPanel = styled.section`
   border: 1px solid var(--app-border);
   border-radius: 22px;
   background: var(--app-surface);
-  box-shadow: 0 12px 35px --palette-rgba-45-38-24-0-06;
+  box-shadow: 0 12px 35px var(--palette-rgba-45-38-24-0-06);
 `;
 export const OrdersHeader = styled.header`
   display: flex;
@@ -151,14 +151,14 @@ export const LoginPanel = styled.section`
   border: 1px solid var(--app-border);
   border-radius: 24px;
   background: var(--app-surface);
-  box-shadow: 0 18px 50px --palette-rgba-45-38-24-0-08;
+  box-shadow: 0 18px 50px var(--palette-rgba-45-38-24-0-08);
   .login-icon {
     display: grid;
     place-items: center;
     width: 60px;
     height: 60px;
     border-radius: 18px;
-    background: color-mix(in srgb, var(--app-accent) 15%, --color-white);
+    background: color-mix(in srgb, var(--app-accent) 15%, var(--color-white));
     color: var(--app-primary);
   }
   h2 {
@@ -194,7 +194,7 @@ export const LoginField = styled.label`
     padding: 0 14px;
     border: 1px solid var(--app-border);
     border-radius: 13px;
-    background: --palette-fff;
+    background: var(--palette-fff);
     color: var(--app-ink);
     font: inherit;
     font-size: 0.95rem;
@@ -202,7 +202,7 @@ export const LoginField = styled.label`
   }
   input:focus {
     border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 17%, --color-transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 17%, var(--color-transparent));
   }
 `;
 export const LoginButton = styled.button`
@@ -211,7 +211,7 @@ export const LoginButton = styled.button`
   border: 0;
   border-radius: 13px;
   background: var(--app-primary);
-  color: --color-white;
+  color: var(--color-white);
   font-weight: 900;
   cursor: pointer;
   &:disabled {
@@ -234,14 +234,14 @@ export const OrderMiniCard = styled.article`
   padding: 13px;
   border: 1px solid var(--app-border);
   border-radius: 16px;
-  background: --palette-fff;
+  background: var(--palette-fff);
   color: var(--app-ink);
   transition:
     border-color 0.18s,
     box-shadow 0.18s;
   &:hover {
     border-color: var(--app-accent);
-    box-shadow: 0 9px 24px --palette-rgba-45-38-24-0-08;
+    box-shadow: 0 9px 24px var(--palette-rgba-45-38-24-0-08);
   }
 `;
 export const OrderCardOpenButton = styled.button`
@@ -251,7 +251,7 @@ export const OrderCardOpenButton = styled.button`
   padding: 3px;
   text-align: left;
   border: 0;
-  background: --color-transparent;
+  background: var(--color-transparent);
   color: inherit;
   cursor: pointer;
 `;
@@ -264,10 +264,10 @@ export const CardRefundButton = styled.button`
   width: 100%;
   min-height: 42px;
   padding: 9px 12px;
-  border: 1px solid --palette-ead8d0;
+  border: 1px solid var(--palette-ead8d0);
   border-radius: 11px;
-  background: --palette-fff8f5;
-  color: --palette-9a4935;
+  background: var(--palette-fff8f5);
+  color: var(--palette-9a4935);
   font-size: 0.76rem;
   font-weight: 850;
   line-height: 1.25;
@@ -277,8 +277,8 @@ export const CardRefundButton = styled.button`
     background 0.16s,
     border-color 0.16s;
   &:hover {
-    background: --palette-fff1eb;
-    border-color: --palette-dfb9aa;
+    background: var(--palette-fff1eb);
+    border-color: var(--palette-dfb9aa);
   }
   &:disabled {
     opacity: 0.55;
@@ -326,20 +326,20 @@ export const Badge = styled.span<{
   font-weight: 850;
   color: ${(p) =>
     p.$kind === "success"
-      ? "--palette-246443"
+      ? "var(--palette-246443)"
       : p.$kind === "warning"
-        ? "--palette-895c16"
+        ? "var(--palette-895c16)"
         : p.$kind === "muted"
-          ? "--palette-6e756f"
-          : "--palette-58645b"};
+          ? "var(--palette-6e756f)"
+          : "var(--palette-58645b)"};
   background: ${(p) =>
     p.$kind === "success"
-      ? "--palette-e8f4eb"
+      ? "var(--palette-e8f4eb)"
       : p.$kind === "warning"
-        ? "--palette-fff2d8"
+        ? "var(--palette-fff2d8)"
         : p.$kind === "muted"
-          ? "--palette-eff0ed"
-          : "--palette-f1f2ee"};
+          ? "var(--palette-eff0ed)"
+          : "var(--palette-f1f2ee)"};
 `;
 export const OrderMiniMeta = styled.div`
   display: flex;
@@ -380,13 +380,13 @@ export const EmptyOrders = styled.div`
     border: 0;
     border-radius: 10px;
     background: var(--app-primary);
-    color: --color-white;
+    color: var(--color-white);
     font-weight: 800;
     cursor: pointer;
   }
 `;
 export const InlineError = styled.p`
-  color: --palette-a04435;
+  color: var(--palette-a04435);
   font-size: 0.8rem;
 `;
 export const Logout = styled.button`
@@ -396,8 +396,8 @@ export const Logout = styled.button`
   margin: 22px 0 0;
   padding: 10px 0;
   border: 0;
-  background: --color-transparent;
-  color: --palette-a04435;
+  background: var(--color-transparent);
+  color: var(--palette-a04435);
   font-weight: 850;
   cursor: pointer;
 `;
@@ -408,17 +408,17 @@ export const DetailShade = styled.div`
   display: grid;
   place-items: center;
   padding: 18px;
-  background: --palette-rgba-18-26-21-0-62;
+  background: var(--palette-rgba-18-26-21-0-62);
   backdrop-filter: blur(7px);
 `;
 export const DetailModal = styled.section`
   width: min(100%, 680px);
   max-height: min(90dvh, 850px);
   overflow: auto;
-  border: 1px solid --palette-ffffffb8;
+  border: 1px solid var(--palette-ffffffb8);
   border-radius: 22px;
   background: var(--app-surface);
-  box-shadow: 0 25px 80px --palette-rgba-0-0-0-0-28;
+  box-shadow: 0 25px 80px var(--palette-rgba-0-0-0-0-28);
 `;
 export const DetailHeader = styled.header`
   position: sticky;
@@ -449,7 +449,7 @@ export const DetailHeader = styled.header`
     height: 38px;
     border: 1px solid var(--app-border);
     border-radius: 50%;
-    background: --color-white;
+    background: var(--color-white);
     color: var(--app-primary);
     cursor: pointer;
   }
@@ -480,8 +480,8 @@ export const DetailContent = styled.div`
   .refund-state {
     padding: 10px;
     border-radius: 10px;
-    background: --palette-fff2d8;
-    color: --palette-875914;
+    background: var(--palette-fff2d8);
+    color: var(--palette-875914);
     font-size: 0.82rem;
   }
   .refund-state {
@@ -502,7 +502,7 @@ export const DetailBlock = styled.div`
   padding: 12px;
   border: 1px solid var(--app-border);
   border-radius: 12px;
-  background: --palette-fff;
+  background: var(--palette-fff);
   span {
     font-size: 0.7rem;
     color: var(--app-muted);
@@ -518,7 +518,7 @@ export const DetailItems = styled.div`
   gap: 0;
   border: 1px solid var(--app-border);
   border-radius: 13px;
-  background: --palette-fff;
+  background: var(--palette-fff);
 `;
 export const DetailItem = styled.div`
   display: flex;
@@ -555,7 +555,7 @@ export const ActionButton = styled.button`
   padding: 10px 14px;
   border: 1px solid var(--app-border);
   border-radius: 11px;
-  background: --color-white;
+  background: var(--color-white);
   color: var(--app-primary);
   font-weight: 800;
 `;
@@ -563,10 +563,10 @@ export const RefundButton = styled.button`
   width: 100%;
   min-height: 46px;
   margin-top: 12px;
-  border: 1px solid --palette-ead8d0;
+  border: 1px solid var(--palette-ead8d0);
   border-radius: 12px;
-  background: --palette-fff8f5;
-  color: --palette-9a4935;
+  background: var(--palette-fff8f5);
+  color: var(--palette-9a4935);
   font-weight: 850;
   cursor: pointer;
   &:disabled {
@@ -593,7 +593,7 @@ export const ProfileEditFields = styled.div`
     padding: 0 11px;
     border: 1px solid var(--app-border);
     border-radius: 10px;
-    background: --palette-fff;
+    background: var(--palette-fff);
     color: var(--app-ink);
     font: inherit;
     font-size: 0.82rem;
@@ -601,11 +601,11 @@ export const ProfileEditFields = styled.div`
   }
   input:focus {
     border-color: var(--app-accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 15%, --color-transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--app-accent) 15%, var(--color-transparent));
   }
   input:disabled {
-    background: --palette-f3f2ed;
-    color: --palette-777;
+    background: var(--palette-f3f2ed);
+    color: var(--palette-777);
     cursor: not-allowed;
   }
   .hint {
@@ -625,7 +625,7 @@ export const SaveProfileButton = styled.button`
   border: 0;
   border-radius: 11px;
   background: var(--app-primary);
-  color: --palette-fff;
+  color: var(--palette-fff);
   font-size: 0.8rem;
   font-weight: 900;
   cursor: pointer;
@@ -645,7 +645,7 @@ export const PayNowButton = styled.button`
   border: 1px solid var(--app-primary);
   border-radius: 11px;
   background: var(--app-primary);
-  color: --palette-fff;
+  color: var(--palette-fff);
   font-size: 0.8rem;
   font-weight: 900;
   cursor: pointer;
@@ -666,11 +666,11 @@ export const PaymentCountdown = styled.div<{
   gap: 9px;
   padding: 10px 12px;
   border: 1px solid
-    ${(p) => (p.$expired ? "--palette-e7c9c2" : p.$urgent ? "--palette-efd4a0" : "--palette-d8e6d7")};
+    ${(p) => (p.$expired ? "var(--palette-e7c9c2)" : p.$urgent ? "var(--palette-efd4a0)" : "var(--palette-d8e6d7)")};
   border-radius: 12px;
   background: ${(p) =>
-    p.$expired ? "--palette-fff0ed" : p.$urgent ? "--palette-fff7e8" : "--palette-f1f7ef"};
-  color: ${(p) => (p.$expired ? "--palette-a04435" : p.$urgent ? "--palette-986515" : "--palette-376b49")};
+    p.$expired ? "var(--palette-fff0ed)" : p.$urgent ? "var(--palette-fff7e8)" : "var(--palette-f1f7ef)"};
+  color: ${(p) => (p.$expired ? "var(--palette-a04435)" : p.$urgent ? "var(--palette-986515)" : "var(--palette-376b49)")};
   font-size: 0.76rem;
   font-weight: 750;
   svg {
@@ -696,29 +696,29 @@ export const RefundStatus = styled.div<{
   border: 1px solid
     ${(p) =>
       p.$kind === "refunded"
-        ? "--palette-c9ded0"
+        ? "var(--palette-c9ded0)"
         : p.$kind === "approved"
-          ? "--palette-d5e4c9"
+          ? "var(--palette-d5e4c9)"
           : p.$kind === "processing"
-            ? "--palette-efd0b0"
-            : "--palette-efd9ad"};
+            ? "var(--palette-efd0b0)"
+            : "var(--palette-efd9ad)"};
   border-radius: 11px;
   background: ${(p) =>
     p.$kind === "refunded"
-      ? "--palette-edf6ef"
+      ? "var(--palette-edf6ef)"
       : p.$kind === "approved"
-        ? "--palette-f1f6e9"
+        ? "var(--palette-f1f6e9)"
         : p.$kind === "processing"
-          ? "--palette-fff3e8"
-          : "--palette-fff7e8"};
+          ? "var(--palette-fff3e8)"
+          : "var(--palette-fff7e8)"};
   color: ${(p) =>
     p.$kind === "refunded"
-      ? "--palette-286344"
+      ? "var(--palette-286344)"
       : p.$kind === "approved"
-        ? "--palette-56713a"
+        ? "var(--palette-56713a)"
         : p.$kind === "processing"
-          ? "--palette-a65c24"
-          : "--palette-94651b"};
+          ? "var(--palette-a65c24)"
+          : "var(--palette-94651b)"};
   font-size: 0.76rem;
   font-weight: 850;
   line-height: 1.25;

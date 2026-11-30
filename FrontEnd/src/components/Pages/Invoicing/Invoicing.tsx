@@ -13,7 +13,11 @@ import {
   ReceiptIcon,
   WarningCircleIcon,
 } from "@phosphor-icons/react";
-import { api } from "../../../services/api.ts";
+import {
+  getInvoicingStatusAPI,
+  getInvoicesAPI,
+  createInvoiceDraftAPI,
+} from "../../../services/invoicingService.ts";
 import type { RootState } from "../../../store/store.ts";
 import type { IOrder } from "../../../interfaces/Order.ts";
 import { ContainerPage } from "../PageStyles.ts";
@@ -86,12 +90,12 @@ export default function Invoicing() {
     setLoading(true);
     setError("");
     try {
-      const [s, i] = await Promise.all([
-        api.get<Status>("/invoicing/status"),
-        api.get<Invoice[]>("/invoicing/invoices"),
+      const [statusResult, invoiceResult] = await Promise.all([
+        getInvoicingStatusAPI<Status>(),
+        getInvoicesAPI<Invoice[]>(),
       ]);
-      setStatus(s.data);
-      setInvoices(i.data);
+      setStatus(statusResult);
+      setInvoices(invoiceResult);
     } catch (e: any) {
       setError(
         e?.response?.data?.detail ||
@@ -132,7 +136,7 @@ export default function Invoicing() {
     setError("");
     setMessage("");
     try {
-      await api.post("/invoicing/drafts", {
+      await createInvoiceDraftAPI({
         order_id: selectedOrder.id,
         voucher_type: "C",
         receiver_name: receiverName.trim(),

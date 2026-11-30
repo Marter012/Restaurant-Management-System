@@ -8,6 +8,6 @@ export const PageContainer = styled.main`
   margin: 0;
   padding: 0 0 calc(88px + env(safe-area-inset-bottom));
   color: var(--app-ink);
-  background: linear-gradient(180deg, --palette-f8f7f0 0%, var(--app-canvas) 48%, --palette-ecefe5 100%);
+  background: linear-gradient(180deg, var(--palette-f8f7f0) 0%, var(--app-canvas) 48%, var(--palette-ecefe5) 100%);
   & > * { box-sizing: border-box; }
 `;
