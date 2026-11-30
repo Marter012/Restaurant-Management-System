@@ -20,7 +20,6 @@ import {
   UserGearIcon,
   UserMinusIcon,
   PlusIcon,
-  UsersIcon
 } from "@phosphor-icons/react";
 
 import {
