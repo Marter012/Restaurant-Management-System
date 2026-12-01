@@ -5,10 +5,11 @@ import type {
   PromotionUpdate,
 } from "../interfaces/Promotion";
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
 
 export const getPromotionsAPI = async (): Promise<Promotion[]> => {
-  const response = await api.get(`/promotion/`);
+  const response = await cachedGet<Promotion[]>(api, `/promotion/`);
 
   return response.data;
 };
@@ -16,7 +17,7 @@ export const getPromotionsAPI = async (): Promise<Promotion[]> => {
 export const getPromotionAPI = async (
   promotionId: string,
 ): Promise<Promotion> => {
-  const response = await api.get(
+  const response = await cachedGet<Promotion>(api, 
     `/promotion/${promotionId}`,
   );
 

@@ -1,4 +1,5 @@
 import axios, { type InternalAxiosRequestConfig } from "axios";
+import { invalidateRequestCache } from "./requestCache.ts";
 
 import {
   clearAuthTokens,
@@ -43,6 +44,7 @@ export const getClientId = (): string => {
 
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
+  timeout: 15000,
   headers: {
     "Content-Type": "application/json",
   },
@@ -71,7 +73,7 @@ const refreshSession = async (): Promise<string | null> => {
       .post<RefreshResponse>(
         `${api.defaults.baseURL}/auth/refresh`,
         { refresh_token: refreshToken },
-        { headers: { "Content-Type": "application/json" } },
+        { timeout: 15000, headers: { "Content-Type": "application/json" } },
       )
       .then(({ data }) => {
         if (!data.access_token || !data.refresh_token || !data.expires_in) {
@@ -104,7 +106,10 @@ const refreshSession = async (): Promise<string | null> => {
 };
 
 api.interceptors.response.use(
-  (response) => response,
+  (response) => {
+    if (response.config.method && response.config.method.toLowerCase() !== "get") invalidateRequestCache();
+    return response;
+  },
   async (error) => {
     const originalRequest = error.config as RetriableRequestConfig | undefined;
     const status = error.response?.status;

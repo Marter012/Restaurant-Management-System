@@ -9,10 +9,11 @@ from app.websocket.events import broadcast_change
 router = APIRouter(prefix='/product', tags=['Product'])
 service = ProductService()
 
-async def _with_effective_discount(product):
+async def _with_effective_discount(product, settings=None):
     if not product:
         return product
-    settings = await database['app_settings'].find_one({'_id': 'commercial'}) or {}
+    if settings is None:
+        settings = await database['app_settings'].find_one({'_id': 'commercial'}) or {}
     individual = max(0.0, float(product.get('discount_percentage') or 0))
     general = (
         max(0.0, float(settings.get('general_discount_percentage', 0) or 0))
@@ -53,7 +54,8 @@ class IngredientAvailabilityUpdate(BaseModel):
 async def get_products(current_user=Depends(get_current_user)):
     """Devuelve el catálogo completo para gestión, con precios efectivos calculados a partir de descuentos. Incluye productos activos e inactivos."""
     products = await service.get_all()
-    return [await _with_effective_discount(product) for product in products]
+    commercial_settings = await database['app_settings'].find_one({'_id': 'commercial'}) or {}
+    return [await _with_effective_discount(product, commercial_settings) for product in products]
 
 @router.get('/unavailable-ingredients')
 async def get_unavailable_ingredients(current_user=Depends(get_current_user)):

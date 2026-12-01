@@ -2,10 +2,11 @@ from contextlib import asynccontextmanager
 import asyncio
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from app.api.routes import products, orders, cash_registers, stock_movements, cash_movements, promotions, users, auth, settings, audit, public_store, store, invoicing, media
+from app.api.routes import products, orders, cash_registers, stock_movements, cash_movements, promotions, users, auth, settings, audit, public_store, store, invoicing, media, notifications
 from app.utils.handlers import validation_exception_handler
 from app.middleware.cors import configure_cors
 from app.websocket.router import router as websocket_router
+from app.api.routes.print_agents import router as print_agents_router
 from app.database.indexes import create_indexes
 from app.database.seed import create_initial_admin, initialize_app_settings
 from app.services.settings_service import SettingsService
@@ -73,7 +74,9 @@ app.include_router(public_store.router)
 app.include_router(store.router)
 app.include_router(invoicing.router)
 app.include_router(media.router)
+app.include_router(notifications.router)
 app.include_router(websocket_router)
+app.include_router(print_agents_router)
 
 @app.get('/')
 def root():

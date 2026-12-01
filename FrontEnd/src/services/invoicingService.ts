@@ -1,7 +1,8 @@
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
-export const getInvoicingStatusAPI = async <T>() => (await api.get<T>("/invoicing/status")).data;
-export const getInvoicesAPI = async <T>() => (await api.get<T>("/invoicing/invoices")).data;
+export const getInvoicingStatusAPI = async <T>() => (await cachedGet<T>(api, "/invoicing/status", undefined, 10_000)).data;
+export const getInvoicesAPI = async <T>() => (await cachedGet<T>(api, "/invoicing/invoices", undefined, 10_000)).data;
 export const updateArcaConfigAPI = async (payload: Record<string, unknown>) => {
   const { data } = await api.put("/invoicing/config", payload);
   return data;

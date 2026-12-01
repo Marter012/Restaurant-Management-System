@@ -202,14 +202,19 @@ async def create_online_order(data: OnlineOrderCreate, request: Request):
     allowed_promotion_ids = set(config.get('enabled_promotion_ids', []))
     if config.get('promotion_selection_restricted', False):
         promotion_rows = [p for p in promotion_rows if p.get('id') in allowed_promotion_ids]
+    promotion_rows = [p for p in promotion_rows if p.get('status', True) and p.get('items')]
+    if data.selected_promotion_ids is not None:
+        requested_promotion_ids = set(data.selected_promotion_ids)
+        available_promotion_ids = {str(p.get('id')) for p in promotion_rows}
+        if not requested_promotion_ids.issubset(available_promotion_ids):
+            raise HTTPException(422, 'Una o más promociones seleccionadas ya no están disponibles en la tienda.')
+        promotion_rows = [p for p in promotion_rows if str(p.get('id')) in requested_promotion_ids]
     available_by_product = {}
     for row in normalized_items:
         available_by_product[row['product_id']] = available_by_product.get(row['product_id'], 0) + int(row['quantity'])
     applied_promotions = []
     promotion_savings = 0.0
     for promotion in promotion_rows:
-        if not promotion.get('status', True) or not promotion.get('items'):
-            continue
         bundles = min((sum((available_by_product.get(pid, 0) for pid in group.get('product_ids', []))) // max(1, int(group.get('quantity', 1))) for group in promotion['items']), default=0)
         if bundles < 1:
             continue
@@ -239,7 +244,7 @@ async def create_online_order(data: OnlineOrderCreate, request: Request):
     now = DateUtils.now_argentina()
     counter = await store_repository.collection('counters').find_one_and_update({'_id': 'online_order_number'}, {'$inc': {'value': 1}}, upsert=True, return_document=ReturnDocument.AFTER)
     order_number = int(counter['value'])
-    order = {'order_number': order_number, 'customer_name': data.customer_name.strip() or 'Cliente online', 'phone': data.phone.strip(), 'customer_phone_normalized': store_customer_service.normalize_phone(data.phone), 'email': data.email, 'fulfillment': data.fulfillment, 'address': data.address.strip(), 'pickup_time': data.pickup_time, 'note': data.note, 'items': normalized_items, 'total': round(total, 2), 'applied_promotions': applied_promotions, 'currency': 'ARS', 'payment_status': 'pending', 'status': 'pending_payment', 'payment_provider': 'mercadopago', 'created_at': now, 'updated_at': now, 'payment_expires_at': now + timedelta(minutes=30), 'external_reference': str(uuid4()), 'cash_register_id': str(open_register.get('id') or open_register.get('_id'))}
+    order = {'order_number': order_number, 'customer_name': data.customer_name.strip() or 'Cliente online', 'phone': data.phone.strip(), 'customer_phone_normalized': store_customer_service.normalize_phone(data.phone) if data.phone.strip() else '', 'email': data.email, 'fulfillment': data.fulfillment, 'address': data.address.strip(), 'pickup_time': data.pickup_time, 'note': data.note, 'items': normalized_items, 'total': round(total, 2), 'applied_promotions': applied_promotions, 'currency': 'ARS', 'payment_status': 'pending', 'status': 'pending_payment', 'payment_provider': 'mercadopago', 'created_at': now, 'updated_at': now, 'payment_expires_at': now + timedelta(minutes=30), 'external_reference': str(uuid4()), 'cash_register_id': str(open_register.get('id') or open_register.get('_id'))}
     customer = await _get_customer_from_request(request)
     if customer:
         order['customer_id'] = str(customer['_id'])

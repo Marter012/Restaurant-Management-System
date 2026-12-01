@@ -54,6 +54,7 @@ export interface IOrder {
   online_order_id?: string | null;
   order_number: number;
   customer_name: string;
+  customer_phone?: string | null;
   observations?: string;
   parent_order_id?: string | null;
   additional_number?: number | null;
@@ -74,6 +75,7 @@ export interface IOrder {
 export interface ICreateOrder {
   order_number?: number;
   customer_name: string;
+  customer_phone?: string | null;
   observations?: string;
   parent_order_id?: string | null;
   items: ICreateOrderItem[];
@@ -92,6 +94,7 @@ export interface ICreateOrder {
 export interface IUpdateOrder {
   order_number?: number;
   customer_name?: string;
+  customer_phone?: string | null;
   observations?: string;
   items?: ICreateOrderItem[];
   extra_items?: { name: string; price: number; quantity: number }[];
@@ -115,6 +118,7 @@ export interface OrderItemForm {
 export interface OrderFormValues {
   order_number?: number;
   customer_name: string;
+  customer_phone?: string | null;
   observations?: string;
   items: OrderItemForm[];
   method_payment: string;

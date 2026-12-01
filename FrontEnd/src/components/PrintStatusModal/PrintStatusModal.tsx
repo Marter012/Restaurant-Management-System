@@ -38,6 +38,7 @@ import {
   printOrderAPI,
   updatePrintConfigAPI,
 } from "../../services/printAgentService.ts";
+import PrintAgentDevices from "./PrintAgentDevices.tsx";
 
 import { buildOrderTicket } from "../Tickets/OrderTicket.ts";
 
@@ -797,6 +798,8 @@ const handleFullRefresh = async () => {
           </RefreshButton>
         </HeaderActions>
       </PrintCenterHeader>
+
+      <PrintAgentDevices />
 
       {loading && !config && isPrintServer() ? (
         <ProcessingOverlay title="Conectando con impresión" message="Estamos estableciendo comunicación con Print Agent." />

@@ -1,6 +1,6 @@
-import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from app.config.settings import settings
 
 LOCAL_ALLOWED_ORIGINS = (
     'http://localhost:5173',
@@ -8,22 +8,13 @@ LOCAL_ALLOWED_ORIGINS = (
     'http://localhost:5174',
     'http://127.0.0.1:5174',
 )
-PRODUCTION_ALLOWED_ORIGINS = (
-    'https://restaurant-management-system-phi-umber.vercel.app',
-    'https://store-online-eight.vercel.app',
-)
-
 def configure_cors(app: FastAPI) -> None:
-    environment = os.getenv('APP_ENV', 'development').strip().lower()
-    origins = list(PRODUCTION_ALLOWED_ORIGINS)
+    environment = settings.APP_ENV.strip().lower()
+    origins = []
     if environment != 'production':
         origins.extend(LOCAL_ALLOWED_ORIGINS)
-    for variable in ('FRONTEND_URL', 'STORE_FRONTEND_URL'):
-        origins.extend(
-            origin.strip().rstrip('/')
-            for origin in os.getenv(variable, '').split(',')
-            if origin.strip()
-        )
+    for configured in (settings.FRONTEND_URL, settings.STORE_FRONTEND_URL):
+        origins.extend(origin.strip().rstrip('/') for origin in configured.split(',') if origin.strip())
     app.add_middleware(
         CORSMiddleware,
         allow_origins=sorted(set(origins)),

@@ -41,6 +41,9 @@ import {
   getPrinterStatusAPI,
 } from "../services/printAgentService.ts";
 import { setPrintAgentStatus } from "../store/slices/printAgentSlice.ts";
+import { getUsersAPI } from "../services/userService.ts";
+import { getSettingsAPI, getCommercialSettingsAPI, getEstablishmentAPI, getAuditRetentionAPI } from "../services/settingsService.ts";
+import { getStoreSettingsAPI } from "../services/storeSettingsService.ts";
 
 interface LoadingState {
   server: boolean;
@@ -253,12 +256,25 @@ const AppInitializer = ({ children }: AppInitializerProps) => {
       void loadPrintAgent();
 
                                                                
+      // Datos operativos y de configuración se precargan en paralelo.
+      // Los servicios GET usan caché compartida, por lo que las páginas reutilizan
+      // estas respuestas en lugar de repetir solicitudes al cambiar de pestaña.
+      const preloadSecondaryResources = Promise.allSettled([
+        getUsersAPI(),
+        getSettingsAPI(),
+        getCommercialSettingsAPI(),
+        getEstablishmentAPI(),
+        getAuditRetentionAPI(),
+        getStoreSettingsAPI(),
+      ]);
+
       await Promise.all([
         loadProducts(),
         loadOrders(),
         loadCashRegister(),
         loadCashMovements(),
         loadPromotions(),
+        preloadSecondaryResources,
       ]);
 
         

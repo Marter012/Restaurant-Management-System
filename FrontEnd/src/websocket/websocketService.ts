@@ -7,6 +7,10 @@ import { getOrdersAPI } from "../services/orderService.ts";
 import { getCashRegistersAPI } from "../services/cashRegisterService.ts";
 import { getCashMovementsAPI } from "../services/cashMovementService.ts";
 import { getPromotionsAPI } from "../services/promotionService.ts";
+import { getUsersAPI } from "../services/userService.ts";
+import { getSettingsAPI, getCommercialSettingsAPI, getEstablishmentAPI, getAuditRetentionAPI } from "../services/settingsService.ts";
+import { getStoreSettingsAPI } from "../services/storeSettingsService.ts";
+import { invalidateRequestCache } from "../services/requestCache.ts";
 
 import { setProducts } from "../store/slices/productSlice.ts";
 import { setOrders } from "../store/slices/orderSlice.ts";
@@ -41,6 +45,7 @@ const PRINTED_ORDER_STORAGE_KEY = "boutique-sabores-printed-orders";
 const PRINTED_ORDER_TTL_MS = 5 * 60 * 1000;
 const DEFAULT_REQUEST_TIMEOUT = 15000;
 const SOCKET_AUTH_TIMEOUT = 10000;
+const SELECTED_PRINT_AGENT_KEY = "mag-print-agent-device";
 
 let socket: WebSocket | null = null;
 let reconnectTimer: number | null = null;
@@ -50,6 +55,7 @@ let authTimer: number | null = null;
 let reconnectDelay = 1000;
 let stopped = false;
 let authenticated = false;
+let hasAuthenticatedConnection = false;
 let currentDispatch: AppDispatch | null = null;
 
 type PendingRequest = {
@@ -110,36 +116,69 @@ export const isPrintServer = (): boolean => {
   return !isSmallScreen && !isCoarsePointer && !isMobileUserAgent;
 };
 
-const refreshAllData = async (dispatch: AppDispatch) => {
+const refreshChangedResource = async (dispatch: AppDispatch, resource: string) => {
   try {
-    const [products, orders, cashRegisters, cashMovements, promotions] =
-      await Promise.all([
-        getProductsAPI(),
-        getOrdersAPI(),
-        getCashRegistersAPI(),
-        getCashMovementsAPI(),
-        getPromotionsAPI(),
-      ]);
-
-    dispatch(setProducts(products));
-    dispatch(setOrders(orders));
-    dispatch(setCashRegisters(cashRegisters));
-    dispatch(setCashMovements(cashMovements));
-    dispatch(setPromotions(promotions));
+    invalidateRequestCache(resource);
+    switch (resource) {
+      case "product":
+      case "stock_movement": {
+        const products = await getProductsAPI();
+        dispatch(setProducts(products));
+        break;
+      }
+      case "order": {
+        const orders = await getOrdersAPI();
+        dispatch(setOrders(orders));
+        break;
+      }
+      case "cash_register":
+      case "cash_registers": {
+        const cashRegisters = await getCashRegistersAPI();
+        dispatch(setCashRegisters(cashRegisters));
+        break;
+      }
+      case "cash_movement":
+      case "cash_movements": {
+        const movements = await getCashMovementsAPI();
+        dispatch(setCashMovements(movements));
+        break;
+      }
+      case "promotion": {
+        const promotions = await getPromotionsAPI();
+        dispatch(setPromotions(promotions));
+        break;
+      }
+      case "settings": {
+        // Los ajustes pueden cambiar precios, disponibilidad y datos de la tienda.
+        const [products] = await Promise.all([getProductsAPI(), getSettingsAPI(), getCommercialSettingsAPI(), getEstablishmentAPI(), getStoreSettingsAPI(), getAuditRetentionAPI()]);
+        dispatch(setProducts(products));
+        break;
+      }
+      case "user":
+      case "users":
+        await getUsersAPI();
+        break;
+      case "online_order":
+        window.dispatchEvent(new CustomEvent("online-order-refresh"));
+        break;
+      default:
+        break;
+    }
   } catch (error) {
-    console.error(
-      "No se pudieron sincronizar los datos tras un evento WebSocket:",
-      error,
-    );
+    console.error(`No se pudo sincronizar ${resource} tras un evento WebSocket:`, error);
   }
 };
 
-const scheduleRefresh = (dispatch: AppDispatch) => {
+const pendingRefreshResources = new Set<string>();
+const scheduleRefresh = (dispatch: AppDispatch, resource: string) => {
+  pendingRefreshResources.add(resource);
   if (refreshTimer !== null) window.clearTimeout(refreshTimer);
   refreshTimer = window.setTimeout(() => {
     refreshTimer = null;
-    void refreshAllData(dispatch);
-  }, 150);
+    const resources = [...pendingRefreshResources];
+    pendingRefreshResources.clear();
+    void Promise.all(resources.map((item) => refreshChangedResource(dispatch, item)));
+  }, 100);
 };
 
 const disconnectedStatus = (): PrinterStatus => ({
@@ -221,6 +260,7 @@ export const requestPrintAgentCommand = async <T = unknown>(
         JSON.stringify({
           type: "PRINT_AGENT_REQUEST",
           request_id: requestId,
+          device_id: localStorage.getItem(SELECTED_PRINT_AGENT_KEY) || undefined,
           action,
           payload,
         }),
@@ -421,8 +461,15 @@ const connectWebSocket = () => {
         const event = JSON.parse(message.data) as Record<string, unknown>;
 
         if (event.type === "AUTHENTICATED") {
+          const isReconnect = hasAuthenticatedConnection;
           authenticated = true;
+          hasAuthenticatedConnection = true;
           reconnectDelay = 1000;
+          if (isReconnect && currentDispatch) {
+            // Durante una desconexión pudieron perderse eventos: reconciliar recursos base.
+            invalidateRequestCache();
+            ["product", "order", "cash_register", "cash_movement", "promotion", "settings", "user", "online_order"].forEach((resource) => scheduleRefresh(currentDispatch!, resource));
+          }
           if (authTimer !== null) {
             window.clearTimeout(authTimer);
             authTimer = null;
@@ -450,6 +497,8 @@ const connectWebSocket = () => {
         if (!authenticated) return;
 
         if (event.type === "PRINT_STATUS") {
+          const selectedDevice = localStorage.getItem(SELECTED_PRINT_AGENT_KEY);
+          if (selectedDevice && event.device_id && event.device_id !== selectedDevice) return;
           const status = event.data as PrinterStatus;
           currentDispatch?.(
             setPrintAgentStatus({
@@ -470,7 +519,9 @@ const connectWebSocket = () => {
         }
 
         if (event.type === "DATA_CHANGED") {
-          if (currentDispatch) scheduleRefresh(currentDispatch);
+          const resource = typeof event.resource === "string" ? event.resource : "";
+          invalidateRequestCache(resource);
+          if (currentDispatch) scheduleRefresh(currentDispatch, resource);
           if (event.resource === "online_order") {
             window.dispatchEvent(
               new CustomEvent("online-order-refresh", {
@@ -538,12 +589,14 @@ const connectWebSocket = () => {
 export const startWebSocket = (dispatch: AppDispatch) => {
   currentDispatch = dispatch;
   stopped = false;
+  hasAuthenticatedConnection = false;
   connectWebSocket();
 };
 
 export const stopWebSocket = () => {
   stopped = true;
   authenticated = false;
+  hasAuthenticatedConnection = false;
   currentDispatch = null;
   clearTimers();
   rejectPendingRequests("La conexión WebSocket fue detenida.");

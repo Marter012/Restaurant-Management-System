@@ -1,6 +1,13 @@
 from app.database.connection import users_collection, password_reset_collection, cash_register_collection, cash_movement_collection
 
 async def create_indexes():
+    from app.database.connection import print_agents_collection, print_agent_pairings_collection
+    await print_agents_collection.create_index('device_id', unique=True)
+    await print_agents_collection.create_index('tenant_id')
+    await print_agent_pairings_collection.create_index('expires_at', expireAfterSeconds=0)
+    await print_agent_pairings_collection.create_index('code_hash', unique=True)
+    from app.database.connection import database
+    await database['print_agent_enrollment_attempts'].create_index('expires_at', expireAfterSeconds=0)
     await users_collection.create_index('username', unique=True)
     await users_collection.create_index('email', unique=True)
     await password_reset_collection.create_index('expires_at', expireAfterSeconds=0)

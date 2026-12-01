@@ -3,6 +3,7 @@ from app.services.user_service import UserService
 from app.schema.user_schema import UserCreate, UserResponse, UserUpdate
 from app.api.dependencies.auth import require_admin, require_admin_credentials_update
 from app.utils.exceptions import ForbiddenException
+from app.websocket.events import broadcast_change
 router = APIRouter(prefix='/users', tags=['Users'])
 service = UserService()
 
@@ -16,7 +17,9 @@ async def get_user(user_id: str, current_user=Depends(require_admin)):
 
 @router.post('/', response_model=UserResponse)
 async def create_user(user: UserCreate, current_user=Depends(require_admin)):
-    return await service.create(user)
+    result = await service.create(user)
+    await broadcast_change(resource='user', action='created', data={'id': (result.get('id') if isinstance(result, dict) else getattr(result, 'id', None))})
+    return result
 
 @router.put('/{user_id}', response_model=UserResponse)
 async def update_user(user_id: str, user: UserUpdate, current_user=Depends(require_admin_credentials_update)):
@@ -27,4 +30,6 @@ async def update_user(user_id: str, user: UserUpdate, current_user=Depends(requi
             raise ForbiddenException('Debés enviar únicamente el nuevo email y la nueva contraseña.')
         if user.email is None or user.password is None:
             raise ForbiddenException('El email y la contraseña son obligatorios.')
-    return await service.update(user_id, user)
+    result = await service.update(user_id, user)
+    await broadcast_change(resource='user', action='updated', data={'id': user_id})
+    return result

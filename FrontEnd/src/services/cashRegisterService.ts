@@ -5,6 +5,7 @@ import type {
 } from "../interfaces/CashRegister.ts";
 
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
                                                      
                           
@@ -12,7 +13,7 @@ import { api } from "./api.ts";
 
 export const getCashRegistersAPI =
   async (): Promise<ICashRegister[]> => {
-    const response = await api.get("/cashRegister/");
+    const response = await cachedGet<ICashRegister[]>(api, "/cashRegister/");
 
     return response.data;
   };
@@ -24,7 +25,7 @@ export const getCashRegistersAPI =
 export const getCashRegisterAPI = async (
   id: string,
 ): Promise<ICashRegister> => {
-  const response = await api.get(
+  const response = await cachedGet<ICashRegister>(api, 
     `/cashRegister/${id}`,
   );
 

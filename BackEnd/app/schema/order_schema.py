@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from app.schema.base_schema import MongoModel
 from app.schema.order_item_schema import OrderItemLoad, OrderItemResponse
 from app.schema.payment_schema import PaymentMethod, PaymentStatus, PaymentSplit
@@ -8,6 +8,7 @@ from app.schema.payment_schema import PaymentMethod, PaymentStatus, PaymentSplit
 class OrderCreate(BaseModel):
     order_number: int
     customer_name: str
+    customer_phone: str | None = Field(default=None, max_length=30)
     items: list[OrderItemLoad]
     method_payment: PaymentMethod
     status_payment: PaymentStatus
@@ -24,9 +25,19 @@ class OrderCreate(BaseModel):
     source: Literal['admin', 'online'] = 'admin'
     online_order_id: str | None = None
 
+    @field_validator('customer_phone', mode='before')
+    @classmethod
+    def validate_customer_phone(cls, value):
+        phone = str(value or '').strip()
+        digits = ''.join(character for character in phone if character.isdigit())
+        if phone and (not all(character.isdigit() or character in '+- ()' for character in phone) or not (8 <= len(digits) <= 15)):
+            raise ValueError('El teléfono debe contener entre 8 y 15 dígitos y usar un formato válido.')
+        return phone or None
+
 class OrderUpdate(BaseModel):
     order_number: int | None = None
     customer_name: str | None = None
+    customer_phone: str | None = Field(default=None, max_length=30)
     items: list[OrderItemLoad] | None = None
     method_payment: PaymentMethod | None = None
     status_payment: PaymentStatus | None = None
@@ -39,9 +50,19 @@ class OrderUpdate(BaseModel):
     payments: list[PaymentSplit] | None = None
     observation: str | None = None
 
+    @field_validator('customer_phone', mode='before')
+    @classmethod
+    def validate_customer_phone(cls, value):
+        phone = str(value or '').strip()
+        digits = ''.join(character for character in phone if character.isdigit())
+        if phone and (not all(character.isdigit() or character in '+- ()' for character in phone) or not (8 <= len(digits) <= 15)):
+            raise ValueError('El teléfono debe contener entre 8 y 15 dígitos y usar un formato válido.')
+        return phone or None
+
 class OrderResponse(MongoModel):
     order_number: int
     customer_name: str
+    customer_phone: str | None = Field(default=None, max_length=30)
     items: list[OrderItemResponse]
     method_payment: PaymentMethod
     status_payment: PaymentStatus

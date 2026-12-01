@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { useEffect, useState, type ReactNode } from "react";
+import { Navigate, useOutlet, useLocation, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import {
   ShieldCheckIcon
@@ -39,6 +39,19 @@ const SESSION_EXPIRED_EVENT = "boutique-sabores:session-expired";
 interface CurrentUserResponse {
   must_change_credentials?: boolean;
 }
+
+const CachedOutlet = () => {
+  const location = useLocation();
+  const outlet = useOutlet();
+  const [pages, setPages] = useState<Array<{ key: string; element: ReactNode }>>([]);
+  useEffect(() => {
+    setPages((current) => {
+      if (current.some((page) => page.key === location.pathname)) return current;
+      return [...current, { key: location.pathname, element: outlet }];
+    });
+  }, [location.pathname]);
+  return <>{pages.map((page) => <div key={page.key} style={{ display: page.key === location.pathname ? "contents" : "none" }} aria-hidden={page.key !== location.pathname}>{page.element}</div>)}{!pages.some((page) => page.key === location.pathname) ? outlet : null}</>;
+};
 
 const PrivateLayout = () => {
   const navigate = useNavigate();
@@ -193,7 +206,7 @@ const PrivateLayout = () => {
         {!mustChangeCredentials && <NavBar />}
 
         <MainContent>
-          <Outlet />
+          <CachedOutlet />
         </MainContent>
       </PrivateLayoutContainer>
 

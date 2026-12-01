@@ -5,13 +5,16 @@ export const getAxiosErrorMessage = (error: unknown, fallback?: string): string 
     return "Ocurrió un error inesperado.";
   }
 
-  console.error("========== ERROR AXIOS ==========");
-  console.error("STATUS:", error.response?.status);
-  console.error("DATA:", error.response?.data);
-  console.error("DETAIL:", error.response?.data?.detail);
-  console.error("MESSAGE:", error.response?.data?.message);
-  console.error("CONFIG:", error.config);
-  console.error("=================================");
+  // No registrar cuerpos de respuesta: pueden contener datos personales o información sensible.
+  console.error("Error de API", { status: error.response?.status, code: error.code });
+
+  if (error.code === "ECONNABORTED" || error.code === "ETIMEDOUT") {
+    return "El servidor tardó demasiado en responder. La solicitud se canceló por tiempo de espera; intentá nuevamente.";
+  }
+
+  if (!error.response && error.code === "ERR_NETWORK") {
+    return "No se pudo conectar con el servidor. Verificá tu conexión e intentá nuevamente.";
+  }
 
   const data = error.response?.data;
 

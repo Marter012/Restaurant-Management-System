@@ -1,7 +1,8 @@
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
 export const getOnlineOrdersAPI = async <T>() => {
-  const { data } = await api.get<T>("/online-orders");
+  const { data } = await cachedGet<T>(api, "/online-orders");
   return data;
 };
 export const refundOnlineOrderAPI = async <T>(id: string) =>

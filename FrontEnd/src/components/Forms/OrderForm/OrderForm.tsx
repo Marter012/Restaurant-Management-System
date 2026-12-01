@@ -429,6 +429,19 @@ export default function OrderForm({
             data-capitalize-words="true"
             disabled={readOnly}
           />
+          <label htmlFor="new-order-customer-phone">Teléfono (opcional)</label>
+          <Field
+            as={CustomerInput}
+            id="new-order-customer-phone"
+            name="customer_phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="Ej. 351 123 4567"
+            maxLength={30}
+            disabled={readOnly}
+          />
+          <ErrorMessage name="customer_phone" component={Error} />
         </div>
         <ObservationField>
           <label htmlFor="new-order-observations">

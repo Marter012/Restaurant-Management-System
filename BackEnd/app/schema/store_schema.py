@@ -47,13 +47,25 @@ class OnlineOrderItem(BaseModel):
 
 class OnlineOrderCreate(BaseModel):
     customer_name: str = Field(default='', max_length=120)
-    phone: str = Field(min_length=8, max_length=30)
+    phone: str = Field(default='', max_length=30)
+
+    @field_validator('phone', mode='before')
+    @classmethod
+    def validate_optional_phone(cls, value):
+        phone = str(value or '').strip()
+        digits = ''.join(character for character in phone if character.isdigit())
+        if phone and (not all(character.isdigit() or character in '+- ()' for character in phone) or not (8 <= len(digits) <= 15)):
+            raise ValueError('El teléfono debe contener entre 8 y 15 dígitos y usar un formato válido.')
+        return phone
     email: str | None = Field(default=None, max_length=254)
     fulfillment: Literal['pickup', 'delivery'] = 'pickup'
     address: str = Field(default='', max_length=300)
     customer_location: str = Field(default='', max_length=300)
     pickup_time: str = ''
     note: str = Field(default='', max_length=1000)
+    # None preserves the legacy behavior for older Store builds. An explicit
+    # list (including []) is the exact set selected by the public Store.
+    selected_promotion_ids: list[str] | None = Field(default=None, max_length=100)
     items: list[OnlineOrderItem] = Field(min_length=1)
 
     @field_validator('address', 'customer_location', mode='before')
@@ -73,7 +85,16 @@ class OnlineOrderStatusUpdate(BaseModel):
 class StoreCustomerCreate(BaseModel):
     first_name: str = Field(default='', max_length=80)
     last_name: str = Field(default='', max_length=80)
-    phone: str = Field(min_length=8, max_length=30)
+    phone: str = Field(default='', max_length=30)
+
+    @field_validator('phone', mode='before')
+    @classmethod
+    def validate_optional_phone(cls, value):
+        phone = str(value or '').strip()
+        digits = ''.join(character for character in phone if character.isdigit())
+        if phone and (not all(character.isdigit() or character in '+- ()' for character in phone) or not (8 <= len(digits) <= 15)):
+            raise ValueError('El teléfono debe contener entre 8 y 15 dígitos y usar un formato válido.')
+        return phone
     location: str = Field(default='', max_length=300)
 
     @field_validator('first_name', 'last_name', mode='before')

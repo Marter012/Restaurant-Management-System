@@ -4,13 +4,14 @@ import type {
 } from "../interfaces/CashMovements.ts";
 
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
                                  
                       
                                  
 
 export const getCashMovementsAPI = async (): Promise<ICashMovement[]> => {
-  const response = await api.get("/cashMovement/");
+  const response = await cachedGet<ICashMovement[]>(api, "/cashMovement/");
 
   return response.data;
 };

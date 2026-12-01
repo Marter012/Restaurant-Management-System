@@ -15,6 +15,7 @@ import {
   XIcon,
   ReceiptIcon,
   SignOutIcon,
+  BellRingingIcon,
 } from "@phosphor-icons/react";
 
 import { logout } from "../../services/authService.ts";
@@ -280,6 +281,11 @@ const Navigation = () => {
             style={{ color: "#F0ABFC" }}
           />{" "}
           <span>Tienda online</span>
+        </NavLink>
+
+        <NavLink to="/notifications" end onClick={closeMenu}>
+          <BellRingingIcon size={10} weight="duotone" style={{ color: "#FBBF24" }} />
+          <span>Notificaciones</span>
         </NavLink>
 
         <NavLink to="/settings" end onClick={closeMenu}>

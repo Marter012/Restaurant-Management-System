@@ -1,4 +1,5 @@
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
                                  
         
@@ -69,7 +70,7 @@ export interface AuditRetentionUpdateResponse {
                                  
 
 export const getSettingsAPI = async (): Promise<GeneralSettings> => {
-  const response = await api.get("/settings/");
+  const response = await cachedGet<GeneralSettings>(api, "/settings/");
   return response.data;
 };
 
@@ -89,7 +90,7 @@ export const updateSettingsAPI = async (
                                  
 
 export const getAuditAPI = async (): Promise<AuditEntry[]> => {
-  const response = await api.get("/audit/");
+  const response = await cachedGet<AuditEntry[]>(api, "/audit/", undefined, 10_000);
 
   return Array.isArray(response.data) ? response.data : [];
 };
@@ -101,9 +102,11 @@ export const getAuditAPI = async (): Promise<AuditEntry[]> => {
 export const getUnavailableIngredientsAPI = async (): Promise<
   UnavailableIngredient[]
 > => {
-  const response = await api.get("/product/unavailable-ingredients");
+  const response = await cachedGet<{ ingredient?: string; active?: boolean }[]>(api, "/product/unavailable-ingredients");
 
-  return Array.isArray(response.data) ? response.data : [];
+  return Array.isArray(response.data)
+    ? response.data.filter((item): item is { ingredient: string; active: boolean } => typeof item.ingredient === "string" && typeof item.active === "boolean")
+    : [];
 };
 
                                  
@@ -128,7 +131,7 @@ export const updateIngredientAvailabilityAPI = async (
 
 export const getEstablishmentAPI =
   async (): Promise<EstablishmentSettings> => {
-    const response = await api.get("/settings/establishment");
+    const response = await cachedGet<EstablishmentSettings>(api, "/settings/establishment");
 
     return {
       name: String(response.data?.name ?? "Boutique de Sabores"),
@@ -161,7 +164,7 @@ export const updateEstablishmentAPI = async (
 
 export const getCommercialSettingsAPI =
   async (): Promise<CommercialSettings> => {
-    const response = await api.get("/settings/commercial");
+    const response = await cachedGet<CommercialSettings>(api, "/settings/commercial");
     return response.data;
   };
 
@@ -182,7 +185,7 @@ export const updateCommercialSettingsAPI = async (
 
 export const getAuditRetentionAPI =
   async (): Promise<AuditRetentionSettings> => {
-    const response = await api.get("/settings/audit-retention");
+    const response = await cachedGet<AuditRetentionSettings>(api, "/settings/audit-retention");
     return response.data;
   };
 

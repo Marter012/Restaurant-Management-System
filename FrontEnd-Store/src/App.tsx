@@ -14,6 +14,7 @@ import { clearCustomerSession, readCustomerSession } from "./utils/customerSessi
 import { Page } from "./components/Page/Page.tsx";
 import { StoreOverlays } from "./components/StoreOverlays/StoreOverlays.tsx";
 import { useStoreNavigation } from "./hooks/useStoreNavigation.ts";
+import { NotificationsOptIn } from "./components/NotificationsOptIn.tsx";
 
 const App = () => {
   const {
@@ -345,10 +346,9 @@ const App = () => {
       );
       return;
     }
-    if (checkoutState.checkout.phone.replace(/\D/g, "").length < 8) {
-      checkoutState.setCheckoutError(
-        "Ingresá un teléfono válido (al menos 8 dígitos) para continuar.",
-      );
+    const phoneDigits = checkoutState.checkout.phone.replace(/\D/g, "");
+    if (phoneDigits && (phoneDigits.length < 8 || phoneDigits.length > 15 || !/^[0-9+()\s-]+$/.test(checkoutState.checkout.phone))) {
+      checkoutState.setCheckoutError("El teléfono es opcional. Si lo ingresás, debe contener entre 8 y 15 dígitos.");
       return;
     }
     if (
@@ -361,7 +361,11 @@ const App = () => {
     setPaying(true);
     checkoutState.setCheckoutError("");
     try {
-      const result = await createMercadoPagoOrder(cart, checkoutState.checkout);
+      const result = await createMercadoPagoOrder(
+        cart,
+        checkoutState.checkout,
+        pricing.applied.map((promotion) => promotion.id),
+      );
       if (!result.checkout_url)
         throw new Error("No se recibió el enlace de pago.");
       notify("Te estamos llevando a Mercado Pago.", "success");
@@ -436,6 +440,7 @@ const App = () => {
         onToast={notify}
         onCustomerAuthenticated={onCustomerAuthenticated}
       >
+      <NotificationsOptIn />
       <StoreOverlays
         store={activeStore}
         salesAvailable={salesAvailable}

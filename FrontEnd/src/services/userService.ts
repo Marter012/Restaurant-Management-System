@@ -1,4 +1,5 @@
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
 export interface SystemUser {
   id: string;
@@ -27,7 +28,7 @@ export interface CreateUserData {
 }
 
 export const getUsersAPI = async (): Promise<SystemUser[]> => {
-  const response = await api.get<SystemUser[]>("/users/");
+  const response = await cachedGet<SystemUser[]>(api, "/users/");
   return response.data;
 };
 

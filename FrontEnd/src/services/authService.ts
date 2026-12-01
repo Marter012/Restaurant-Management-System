@@ -1,5 +1,6 @@
 import { api } from "./api.ts";
 import { clearAuthTokens, saveAuthTokens } from "./authStorage.ts";
+import { clearRequestCache } from "./requestCache.ts";
 
 export interface LoginResponse {
   access_token: string;
@@ -75,6 +76,7 @@ export const getMe = async (forceRefresh = false): Promise<User> => {
 export const logout = (): void => {
   clearAuthTokens();
   clearUserCache();
+  clearRequestCache();
 };
 
 export const ForgotPassword = async (email: string) => {

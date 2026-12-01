@@ -5,9 +5,10 @@ import type {
 } from "../interfaces/Order.ts";
 
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
 export const getOrdersAPI = async (): Promise<IOrder[]> => {
-  const response = await api.get("/order/");
+  const response = await cachedGet<IOrder[]>(api, "/order/");
 
   return response.data;
 };
@@ -15,7 +16,7 @@ export const getOrdersAPI = async (): Promise<IOrder[]> => {
 export const getOrderAPI = async (
   order_number: number,
 ): Promise<IOrder> => {
-  const response = await api.get(`/order/${order_number}`);
+  const response = await cachedGet<IOrder>(api, `/order/${order_number}`);
 
   return response.data;
 };

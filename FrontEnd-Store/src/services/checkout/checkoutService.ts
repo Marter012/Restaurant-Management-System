@@ -1,16 +1,17 @@
 import { publicApiClient } from "../http/client.ts";
 import type { CartItem, CheckoutData } from "../../types/store.ts";
 
-export async function createMercadoPagoOrder(cart: CartItem[], checkout: CheckoutData) {
+export async function createMercadoPagoOrder(cart: CartItem[], checkout: CheckoutData, selectedPromotionIds: string[] = []) {
   const payload = {
     customer_name: checkout.customerName || "",
-    phone: checkout.phone,
+    phone: checkout.phone.trim(),
     email: checkout.email || null,
     fulfillment: checkout.fulfillment,
     address: checkout.address,
     customer_location: checkout.location,
     pickup_time: checkout.pickupTime,
     note: checkout.note,
+    selected_promotion_ids: selectedPromotionIds,
     items: cart.map((item) => ({
       product_id: item.product.id,
       quantity: item.quantity,

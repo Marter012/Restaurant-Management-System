@@ -1,4 +1,4 @@
-type StoreChangeHandler = (event: { resource: string; action: string; timestamp: string }) => void;
+type StoreChangeHandler = (event: { resource: string; action: string; timestamp: string; notification?: { title: string; body: string; url?: string } }) => void;
 type StatusHandler = (connected: boolean) => void;
 
 const RECONNECT_BASE_MS = 1000;
@@ -66,6 +66,10 @@ export class StoreWebSocketService {
       if (current !== this.socket) return;
       try {
         const message = JSON.parse(String(event.data));
+        if (message?.type === "STORE_PUSH_NOTIFICATION" && typeof message.title === "string") {
+          this.onChange?.({ resource: "notification", action: "push", timestamp: message.timestamp || new Date().toISOString(), notification: { title: message.title, body: message.body || "", url: message.url || "/" } });
+          return;
+        }
         if (message?.type === "STORE_DATA_CHANGED" && typeof message.resource === "string") {
           this.onChange?.({
             resource: message.resource,

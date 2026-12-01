@@ -113,6 +113,7 @@ export default function ModalOrderEdit({
       const updateData: IUpdateOrder = {
         order_number: values.order_number,
         customer_name: values.customer_name,
+        customer_phone: values.customer_phone?.trim() || null,
         observations: values.observations?.trim() ?? "",
         method_payment: isPending ? "pending" : (payments[0]?.method_payment ?? values.method_payment),
         status_payment: values.status_payment,

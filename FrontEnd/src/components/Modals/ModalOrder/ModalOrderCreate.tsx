@@ -178,22 +178,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
   );
 
   const products = allProducts.filter((item) => item.status === true);
-  useEffect(() => {
-    let active = true;
-
-    getProductsAPI()
-      .then((latestProducts) => {
-        if (active) dispatch(setProducts(latestProducts));
-      })
-      .catch((error) => {
-        console.error("No se pudieron actualizar los descuentos de productos:", error);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [dispatch]);
-
   const allOrders = useSelector((state: RootState) => state.orders.orders);
 
   const selectedDay = useSelector((state: RootState) => state.daySelected.day);
@@ -273,6 +257,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
 
   const initialValues: OrderFormValues = {
     customer_name: "",
+    customer_phone: "",
     observations: "",
     items: [],
     method_payment: "",
@@ -655,6 +640,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
               ? parentOrder.order_number
               : nextOrderNumber,
             customer_name: values.customer_name,
+            customer_phone: values.customer_phone?.trim() || null,
             observations: values.observations?.trim() ?? "",
             items: orderItems,
             method_payment:

@@ -12,8 +12,12 @@ export const buildWhatsAppUrl = (
   if (phone.length < 8 || phone.length > 15) {
     return { error: "La empresa todavía no configuró un número de WhatsApp válido. Contactá al establecimiento." };
   }
-  if (!checkout.customerName.trim() || !checkout.phone.trim() || !checkout.paymentMethod) {
-    return { error: "Completá tu nombre, teléfono y método de pago." };
+  const customerPhoneDigits = checkout.phone.replace(/\D/g, "");
+  if (!checkout.customerName.trim() || !checkout.paymentMethod) {
+    return { error: "Completá tu nombre y método de pago." };
+  }
+  if (customerPhoneDigits && (customerPhoneDigits.length < 8 || customerPhoneDigits.length > 15 || !/^[0-9+()\s-]+$/.test(checkout.phone))) {
+    return { error: "Si ingresás un teléfono, debe contener entre 8 y 15 dígitos." };
   }
   if (checkout.fulfillment === "delivery" && !checkout.address.trim()) return { error: "Ingresá la dirección de entrega." };
   if (checkout.fulfillment === "pickup" && !checkout.pickupTime) return { error: "Elegí un horario de retiro." };
@@ -33,7 +37,7 @@ export const buildWhatsAppUrl = (
   });
   const message = [
     `🍽️ *PEDIDO PARA ${store?.name?.toLocaleUpperCase("es") || "BOUTIQUE DE SABORES"}*`,
-    "", `👤 *Cliente:* ${checkout.customerName.trim()}`, `📞 *Teléfono:* ${checkout.phone.trim()}`, "", "🛒 *Detalle del pedido:*", ...lines,
+    "", `👤 *Cliente:* ${checkout.customerName.trim()}`, checkout.phone.trim() ? `📞 *Teléfono:* ${checkout.phone.trim()}` : "", "", "🛒 *Detalle del pedido:*", ...lines,
     "", `💰 *TOTAL: ${money(cartTotal)}*`, `💳 *Método de pago:* ${paymentLabel}`,
     checkout.fulfillment === "delivery" ? `🚚 *Entrega:* ${checkout.address.trim()}` : `🕒 *Horario de retiro:* ${checkout.pickupTime}`,
     checkout.note.trim() ? `📝 *Observaciones:* ${checkout.note.trim()}` : "",

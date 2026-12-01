@@ -5,6 +5,7 @@ import type {
   CreateProductValues,
 } from "../interfaces/Product.ts";
 import { api } from "./api.ts";
+import { cachedGet } from "./requestCache.ts";
 
 
                                  
@@ -12,7 +13,7 @@ import { api } from "./api.ts";
                                  
 
 export const getProductsAPI = async (): Promise<Product[]> => {
-  const response = await api.get("/product/");
+  const response = await cachedGet<Product[]>(api, "/product/");
 
   return response.data;
 };
@@ -22,7 +23,7 @@ export const getProductsAPI = async (): Promise<Product[]> => {
                                  
 
 export const getProductAPI = async (id : string): Promise<Product> => {
-  const response = await api.get(`/product/${id}`);
+  const response = await cachedGet<Product>(api, `/product/${id}`);
 
   return response.data;
 };
@@ -98,7 +99,7 @@ export const updateProductStatusAPI = async (
                                  
 
 export const getUnavailableIngredientsAPI = async (): Promise<string[]> => {
-  const response = await api.get("/product/unavailable-ingredients");
+  const response = await cachedGet<{ ingredient?: string; active?: boolean }[]>(api, "/product/unavailable-ingredients");
   return (response.data ?? [])
     .filter((item: { ingredient?: string; active?: boolean }) => item.active !== false)
     .map((item: { ingredient?: string }) => String(item.ingredient ?? "").trim())

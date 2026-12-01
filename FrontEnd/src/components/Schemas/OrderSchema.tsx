@@ -2,7 +2,8 @@ import * as Yup from "yup";
 import type { IOrder, OrderFormValues } from "../../interfaces/Order";
 
 export const OrderSchema = Yup.object({
-  customer_name: Yup.string().optional(),
+  customer_name: Yup.string().max(120).optional(),
+  customer_phone: Yup.string().trim().max(30, "El teléfono no puede superar los 30 caracteres").test("valid-phone", "Ingresá un teléfono válido (8 a 15 dígitos)", (value) => !value || (value.replace(/\D/g, "").length >= 8 && value.replace(/\D/g, "").length <= 15 && /^[0-9+()\s-]+$/.test(value))).optional(),
   observations: Yup.string()
     .max(500, "Las observaciones no pueden superar los 500 caracteres")
     .optional(),
@@ -77,6 +78,7 @@ export const OrderSchema = Yup.object({
 export const getOrderInitialValues = (order: IOrder): OrderFormValues => ({
   order_number: order.order_number ?? 1,
   customer_name: order.customer_name ?? "",
+  customer_phone: order.customer_phone ?? "",
   observations: order.observations ?? "",
 
   items:
