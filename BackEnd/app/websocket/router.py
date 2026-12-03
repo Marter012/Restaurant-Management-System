@@ -45,6 +45,8 @@ async def _authenticate_browser(websocket: WebSocket, message: dict) -> None:
         user = await user_repository.get_by_id(str(user_id))
         if not user or not user.get('status', False):
             raise ValueError('El usuario está inactivo o no existe.')
+        if int(claims.get('auth_version', 0)) != int(user.get('auth_version', 0)):
+            raise ValueError('La sesión fue invalidada.')
         current_claims = {'sub': str(user.get('id', user_id)), 'username': user.get('username', ''), 'role': user.get('role', ''), 'exp': claims.get('exp')}
         if not manager.authenticate_client(websocket, current_claims):
             raise ValueError('No se pudo autenticar esta conexión.')

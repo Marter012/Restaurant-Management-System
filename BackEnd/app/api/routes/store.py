@@ -1,7 +1,8 @@
 from fastapi import APIRouter, Depends, Request
 from app.api.dependencies.auth import get_current_user, require_admin
-from app.schema.store_schema import StoreConfigurationUpdate, OnlineOrderCreate, OnlineOrderStatusUpdate, StoreCustomerCreate, StoreCustomerUpdate
+from app.schema.store_schema import StoreConfigurationUpdate, OnlineOrderCreate, OnlineOrderStatusUpdate, StoreCustomerCreate, StoreCustomerLogin, StoreCustomerPasswordChange, StoreCustomerUpdate
 from app.services import store_service as service
+from app.services.rate_limit_service import enforce_request_limit
 router = APIRouter(tags=['Online Store'])
 
 @router.get('/settings/store')
@@ -13,12 +14,18 @@ async def update_store_configuration(data: StoreConfigurationUpdate, request: Re
     return await service.update_store_configuration(data, request, current_user)
 
 @router.post('/public/customers/access')
-async def access_store_customer(data: StoreCustomerCreate):
+async def access_store_customer(data: StoreCustomerLogin, request: Request):
+    await enforce_request_limit(request, 'customer-login', data.phone, ip_limit=30, identity_limit=8)
     return await service.access_store_customer(data)
 
 @router.post('/public/customers/register')
-async def register_store_customer(data: StoreCustomerCreate):
+async def register_store_customer(data: StoreCustomerCreate, request: Request):
+    await enforce_request_limit(request, 'customer-register', data.phone, ip_limit=10, identity_limit=3, window_seconds=3600)
     return await service.register_store_customer(data)
+
+@router.put('/public/customers/me/password')
+async def change_store_customer_password(data: StoreCustomerPasswordChange, request: Request):
+    return await service.change_store_customer_password(data, request)
 
 @router.get('/public/customers/me')
 async def get_store_customer_me(request: Request):

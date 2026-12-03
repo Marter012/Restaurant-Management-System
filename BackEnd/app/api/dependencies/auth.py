@@ -17,6 +17,8 @@ async def get_current_user(credentials=Depends(security)):
         raise UnauthorizedException('Usuario inactivo o inexistente')
     if not user or not user.get('status', False):
         raise UnauthorizedException('Usuario inactivo o inexistente')
+    if int(payload.get('auth_version', 0)) != int(user.get('auth_version', 0)):
+        raise UnauthorizedException('La sesión fue invalidada. Iniciá sesión nuevamente.')
     return {'sub': user['id'], 'username': user['username'], 'role': user['role'], 'must_change_credentials': user.get('must_change_credentials', False)}
 
 async def require_admin(current_user=Depends(get_current_user)):

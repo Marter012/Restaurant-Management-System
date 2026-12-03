@@ -1,5 +1,5 @@
 import { api } from "./api.ts";
-import { clearAuthTokens, saveAuthTokens } from "./authStorage.ts";
+import { clearAuthTokens, getRefreshToken, saveAuthTokens } from "./authStorage.ts";
 import { clearRequestCache } from "./requestCache.ts";
 
 export interface LoginResponse {
@@ -74,6 +74,8 @@ export const getMe = async (forceRefresh = false): Promise<User> => {
 };
 
 export const logout = (): void => {
+  const refreshToken = getRefreshToken();
+  if (refreshToken) void api.post("/auth/logout", { refresh_token: refreshToken }).catch(() => undefined);
   clearAuthTokens();
   clearUserCache();
   clearRequestCache();
@@ -101,8 +103,6 @@ export const VerifyCode = async (email: string, code: string) => {
 export type ResetStatus = "none" | "pending" | "verified" | "completed" | "expired";
 
 export const GetResetStatus = async (email: string): Promise<ResetStatus> => {
-  const response = await api.get<{ status: ResetStatus }>("/auth/reset-status", {
-    params: { email },
-  });
+  const response = await api.post<{ status: ResetStatus }>("/auth/reset-status", { email });
   return response.data.status;
 };

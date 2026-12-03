@@ -5,10 +5,11 @@ from datetime import timedelta, timezone
 from fastapi import HTTPException, Request
 from pymongo.errors import DuplicateKeyError
 from app.repositories.store_customer_repository import StoreCustomerRepository
+from app.utils.password import hash_password, verify_password
 from app.utils.dateZone import DateUtils
 
 class StoreCustomerService:
-    SESSION_MINUTES = 60 * 24 * 30
+    SESSION_MINUTES = 10
 
     def __init__(self, repository: StoreCustomerRepository | None=None) -> None:
         self.repository = repository or StoreCustomerRepository()
@@ -21,45 +22,72 @@ class StoreCustomerService:
     def _token_hash(token: str) -> str:
         return hashlib.sha256(token.encode('utf-8')).hexdigest()
 
-    async def access(self, data, *, reject_existing: bool=False) -> dict:
+    async def _issue_session(self, customer: dict, phone: str) -> dict:
+        now = DateUtils.now_argentina()
+        token = secrets.token_urlsafe(36)
+        await self.repository.update(customer['_id'], {'token_hash': self._token_hash(token), 'token_expires_at': now + timedelta(minutes=self.SESSION_MINUTES), 'last_login_at': now})
+        return {'token': token, 'customer_id': str(customer['_id']), 'first_name': customer.get('first_name', ''), 'last_name': customer.get('last_name', ''), 'phone': phone, 'location': customer.get('location', ''), 'expires_in': self.SESSION_MINUTES * 60}
+
+    async def access(self, data) -> dict:
         phone = self.normalize_phone(data.phone)
-        first_name = data.first_name.strip()
-        last_name = data.last_name.strip()
         if len(phone) < 8 or len(phone) > 15:
             raise HTTPException(422, 'Ingresá un número de teléfono válido.')
         customer = await self.repository.get_by_phone(phone)
-        if customer and reject_existing:
-            raise HTTPException(status_code=409, detail='Este número de teléfono ya tiene una cuenta registrada. Iniciá sesión para continuar. Recordá que solamente se permite una cuenta por número de teléfono.')
-        if customer and (not customer.get('active', True)):
-            raise HTTPException(status_code=403, detail='Esta cuenta no está activa. Comunicate con el establecimiento.')
+        invalid = HTTPException(status_code=401, detail='Teléfono o contraseña incorrectos.')
+        if not customer or not customer.get('active', True) or not customer.get('password_hash'):
+            raise invalid
+        if not verify_password(data.password, customer['password_hash']):
+            raise invalid
+        return await self._issue_session(customer, phone)
+
+    async def register(self, data) -> dict:
+        phone = self.normalize_phone(data.phone)
+        if len(phone) < 8 or len(phone) > 15:
+            raise HTTPException(422, 'Ingresá un número de teléfono válido.')
         now = DateUtils.now_argentina()
+        password_hash = hash_password(data.password)
+        history_reset = False
+        created_new = False
+        customer = await self.repository.get_by_phone(phone)
+        document = {'first_name': data.first_name.strip(), 'last_name': data.last_name.strip(), 'phone': phone, 'location': data.location.strip(), 'password_hash': password_hash, 'created_at': now, 'updated_at': now, 'active': True}
         if not customer:
-            document = {'first_name': first_name, 'last_name': last_name, 'phone': phone, 'location': data.location.strip(), 'created_at': now, 'active': True}
             try:
                 customer = await self.repository.create(document)
+                created_new = True
             except DuplicateKeyError:
                 customer = await self.repository.get_by_phone(phone)
-                if not customer:
-                    raise HTTPException(status_code=409, detail='Este número de teléfono ya está registrado. Solo se permite una cuenta por número de teléfono.')
-                if reject_existing:
-                    raise HTTPException(status_code=409, detail='Este número de teléfono ya tiene una cuenta registrada. Iniciá sesión para continuar. Recordá que solamente se permite una cuenta por número de teléfono.')
-                if not customer.get('active', True):
-                    raise HTTPException(403, 'Esta cuenta no está activa. Comunicate con el establecimiento.')
-        elif data.location.strip() or first_name or last_name:
-            changes = {'updated_at': DateUtils.now_argentina()}
-            if data.location.strip():
-                changes['location'] = data.location.strip()
-            if first_name:
-                changes['first_name'] = first_name
-            if last_name:
-                changes['last_name'] = last_name
-            await self.repository.update(customer['_id'], changes)
-            customer.update(changes)
-        token = secrets.token_urlsafe(36)
-        await self.repository.update(customer['_id'], {'token_hash': self._token_hash(token), 'token_expires_at': now + timedelta(minutes=self.SESSION_MINUTES), 'last_login_at': now})
-        customer_id = str(customer['_id'])
-        linked_count = await self.repository.attach_guest_orders(customer_id, phone, self.normalize_phone)
-        return {'token': token, 'customer_id': customer_id, 'first_name': customer.get('first_name', first_name), 'last_name': customer.get('last_name', last_name), 'phone': phone, 'location': customer.get('location', ''), 'expires_in': self.SESSION_MINUTES * 60, 'linked_orders': linked_count}
+                if not customer or customer.get('password_hash'):
+                    raise HTTPException(status_code=409, detail='Ya existe una cuenta para ese teléfono. Iniciá sesión o comunicate con el comercio.')
+        if customer and not created_new:
+            if not customer.get('active', True):
+                raise HTTPException(403, 'Esta cuenta no está activa. Comunicate con el establecimiento.')
+            if customer.get('password_hash'):
+                raise HTTPException(status_code=409, detail='Ya existe una cuenta para ese teléfono. Iniciá sesión.')
+            # Old accounts trusted phone possession alone. Remove their old
+            # linked orders and credentials before allowing password enrollment.
+            history_reset = True
+            await self.repository.detach_legacy_orders(str(customer['_id']))
+            changed = await self.repository.customers.update_one(
+                {'_id': customer['_id'], 'password_hash': {'$exists': False}},
+                {'$set': document, '$unset': {'token_hash': '', 'token_expires_at': ''}},
+            )
+            if not changed.modified_count:
+                raise HTTPException(status_code=409, detail='La cuenta cambió durante el registro. Intentá iniciar sesión.')
+            customer.update(document)
+        response = await self._issue_session(customer, phone)
+        response['legacy_history_reset'] = history_reset
+        return response
+
+    async def change_password(self, data, request: Request) -> dict:
+        customer = await self.get_from_request(request)
+        if not customer:
+            raise HTTPException(401, 'La sesión venció. Volvé a iniciar sesión.')
+        if not verify_password(data.current_password, customer.get('password_hash', '')):
+            raise HTTPException(400, 'La contraseña actual es incorrecta.')
+        if data.current_password == data.new_password:
+            raise HTTPException(422, 'La nueva contraseña debe ser diferente.')
+        await self.repository.update_password(customer['_id'], hash_password(data.new_password))
+        return {'success': True, 'message': 'La contraseña fue actualizada. Iniciá sesión nuevamente.'}
 
     async def get_from_request(self, request: Request):
         authorization = request.headers.get('Authorization', '')

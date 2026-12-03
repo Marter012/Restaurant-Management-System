@@ -1,5 +1,6 @@
 import secrets
 from datetime import timedelta
+from bson import ObjectId
 from app.repositories.password_reset_repository import PasswordResetRepository
 from app.repositories.user_repository import UserRepository
 from app.services.email_service import EmailService
@@ -63,7 +64,9 @@ class PasswordResetService:
         if not verify_password(code, reset['code_hash']):
             raise UnauthorizedException('El código de recuperación ingresado es incorrecto.')
         password_hash = hash_password(new_password)
-        await self.user_repository.update(user['id'], {'password_hash': password_hash})
+        await self.user_repository.collection.update_one({'_id': ObjectId(user['id'])}, {'$set': {'password_hash': password_hash}, '$inc': {'auth_version': 1}})
+        from app.database.connection import database
+        await database['auth_sessions'].delete_many({'user_id': user['id']})
         await self.repository.mark_as_used(reset['id'])
         return True
 

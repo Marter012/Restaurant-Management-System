@@ -13,7 +13,8 @@ import {
   ArrowClockwiseIcon,
 } from "@phosphor-icons/react";
 import { api } from "../../services/api.ts";
-import { ContainerPage } from "../PageStyles.ts";
+import ManagementPushSetup from "../../components/Notifications/ManagementPushSetup.tsx";
+import { ContainerPage } from "../../components/Pages/PageStyles.ts";
 import {
   Layout,
   Composer,
@@ -172,6 +173,7 @@ export default function Notifications() {
               ? `Push configurado · ${subscribers.toLocaleString("es-AR")} dispositivos suscriptos`
               : "Push no configurado. Revisá las variables VAPID del backend."}
           </div>
+          <ManagementPushSetup configured={supported} />
           <label htmlFor="notification-category">Tipo de notificación</label>
           <div className="choice">
             <button

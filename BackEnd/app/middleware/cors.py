@@ -15,6 +15,8 @@ def configure_cors(app: FastAPI) -> None:
         origins.extend(LOCAL_ALLOWED_ORIGINS)
     for configured in (settings.FRONTEND_URL, settings.STORE_FRONTEND_URL):
         origins.extend(origin.strip().rstrip('/') for origin in configured.split(',') if origin.strip())
+    if environment == 'production' and not origins:
+        raise RuntimeError('Configurá FRONTEND_URL y/o STORE_FRONTEND_URL antes de iniciar en producción.')
     app.add_middleware(
         CORSMiddleware,
         allow_origins=sorted(set(origins)),

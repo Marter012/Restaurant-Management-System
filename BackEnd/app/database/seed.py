@@ -7,7 +7,7 @@ async def create_initial_admin():
     existing_admin = await users_collection.find_one({'role': 'admin'})
     if existing_admin:
         return
-    admin_data = {'username': settings.INITIAL_ADMIN_USERNAME, 'email': settings.INITIAL_ADMIN_EMAIL, 'password_hash': hash_password(settings.INITIAL_ADMIN_PASSWORD), 'role': 'admin', 'created_at': DateUtils.now_argentina(), 'status': True, 'must_change_credentials': True}
+    admin_data = {'username': settings.INITIAL_ADMIN_USERNAME, 'email': settings.INITIAL_ADMIN_EMAIL, 'password_hash': hash_password(settings.INITIAL_ADMIN_PASSWORD), 'role': 'admin', 'created_at': DateUtils.now_argentina(), 'status': True, 'must_change_credentials': True, 'auth_version': 0}
     await users_collection.insert_one(admin_data)
     pass
 

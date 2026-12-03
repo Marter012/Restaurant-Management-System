@@ -2,7 +2,7 @@ import { CUSTOMER_SESSION_KEY } from "../constants/store.ts";
 import type { CustomerProfile } from "../services/customer/customerService.ts";
 
 export const CUSTOMER_SESSION_DURATION_SECONDS = 10 * 60;
-const CUSTOMER_SESSION_VERSION = 2;
+const CUSTOMER_SESSION_VERSION = 3;
 
 export interface StoredCustomerSession {
   token: string;
@@ -13,7 +13,8 @@ export interface StoredCustomerSession {
 
 export function readCustomerSession(): StoredCustomerSession | null {
   try {
-    const raw = localStorage.getItem(CUSTOMER_SESSION_KEY);
+    localStorage.removeItem(CUSTOMER_SESSION_KEY);
+    const raw = sessionStorage.getItem(CUSTOMER_SESSION_KEY);
     if (!raw) return null;
 
     const session = JSON.parse(raw) as Partial<StoredCustomerSession>;
@@ -26,13 +27,13 @@ export function readCustomerSession(): StoredCustomerSession | null {
       Number(session.expiresAt) > Date.now();
 
     if (!valid) {
-      localStorage.removeItem(CUSTOMER_SESSION_KEY);
+      sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
       return null;
     }
 
     return session as StoredCustomerSession;
   } catch {
-    localStorage.removeItem(CUSTOMER_SESSION_KEY);
+    sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
     return null;
   }
 }
@@ -60,10 +61,10 @@ export function saveCustomerSession(
     version: CUSTOMER_SESSION_VERSION,
   };
 
-  localStorage.setItem(CUSTOMER_SESSION_KEY, JSON.stringify(session));
+  sessionStorage.setItem(CUSTOMER_SESSION_KEY, JSON.stringify(session));
   return session;
 }
 
 export function clearCustomerSession() {
-  localStorage.removeItem(CUSTOMER_SESSION_KEY);
+  sessionStorage.removeItem(CUSTOMER_SESSION_KEY);
 }

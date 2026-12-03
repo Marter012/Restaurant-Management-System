@@ -1,6 +1,9 @@
 from datetime import timedelta
+from datetime import datetime, timezone
+import hashlib
 from app.repositories.user_repository import UserRepository
 from app.services.password_reset_service import PasswordResetService
+from app.database.connection import database
 from app.utils.exceptions import UnauthorizedException, NotFoundException
 from app.utils.password import verify_password
 from app.utils.jwt import create_access_token, create_refresh_token, decode_refresh_token
@@ -22,10 +25,12 @@ class AuthService:
             raise UnauthorizedException('El usuario asociado al token no existe o se encuentra inactivo.')
         return user
 
-    def _build_tokens(self, user):
+    async def _build_tokens(self, user):
         must_change = user.get('must_change_credentials', False)
-        claims = {'sub': user['id'], 'username': user['username'], 'role': user['role'], 'must_change_credentials': must_change}
-        return {'access_token': create_access_token(claims, timedelta(minutes=self.ACCESS_TOKEN_EXPIRE_MINUTES)), 'token_type': 'bearer', 'refresh_token': create_refresh_token(user['id'], timedelta(days=self.REFRESH_TOKEN_EXPIRE_DAYS)), 'expires_in': self.ACCESS_TOKEN_EXPIRE_MINUTES * 60, 'must_change_credentials': must_change}
+        claims = {'sub': user['id'], 'username': user['username'], 'role': user['role'], 'must_change_credentials': must_change, 'auth_version': int(user.get('auth_version', 0))}
+        refresh_token = create_refresh_token(user['id'], timedelta(days=self.REFRESH_TOKEN_EXPIRE_DAYS))
+        await database['auth_sessions'].insert_one({'user_id': str(user['id']), 'token_hash': hashlib.sha256(refresh_token.encode()).hexdigest(), 'expires_at': datetime.now(timezone.utc) + timedelta(days=self.REFRESH_TOKEN_EXPIRE_DAYS), 'created_at': datetime.now(timezone.utc)})
+        return {'access_token': create_access_token(claims, timedelta(minutes=self.ACCESS_TOKEN_EXPIRE_MINUTES)), 'token_type': 'bearer', 'refresh_token': refresh_token, 'expires_in': self.ACCESS_TOKEN_EXPIRE_MINUTES * 60, 'must_change_credentials': must_change}
 
     async def login(self, username, password):
         user = await self.repository.get_by_username(username)
@@ -35,14 +40,24 @@ class AuthService:
             raise UnauthorizedException('Usuario o contraseña incorrectos.')
         if not verify_password(password, user['password_hash']):
             raise UnauthorizedException('Usuario o contraseña incorrectos.')
-        return self._build_tokens(user)
+        return await self._build_tokens(user)
 
     async def refresh(self, refresh_token):
         payload = decode_refresh_token(refresh_token)
         user_id = payload.get('sub')
         if not user_id:
             raise UnauthorizedException('El refresh token no contiene un usuario válido.')
-        return self._build_tokens(await self._get_active_user_by_id(user_id))
+        user = await self._get_active_user_by_id(user_id)
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        session = await database['auth_sessions'].find_one_and_delete({'user_id': str(user_id), 'token_hash': token_hash, 'expires_at': {'$gt': datetime.now(timezone.utc)}})
+        if not session:
+            raise UnauthorizedException('La sesión expiró o ya fue renovada. Iniciá sesión nuevamente.')
+        return await self._build_tokens(user)
+
+    async def logout(self, refresh_token: str):
+        token_hash = hashlib.sha256(refresh_token.encode()).hexdigest()
+        await database['auth_sessions'].delete_one({'token_hash': token_hash})
+        return {'success': True}
 
     async def forgot_password(self, email):
         await self.password_reset_service.create_reset_code(email)

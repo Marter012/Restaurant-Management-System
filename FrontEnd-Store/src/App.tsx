@@ -15,6 +15,7 @@ import { Page } from "./components/Page/Page.tsx";
 import { StoreOverlays } from "./components/StoreOverlays/StoreOverlays.tsx";
 import { useStoreNavigation } from "./hooks/useStoreNavigation.ts";
 import { NotificationsOptIn } from "./components/NotificationsOptIn.tsx";
+import { PWAInstallPrompt } from "./components/PWAInstallPrompt.tsx";
 
 const App = () => {
   const {
@@ -441,6 +442,7 @@ const App = () => {
         onCustomerAuthenticated={onCustomerAuthenticated}
       >
       <NotificationsOptIn />
+      <PWAInstallPrompt />
       <StoreOverlays
         store={activeStore}
         salesAvailable={salesAvailable}

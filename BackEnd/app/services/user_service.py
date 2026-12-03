@@ -3,6 +3,7 @@ from app.services.base_service import BaseService
 from app.utils.password import hash_password, verify_password
 from app.utils.exceptions import ConflictException
 from app.utils.dateZone import DateUtils
+from app.database.connection import database
 
 class UserService(BaseService):
 
@@ -16,7 +17,7 @@ class UserService(BaseService):
         existing_email = await self.repository.get_by_email(data.email)
         if existing_email:
             raise ConflictException('Email ya se encuentra asociado a un cliente.')
-        user_data = {'username': data.username, 'password_hash': hash_password(data.password), 'role': data.role, 'email': data.email, 'status': data.status, 'created_at': DateUtils.now_argentina()}
+        user_data = {'username': data.username, 'password_hash': hash_password(data.password), 'role': data.role, 'email': data.email, 'status': data.status, 'created_at': DateUtils.now_argentina(), 'auth_version': 0}
         return await self.repository.create(user_data)
 
     async def update(self, document_id, data):
@@ -43,6 +44,10 @@ class UserService(BaseService):
                 raise ConflictException('Email ya se encuentra asociado a un cliente.')
         if 'password' in update_data:
             update_data['password_hash'] = hash_password(update_data.pop('password'))
+            update_data['auth_version'] = int(existing_user.get('auth_version', 0)) + 1
         if must_change:
             update_data['must_change_credentials'] = False
-        return await self.repository.update(document_id, update_data)
+        updated = await self.repository.update(document_id, update_data)
+        if 'auth_version' in update_data:
+            await database['auth_sessions'].delete_many({'user_id': document_id})
+        return updated

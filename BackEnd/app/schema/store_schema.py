@@ -82,19 +82,22 @@ class OnlineOrderCreate(BaseModel):
 class OnlineOrderStatusUpdate(BaseModel):
     status: str
 
-class StoreCustomerCreate(BaseModel):
-    first_name: str = Field(default='', max_length=80)
-    last_name: str = Field(default='', max_length=80)
-    phone: str = Field(default='', max_length=30)
+class StoreCustomerLogin(BaseModel):
+    phone: str = Field(min_length=8, max_length=30)
+    password: str = Field(min_length=12, max_length=128)
 
     @field_validator('phone', mode='before')
     @classmethod
-    def validate_optional_phone(cls, value):
+    def validate_customer_login_phone(cls, value):
         phone = str(value or '').strip()
         digits = ''.join(character for character in phone if character.isdigit())
-        if phone and (not all(character.isdigit() or character in '+- ()' for character in phone) or not (8 <= len(digits) <= 15)):
-            raise ValueError('El teléfono debe contener entre 8 y 15 dígitos y usar un formato válido.')
+        if not 8 <= len(digits) <= 15 or any(not (c.isdigit() or c in '+ ()-.') for c in phone):
+            raise ValueError('Ingresá un número de teléfono válido.')
         return phone
+
+class StoreCustomerCreate(StoreCustomerLogin):
+    first_name: str = Field(default='', max_length=80)
+    last_name: str = Field(default='', max_length=80)
     location: str = Field(default='', max_length=300)
 
     @field_validator('first_name', 'last_name', mode='before')
@@ -102,21 +105,14 @@ class StoreCustomerCreate(BaseModel):
     def clean_optional_name(cls, value):
         return str(value or '').strip()
 
-    @field_validator('phone', mode='before')
-    @classmethod
-    def validate_required_phone(cls, value):
-        value = str(value or '').strip()
-        digits = ''.join((character for character in value if character.isdigit()))
-        if len(digits) < 8 or len(digits) > 15:
-            raise ValueError('Ingresá un número de teléfono válido.')
-        if any((not (character.isdigit() or character in '+ ()-.') for character in value)):
-            raise ValueError('El teléfono contiene caracteres no válidos.')
-        return value
-
     @field_validator('location', mode='before')
     @classmethod
     def clean_optional_location(cls, value):
         return str(value or '').strip()
+
+class StoreCustomerPasswordChange(BaseModel):
+    current_password: str = Field(min_length=12, max_length=128)
+    new_password: str = Field(min_length=12, max_length=128)
 
 class StoreCustomerUpdate(BaseModel):
     first_name: str = Field(default='', max_length=80)

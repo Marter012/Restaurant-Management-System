@@ -1,4 +1,7 @@
 from datetime import timedelta
+import hashlib
+import hmac
+import time
 import secrets
 from ipaddress import ip_address
 from urllib.parse import urlparse
@@ -8,7 +11,7 @@ from bson import ObjectId
 from pymongo import ReturnDocument
 from fastapi import HTTPException, Request
 from app.repositories.store_repository import store_repository
-from app.schema.store_schema import StoreConfigurationUpdate, OnlineOrderCreate, OnlineOrderStatusUpdate, StoreCustomerCreate, StoreCustomerUpdate
+from app.schema.store_schema import StoreConfigurationUpdate, OnlineOrderCreate, OnlineOrderStatusUpdate, StoreCustomerCreate, StoreCustomerLogin, StoreCustomerPasswordChange, StoreCustomerUpdate
 from app.services.settings_service import SettingsService
 from app.services.product_service import ProductService
 from app.services.promotion_service import PromotionService
@@ -85,11 +88,14 @@ async def update_store_configuration(data: StoreConfigurationUpdate, request: Re
     await broadcast_change('settings', 'store_configuration_updated', result, request.headers.get('X-Client-ID'))
     return result
 
-async def access_store_customer(data: StoreCustomerCreate):
+async def access_store_customer(data: StoreCustomerLogin):
     return await store_customer_service.access(data)
 
 async def register_store_customer(data: StoreCustomerCreate):
-    return await store_customer_service.access(data, reject_existing=True)
+    return await store_customer_service.register(data)
+
+async def change_store_customer_password(data: StoreCustomerPasswordChange, request: Request):
+    return await store_customer_service.change_password(data, request)
 
 async def _get_customer_from_request(request: Request):
     return await store_customer_service.get_from_request(request)
@@ -289,6 +295,22 @@ async def mercadopago_webhook(request: Request):
     if not payment_id:
         pass
         return {'received': True, 'matched': False, 'reason': 'payment_id_missing'}
+    if settings.MERCADOPAGO_WEBHOOK_SECRET:
+        signature = request.headers.get('x-signature', '')
+        request_id = request.headers.get('x-request-id', '')
+        parts = dict(part.split('=', 1) for part in signature.split(',') if '=' in part)
+        timestamp = parts.get('ts', '')
+        supplied = parts.get('v1', '')
+        manifest = f"id:{str(payment_id).lower()};request-id:{request_id};ts:{timestamp};"
+        expected = hmac.new(settings.MERCADOPAGO_WEBHOOK_SECRET.encode('utf-8'), manifest.encode('utf-8'), hashlib.sha256).hexdigest()
+        try:
+            timestamp_valid = abs(int(time.time()) - int(timestamp) // 1000) <= 86400
+        except (TypeError, ValueError):
+            timestamp_valid = False
+        if not request_id or not supplied or not timestamp_valid or not hmac.compare_digest(expected, supplied):
+            raise HTTPException(status_code=401, detail='Firma de notificación de pago inválida.')
+    elif settings.APP_ENV.strip().lower() == 'production':
+        raise HTTPException(status_code=503, detail='La verificación de pagos no está configurada en el servidor.')
     token = settings.MERCADOPAGO_ACCESS_TOKEN.strip()
     if not token:
         raise HTTPException(503, 'Mercado Pago no está configurado.')

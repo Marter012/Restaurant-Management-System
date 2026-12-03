@@ -14,6 +14,7 @@ import {
 } from "../../utils/icons.ts";
 import {
   accessCustomer,
+  registerCustomer,
   getCustomerOrders,
   requestCustomerOrderRefund,
   updateCustomerMe,
@@ -152,6 +153,10 @@ export function CustomerAccount({
 }: Props) {
   const [session, setSession] = useState(readCustomerSession);
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [registering, setRegistering] = useState(false);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [busy, setBusy] = useState(false);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -218,7 +223,9 @@ export function CustomerAccount({
     setBusy(true);
     try {
       const normalizedPhone = phone.replace(/\D/g, "");
-      const result = await accessCustomer({ phone: normalizedPhone });
+      const result = registering
+        ? await registerCustomer({ phone: normalizedPhone, password, first_name: firstName.trim(), last_name: lastName.trim() })
+        : await accessCustomer({ phone: normalizedPhone, password });
       if (!result.token)
         throw new Error("El servidor no devolvió el token de acceso.");
       const profile: CustomerProfile = {
@@ -234,10 +241,9 @@ export function CustomerAccount({
       );
       setSession(next);
       onAuthenticated?.(profile);
-      onToast(
-        "Sesión iniciada correctamente. Tenés 10 minutos de acceso.",
-        "success",
-      );
+      onToast(result.legacy_history_reset
+        ? "Cuenta protegida con contraseña. Los pedidos anteriores no verificados no se asociaron a esta cuenta."
+        : registering ? "Cuenta creada. La sesión vence en 10 minutos." : "Sesión iniciada. La sesión vence en 10 minutos.", "success");
     } catch (error) {
       onToast(getApiError(error), "error");
     } finally {
@@ -331,11 +337,9 @@ export function CustomerAccount({
           <div className="login-icon">
             <UserCircleIcon size={34} weight="duotone" />
           </div>
-          <h2>Estás por iniciar sesión</h2>
+          <h2>{registering ? "Crear una cuenta" : "Iniciar sesión"}</h2>
           <p>
-            Ingresá el número de teléfono que utilizaste al realizar tus
-            compras. Si todavía no tenés una cuenta, la crearemos con ese
-            número.
+            Usá tu teléfono y una contraseña para proteger los datos de tu cuenta.
           </p>
           <LoginField>
             {" "}
@@ -356,17 +360,22 @@ export function CustomerAccount({
               }}
             />
           </LoginField>
+          {registering && <>
+            <LoginField>Nombre<input value={firstName} onChange={(event) => setFirstName(event.target.value)} autoComplete="given-name" maxLength={80} /></LoginField>
+            <LoginField>Apellido<input value={lastName} onChange={(event) => setLastName(event.target.value)} autoComplete="family-name" maxLength={80} /></LoginField>
+          </>}
+          <LoginField>Contraseña<input type="password" value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={registering ? "new-password" : "current-password"} minLength={12} maxLength={128} /></LoginField>
           <LoginButton
             type="button"
-            disabled={busy || phone.replace(/\D/g, "").length < 8}
+            disabled={busy || phone.replace(/\D/g, "").length < 8 || password.length < 12 || (registering && (!firstName.trim() || !lastName.trim()))}
             onClick={() => void submit()}
           >
-            {busy ? "Ingresando…" : "Continuar"}
+            {busy ? "Procesando…" : registering ? "Crear cuenta" : "Ingresar"}
           </LoginButton>
           <small>
-            El teléfono es el único dato obligatorio. El acceso todavía no
-            utiliza verificación OTP.
+            Usamos contraseña protegida en el Backend. No se envían códigos SMS ni se usa un servicio externo.
           </small>
+          <button type="button" onClick={() => setRegistering((value) => !value)} style={{ marginTop: 12, border: 0, background: "transparent", color: "var(--app-primary)", fontWeight: 800, cursor: "pointer" }}>{registering ? "Ya tengo cuenta: iniciar sesión" : "Crear una cuenta nueva"}</button>
         </LoginPanel>
       ) : (
         <AccountGrid>

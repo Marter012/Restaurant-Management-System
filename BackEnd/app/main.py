@@ -11,6 +11,7 @@ from app.database.indexes import create_indexes
 from app.database.seed import create_initial_admin, initialize_app_settings
 from app.services.settings_service import SettingsService
 from app.services.store_service import cleanup_expired_online_orders
+from app.config.settings import settings as app_settings
 
 async def _online_order_retention_worker():
     while True:
@@ -44,7 +45,8 @@ async def lifespan(app: FastAPI):
             await task
         except asyncio.CancelledError:
             pass
-app = FastAPI(title='Boutique de Sabores', description='API gestion', version='1.0.0', lifespan=lifespan)
+production_mode = app_settings.APP_ENV.strip().lower() == 'production'
+app = FastAPI(title='Boutique de Sabores', description='API gestion', version='1.0.0', lifespan=lifespan, docs_url=None if production_mode else '/docs', redoc_url=None if production_mode else '/redoc', openapi_url=None if production_mode else '/openapi.json')
 
 @app.middleware('http')
 async def security_headers(request: Request, call_next):
@@ -54,6 +56,8 @@ async def security_headers(request: Request, call_next):
     response.headers['Referrer-Policy'] = 'strict-origin-when-cross-origin'
     response.headers['Permissions-Policy'] = 'camera=(), microphone=(), geolocation=()'
     response.headers['Cross-Origin-Resource-Policy'] = 'same-site'
+    if request.url.path.startswith('/auth') or request.url.path.startswith('/public/customers'):
+        response.headers['Cache-Control'] = 'no-store'
     if request.url.scheme == 'https':
         response.headers['Strict-Transport-Security'] = 'max-age=31536000; includeSubDomains'
     return response

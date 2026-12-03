@@ -12,7 +12,7 @@ import {
   BasketIcon,
   CheckIcon
 } from "../../utils/icons.ts";
-import { accessCustomer, getCustomerOrders, requestCustomerOrderRefund, updateCustomerMe, type CustomerOrder, type CustomerProfile } from "../../services/publicApi.ts";
+import { accessCustomer, registerCustomer, changeCustomerPassword, getCustomerOrders, requestCustomerOrderRefund, updateCustomerMe, type CustomerOrder, type CustomerProfile } from "../../services/publicApi.ts";
 import { money } from "../../utils/money.ts";
 import { clearCustomerSession, readCustomerSession, saveCustomerSession } from "../../utils/customerSession.ts";
 import {
@@ -47,6 +47,14 @@ const refundLabel = (status?: string | null) => refundLabels[status || ""] || ""
 export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) {
   const [session, setSession] = useState(readCustomerSession);
   const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [registering, setRegistering] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [busy, setBusy] = useState(false);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -94,7 +102,9 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
     setBusy(true);
     try {
       const normalizedPhone = phone.replace(/\D/g, "");
-      const result = await accessCustomer({ phone: normalizedPhone });
+      const result = registering
+        ? await registerCustomer({ phone: normalizedPhone, password, first_name: firstName.trim(), last_name: lastName.trim() })
+        : await accessCustomer({ phone: normalizedPhone, password });
       if (!result.token) throw new Error("El servidor no devolvió el token de acceso.");
       const profile: CustomerProfile = {
         first_name: result.first_name || "",
@@ -105,9 +115,30 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
       const next = saveCustomerSession(result.token, profile, result.expires_in);
       setSession(next);
       onAuthenticated?.(profile);
-      onToast("Sesión iniciada correctamente. Tenés 10 minutos de acceso.", "success");
+      onToast(result.legacy_history_reset
+        ? "Cuenta protegida con contraseña. Por privacidad, los pedidos anteriores no verificados no se asociaron a esta cuenta."
+        : registering ? "Cuenta creada. La sesión se cerrará automáticamente a los 10 minutos." : "Sesión iniciada. Se cerrará automáticamente a los 10 minutos.", "success");
     } catch (error) { onToast(getApiError(error), "error"); }
     finally { setBusy(false); }
+  };
+
+  const submitPasswordChange = async () => {
+    if (!session) return;
+    if (newPassword.length < 12) { onToast("La nueva contraseña debe tener al menos 12 caracteres.", "error"); return; }
+    if (newPassword !== confirmPassword) { onToast("Las contraseñas nuevas no coinciden.", "error"); return; }
+    setChangingPassword(true);
+    try {
+      await changeCustomerPassword(session.token, { current_password: currentPassword, new_password: newPassword });
+      clearCustomerSession();
+      setSession(null);
+      setOrders([]);
+      setPassword("");
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      onToast("Contraseña actualizada. Iniciá sesión otra vez.", "success");
+    } catch (error) { onToast(getApiError(error), "error"); }
+    finally { setChangingPassword(false); }
   };
 
   const logout = () => { clearCustomerSession(); setSession(null); setOrders([]); setOrdersError(""); setPhone(""); onToast("Cerraste sesión.", "success"); };
@@ -148,13 +179,17 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
       {!session ? (
         <LoginPanel>
           <div className="login-icon"><UserCircleIcon size={34} weight="duotone" /></div>
-          <h2>Estás por iniciar sesión</h2>
-          <p>Ingresá el número de teléfono que utilizaste al realizar tus compras. Si todavía no tenés una cuenta, la crearemos con ese número.</p>
+          <h2>{registering ? "Crear una cuenta" : "Iniciar sesión"}</h2>
+          <p>Usá tu teléfono y una contraseña para proteger tus datos y pedidos.</p>
           <LoginField> Número de teléfono
-            <input value={phone} onChange={event => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="Ej. +54 9 351 123 4567" maxLength={30} onKeyDown={event => { if (event.key === "Enter" && phone.replace(/\D/g, "").length >= 8) void submit(); }} />
+            <input value={phone} onChange={event => setPhone(event.target.value)} autoComplete="tel" inputMode="tel" placeholder="Ej. +54 9 351 123 4567" maxLength={30} />
           </LoginField>
-          <LoginButton type="button" disabled={busy || phone.replace(/\D/g, "").length < 8} onClick={() => void submit()}>{busy ? "Ingresando…" : "Continuar"}</LoginButton>
-          <small>El teléfono es el único dato obligatorio. El acceso todavía no utiliza verificación OTP.</small>
+          {registering && <><LoginField>Nombre<input value={firstName} onChange={event => setFirstName(event.target.value)} autoComplete="given-name" maxLength={80} /></LoginField><LoginField>Apellido<input value={lastName} onChange={event => setLastName(event.target.value)} autoComplete="family-name" maxLength={80} /></LoginField></>}
+          <LoginField>Contraseña<input type="password" value={password} onChange={event => setPassword(event.target.value)} autoComplete={registering ? "new-password" : "current-password"} minLength={12} maxLength={128} /></LoginField>
+          {registering && <small>Usá al menos 12 caracteres. Guardá tu contraseña: para recuperarla vas a necesitar ayuda del comercio.</small>}
+          <LoginButton type="button" disabled={busy || phone.replace(/\D/g, "").length < 8 || password.length < 12 || (registering && (!firstName.trim() || !lastName.trim()))} onClick={() => void submit()}>{busy ? "Procesando…" : registering ? "Crear cuenta" : "Ingresar"}</LoginButton>
+          <button type="button" onClick={() => setRegistering(value => !value)} style={{ marginTop: 12, border: 0, background: "transparent", color: "var(--app-primary)", fontWeight: 800, cursor: "pointer" }}>{registering ? "Ya tengo cuenta: iniciar sesión" : "Crear una cuenta nueva"}</button>
+          <small>La contraseña se guarda protegida en el Backend. No se envían códigos SMS ni se usa un servicio externo.</small>
         </LoginPanel>
       ) : (
         <AccountGrid>
@@ -169,6 +204,11 @@ export function CustomerAccount({ storeName, onToast, onAuthenticated }: Props) 
               <label>Dirección<input value={profileDraft.location} onChange={event => setProfileDraft(current => ({ ...current, location: event.target.value }))} maxLength={300} placeholder="Tu dirección (opcional)" /></label>
             </ProfileEditFields>
             {profileChanged && <SaveProfileButton type="button" onClick={() => void saveProfile()} disabled={savingProfile}><CheckIcon size={17}/>{savingProfile ? "Guardando datos…" : "Guardar datos"}</SaveProfileButton>}
+            <span className="eyebrow">SEGURIDAD</span>
+            <LoginField>Contraseña actual<input type="password" autoComplete="current-password" minLength={12} maxLength={128} value={currentPassword} onChange={event => setCurrentPassword(event.target.value)} /></LoginField>
+            <LoginField>Nueva contraseña<input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={newPassword} onChange={event => setNewPassword(event.target.value)} /></LoginField>
+            <LoginField>Repetir contraseña<input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmPassword} onChange={event => setConfirmPassword(event.target.value)} /></LoginField>
+            <SaveProfileButton type="button" onClick={() => void submitPasswordChange()} disabled={changingPassword || !currentPassword || newPassword.length < 12 || newPassword !== confirmPassword}>{changingPassword ? "Actualizando…" : "Cambiar contraseña"}</SaveProfileButton>
             <p className="profile-note">Tus compras se asocian al número de teléfono de esta cuenta.</p>
             <Logout type="button" onClick={logout}><SignOutIcon size={18} /> Cerrar sesión</Logout>
           </ProfileCard>

@@ -10,6 +10,7 @@ export interface CustomerProfile {
 export interface CustomerSession extends CustomerProfile {
   token: string;
   expires_in: number;
+  legacy_history_reset?: boolean;
 }
 
 export interface CustomerOrderItem {
@@ -42,9 +43,18 @@ export interface CustomerOrder {
   payment_expires_at?: string | null;
 }
 
-export async function accessCustomer(payload: { phone: string; first_name?: string; last_name?: string }): Promise<CustomerSession> {
+export async function accessCustomer(payload: { phone: string; password: string }): Promise<CustomerSession> {
   const { data } = await publicApiClient.post<CustomerSession>("/public/customers/access", payload);
   return data;
+}
+
+export async function registerCustomer(payload: { phone: string; password: string; first_name: string; last_name: string; location?: string }): Promise<CustomerSession & { legacy_history_reset?: boolean }> {
+  const { data } = await publicApiClient.post<CustomerSession & { legacy_history_reset?: boolean }>("/public/customers/register", payload);
+  return data;
+}
+
+export async function changeCustomerPassword(token: string, payload: { current_password: string; new_password: string }): Promise<void> {
+  await publicApiClient.put("/public/customers/me/password", payload, { headers: { Authorization: `Bearer ${token}` } });
 }
 
 export async function getCustomerMe(token: string): Promise<CustomerProfile> {

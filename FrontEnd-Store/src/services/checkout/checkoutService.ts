@@ -21,7 +21,7 @@ export async function createMercadoPagoOrder(cart: CartItem[], checkout: Checkou
     })),
   };
 
-  const sessionRaw = localStorage.getItem("boutique_store_customer_session");
+  const sessionRaw = sessionStorage.getItem("boutique_store_customer_session");
   let token: string | null = null;
   try {
     const session = sessionRaw ? JSON.parse(sessionRaw) : null;
