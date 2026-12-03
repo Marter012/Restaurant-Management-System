@@ -5,7 +5,7 @@ import { StoreFooter } from "./StoreFooter.tsx";
 import { Catalog } from "../Catalog/Catalog.tsx";
 import { Promotions } from "../Catalog/Promotions.tsx";
 import { FeaturedSection } from "../Catalog/FeaturedSection.tsx";
-import { CustomerAccount } from "../Account/CustomerAccount.tsx";
+import { CustomerAccount } from "../CustomerAccount/CustomerAccount.tsx";
 import { BottomNavigation } from "./BottomNavigation.tsx";
 import { useStore } from "../../hooks/useStore.ts";
 import { useCart } from "../../hooks/useCart.ts";

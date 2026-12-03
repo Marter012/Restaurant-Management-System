@@ -1,63 +1,148 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { BellRinging, BellSlash } from "@phosphor-icons/react";
 import { publicApiClient } from "../services/http/client.ts";
+import {
+  NotificationAction,
+  NotificationHeading,
+  NotificationPanel,
+  NotificationStatus,
+} from "./NotificationsOptInStyles.ts";
 
-function decodeKey(value: string) {
-  const padding = "=".repeat((4 - (value.length % 4)) % 4);
-  const base64 = (value + padding).replace(/-/g, "+").replace(/_/g, "/");
-  const raw = window.atob(base64);
-  return Uint8Array.from(raw, (char) => char.charCodeAt(0));
+type PushKeyResponse = { public_key?: string | null };
+type StatusKind = "info" | "success" | "error";
+
+function decodeVapidKey(value: string): Uint8Array {
+  const normalized = value.trim().replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - (normalized.length % 4)) % 4);
+  const binary = window.atob(padded);
+  return Uint8Array.from(binary, (character) => character.charCodeAt(0));
 }
 
-function phoneDevice() {
-  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+function isMobileDevice(): boolean {
+  return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) ||
+    (/Macintosh/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+}
+
+function isInstalledPwa(): boolean {
+  return window.matchMedia("(display-mode: standalone)").matches ||
+    Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
+}
+
+function getErrorMessage(error: unknown): string {
+  if (typeof error === "object" && error !== null && "response" in error) {
+    const detail = (error as { response?: { data?: { detail?: unknown } } }).response?.data?.detail;
+    if (typeof detail === "string") return detail;
+  }
+  return error instanceof Error ? error.message : "No se pudieron actualizar las notificaciones.";
 }
 
 export function NotificationsOptIn() {
-  const [status, setStatus] = useState("");
-  const [busy, setBusy] = useState(false);
+  const [status, setStatus] = useState("Comprobando este dispositivo…");
+  const [statusKind, setStatusKind] = useState<StatusKind>("info");
   const [available, setAvailable] = useState(false);
   const [enabled, setEnabled] = useState(false);
+  const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const installed = window.matchMedia("(display-mode: standalone)").matches || Boolean((navigator as Navigator & { standalone?: boolean }).standalone);
-    if (phoneDevice() && !installed) {
-      setStatus("En celulares, instalá primero el Store como aplicación; después activá las notificaciones desde la PWA.");
+  const checkSupport = useCallback(async () => {
+    setAvailable(false);
+    if (isMobileDevice() && !isInstalledPwa()) {
+      setStatus("En el celular, instalá primero el Store como aplicación. Después podrás activar los avisos desde la app instalada.");
+      setStatusKind("info");
       return;
     }
-    if (!window.isSecureContext) { setStatus("Las notificaciones requieren abrir la tienda por HTTPS."); return; }
+    if (!window.isSecureContext) {
+      setStatus("Las notificaciones requieren una conexión HTTPS segura.");
+      setStatusKind("error");
+      return;
+    }
     if (!("serviceWorker" in navigator) || !("PushManager" in window) || !("Notification" in window)) {
-      setStatus("Este navegador no ofrece notificaciones push. Probá con Chrome o Edge actualizado.");
+      setStatus("Este navegador no ofrece notificaciones push. Actualizá el navegador o probá con Safari, Chrome o Edge.");
+      setStatusKind("error");
       return;
     }
-    if (Notification.permission === "denied") { setStatus("El permiso está bloqueado en el navegador. Habilitalo en los permisos del sitio y recargá."); return; }
-    setAvailable(true);
-    void navigator.serviceWorker.ready.then(async (registration) => {
+    if (Notification.permission === "denied") {
+      setStatus("El permiso está bloqueado. Habilitá las notificaciones para este sitio desde los ajustes del navegador y recargá.");
+      setStatusKind("error");
+      return;
+    }
+    try {
+      const registration = await navigator.serviceWorker.ready;
       const subscription = await registration.pushManager.getSubscription();
       setEnabled(Boolean(subscription));
-      if (subscription) setStatus("Este dispositivo ya está suscripto a las novedades de la tienda.");
-    }).catch(() => setStatus("No se pudo preparar el servicio de notificaciones. Recargá e intentá de nuevo."));
+      setAvailable(true);
+      setStatus(subscription
+        ? "Este dispositivo está suscripto a las novedades de la tienda."
+        : "Activá los avisos para recibir novedades de la tienda en este dispositivo.");
+      setStatusKind(subscription ? "success" : "info");
+    } catch {
+      setStatus("No se pudo preparar el servicio de notificaciones. Recargá el Store e intentá de nuevo.");
+      setStatusKind("error");
+    }
   }, []);
 
-  const enable = async () => {
+  useEffect(() => { void checkSupport(); }, [checkSupport]);
+
+  const toggleNotifications = async () => {
     if (!available || busy) return;
     setBusy(true);
     try {
-      const permission = await Notification.requestPermission();
-      if (permission !== "granted") { setStatus(permission === "denied" ? "El navegador bloqueó el permiso. Habilitalo desde los permisos del sitio." : "No se otorgó el permiso para notificaciones."); return; }
-      const { data } = await publicApiClient.get("/notifications/public-key");
-      if (!data.public_key) throw new Error("Las notificaciones todavía no están configuradas en el Backend.");
       const registration = await navigator.serviceWorker.ready;
-      let subscription = await registration.pushManager.getSubscription();
-      if (!subscription) subscription = await registration.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: decodeKey(data.public_key) });
-      await publicApiClient.post("/notifications/subscriptions", subscription.toJSON());
+      const current = await registration.pushManager.getSubscription();
+      if (current) {
+        await publicApiClient.delete("/notifications/subscriptions", { data: current.toJSON() });
+        await current.unsubscribe();
+        setEnabled(false);
+        setStatus("Se desactivaron los avisos en este dispositivo.");
+        setStatusKind("info");
+        return;
+      }
+
+      const permission = Notification.permission === "granted"
+        ? "granted"
+        : await Notification.requestPermission();
+      if (permission !== "granted") {
+        setStatus(permission === "denied"
+          ? "El navegador bloqueó el permiso. Habilitalo en los permisos del sitio."
+          : "No se otorgó el permiso para notificaciones.");
+        setStatusKind("error");
+        return;
+      }
+
+      const { data } = await publicApiClient.get<PushKeyResponse>("/notifications/public-key");
+      if (!data.public_key) throw new Error("Las notificaciones todavía no están configuradas en el Backend.");
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: decodeVapidKey(data.public_key) as BufferSource,
+      });
+      try {
+        await publicApiClient.post("/notifications/subscriptions", subscription.toJSON());
+      } catch (error) {
+        await subscription.unsubscribe();
+        throw error;
+      }
       setEnabled(true);
-      setStatus("¡Listo! Vas a recibir novedades de la tienda en este dispositivo.");
+      setStatus("Listo. Este dispositivo recibirá novedades de la tienda.");
+      setStatusKind("success");
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : "No se pudieron activar las notificaciones.");
-    } finally { setBusy(false); }
+      setStatus(getErrorMessage(error));
+      setStatusKind("error");
+    } finally {
+      setBusy(false);
+    }
   };
-  return <aside style={{ position: "fixed", zIndex: 30, right: 14, bottom: 14, maxWidth: 310, padding: 12, borderRadius: 12, background: "var(--app-surface, #fff)", boxShadow: "0 4px 20px #0002" }}>
-    {available && <button type="button" onClick={enable} disabled={busy || enabled} style={{ border: 0, borderRadius: 8, padding: "9px 12px", cursor: "pointer" }}>{busy ? "Activando…" : enabled ? "Notificaciones activas" : "Activar notificaciones"}</button>}
-    {status && <small role="status" style={{ display: "block", marginTop: 7 }}>{status}</small>}
-  </aside>;
+
+  return (
+    <NotificationPanel aria-label="Notificaciones de la tienda">
+      <NotificationHeading>
+        {enabled ? <BellRinging size={21} weight="duotone" /> : <BellSlash size={21} weight="duotone" />}
+        <span>Avisos de la tienda</span>
+      </NotificationHeading>
+      <NotificationStatus $kind={statusKind} role="status" aria-live="polite">{status}</NotificationStatus>
+      {available && (
+        <NotificationAction type="button" onClick={() => void toggleNotifications()} disabled={busy} $enabled={enabled}>
+          {busy ? "Actualizando…" : enabled ? "Desactivar notificaciones" : "Activar notificaciones"}
+        </NotificationAction>
+      )}
+    </NotificationPanel>
+  );
 }

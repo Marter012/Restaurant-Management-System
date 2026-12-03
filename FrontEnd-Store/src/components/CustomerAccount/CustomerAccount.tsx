@@ -14,6 +14,8 @@ import {
 } from "../../utils/icons.ts";
 import {
   accessCustomer,
+  changeCustomerPassword,
+  deleteCustomerAccount,
   registerCustomer,
   getCustomerOrders,
   requestCustomerOrderRefund,
@@ -21,6 +23,7 @@ import {
   type CustomerOrder,
   type CustomerProfile,
 } from "../../services/customer/customerService.ts";
+import { NotificationsOptIn } from "../NotificationsOptIn.tsx";
 import { money } from "../../utils/money.ts";
 import {
   clearCustomerSession,
@@ -157,6 +160,10 @@ export function CustomerAccount({
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [registering, setRegistering] = useState(false);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [changingPassword, setChangingPassword] = useState(false);
   const [orders, setOrders] = useState<CustomerOrder[]>([]);
   const [busy, setBusy] = useState(false);
   const [loadingOrders, setLoadingOrders] = useState(false);
@@ -258,6 +265,53 @@ export function CustomerAccount({
     setOrdersError("");
     setPhone("");
     onToast("Cerraste sesión.", "success");
+  };
+
+  const deleteAccount = async () => {
+    if (!session || !window.confirm("¿Eliminar tu cuenta del Store? Tus pedidos anteriores se conservarán en el historial del comercio, pero se desvincularán de tu cuenta. Esta acción no se puede deshacer.")) return;
+    setBusy(true);
+    try {
+      await deleteCustomerAccount(session.token);
+      clearCustomerSession();
+      setSession(null);
+      setOrders([]);
+      setOrdersError("");
+      onToast("Tu cuenta fue eliminada. Los pedidos se conservaron en el historial del comercio.", "success");
+    } catch (error) {
+      onToast(getApiError(error), "error");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const submitPasswordChange = async () => {
+    if (!session) return;
+    if (newPassword.length < 12) {
+      onToast("La nueva contraseña debe tener al menos 12 caracteres.", "error");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      onToast("Las contraseñas nuevas no coinciden.", "error");
+      return;
+    }
+    setChangingPassword(true);
+    try {
+      await changeCustomerPassword(session.token, {
+        current_password: currentPassword,
+        new_password: newPassword,
+      });
+      clearCustomerSession();
+      setSession(null);
+      setOrders([]);
+      setCurrentPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+      onToast("Contraseña actualizada. Iniciá sesión nuevamente.", "success");
+    } catch (error) {
+      onToast(getApiError(error), "error");
+    } finally {
+      setChangingPassword(false);
+    }
   };
 
   const submitRefund = async (order: CustomerOrder) => {
@@ -451,12 +505,34 @@ export function CustomerAccount({
                 {savingProfile ? "Guardando datos…" : "Guardar datos"}
               </SaveProfileButton>
             )}
+            <span className="eyebrow">SEGURIDAD</span>
+            <LoginField>
+              Contraseña actual
+              <input type="password" autoComplete="current-password" minLength={12} maxLength={128} value={currentPassword} onChange={(event) => setCurrentPassword(event.target.value)} />
+            </LoginField>
+            <LoginField>
+              Nueva contraseña
+              <input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={newPassword} onChange={(event) => setNewPassword(event.target.value)} />
+            </LoginField>
+            <LoginField>
+              Repetir contraseña
+              <input type="password" autoComplete="new-password" minLength={12} maxLength={128} value={confirmPassword} onChange={(event) => setConfirmPassword(event.target.value)} />
+            </LoginField>
+            <SaveProfileButton type="button" onClick={() => void submitPasswordChange()} disabled={changingPassword || !currentPassword || newPassword.length < 12 || newPassword !== confirmPassword}>
+              {changingPassword ? "Actualizando…" : "Cambiar contraseña"}
+            </SaveProfileButton>
             <p className="profile-note">
               Tus compras se asocian al número de teléfono de esta cuenta.
             </p>
-            <Logout type="button" onClick={logout}>
-              <SignOutIcon size={18} /> Cerrar sesión
-            </Logout>
+            <NotificationsOptIn />
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginTop: 12 }}>
+              <Logout type="button" onClick={logout}>
+                <SignOutIcon size={18} /> Cerrar sesión
+              </Logout>
+              <button type="button" onClick={() => void deleteAccount()} disabled={busy} style={{ border: "1px solid #a6382f", borderRadius: 10, padding: "10px 14px", background: "transparent", color: "#a6382f", fontWeight: 800, cursor: busy ? "wait" : "pointer" }}>
+                {busy ? "Procesando…" : "Eliminar cuenta"}
+              </button>
+            </div>
           </ProfileCard>
           <OrdersPanel>
             <OrdersHeader>

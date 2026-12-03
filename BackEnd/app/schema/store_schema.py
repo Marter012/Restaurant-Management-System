@@ -62,7 +62,7 @@ class OnlineOrderCreate(BaseModel):
     address: str = Field(default='', max_length=300)
     customer_location: str = Field(default='', max_length=300)
     pickup_time: str = ''
-    note: str = Field(default='', max_length=1000)
+    note: str = Field(default='', max_length=50)
     # None preserves the legacy behavior for older Store builds. An explicit
     # list (including []) is the exact set selected by the public Store.
     selected_promotion_ids: list[str] | None = Field(default=None, max_length=100)

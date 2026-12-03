@@ -40,7 +40,8 @@ export const buildWhatsAppUrl = (
     "", `👤 *Cliente:* ${checkout.customerName.trim()}`, checkout.phone.trim() ? `📞 *Teléfono:* ${checkout.phone.trim()}` : "", "", "🛒 *Detalle del pedido:*", ...lines,
     "", `💰 *TOTAL: ${money(cartTotal)}*`, `💳 *Método de pago:* ${paymentLabel}`,
     checkout.fulfillment === "delivery" ? `🚚 *Entrega:* ${checkout.address.trim()}` : `🕒 *Horario de retiro:* ${checkout.pickupTime}`,
-    checkout.note.trim() ? `📝 *Observaciones:* ${checkout.note.trim()}` : "",
+    checkout.fulfillment === "delivery" ? "El envío puede costar desde $ 3.500 y depende de la zona; el comercio confirmará el importe." : "",
+    checkout.note.trim() ? `📝 *Descripción extra:* ${checkout.note.trim().slice(0, 50)}` : "",
     "", "Pedido enviado desde la tienda online. Pendiente de confirmación por el establecimiento.",
   ].filter(Boolean).join("\n");
   return { url: `https://wa.me/${phone}?text=${encodeURIComponent(message)}` };

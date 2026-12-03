@@ -53,3 +53,5 @@ En un Windows x64 con Python, instalá `PrintAgent/requirements-build.txt` e Inn
 El broker WebSocket actual es memoria local por proceso. Desplegá cada Backend con un solo proceso worker o añadí un broker compartido antes de escalar a varios workers/instancias; en caso contrario, una solicitud puede llegar a un worker que no mantiene el socket del dispositivo. El motor local de impresión permanece sin cambios en sus rutas de ESC/POS, USB, red e impresión Windows.
 
 En la primera ejecución del Backend actualizado, la inicialización migra automáticamente el índice MongoDB de `store_customers.token_hash` a una variante única y dispersa. Esto resuelve índices creados por versiones previas; no borres colecciones ni datos para corregir un conflicto de opciones.
+
+En Gestión → Store hay pestañas **Configuración** y **Clientes**. La lista de Clientes consolida números encontrados en cuentas y pedidos, incluidos pedidos como invitado; los endpoints requieren sesión de administrador. El botón **Eliminar cuenta** del Store borra el perfil y desvincula sus pedidos, pero conserva esos documentos y su información histórica.

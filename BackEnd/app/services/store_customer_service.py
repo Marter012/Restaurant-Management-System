@@ -89,6 +89,15 @@ class StoreCustomerService:
         await self.repository.update_password(customer['_id'], hash_password(data.new_password))
         return {'success': True, 'message': 'La contraseña fue actualizada. Iniciá sesión nuevamente.'}
 
+    async def delete_account(self, request: Request) -> dict:
+        customer = await self.get_from_request(request)
+        if not customer:
+            raise HTTPException(401, 'La sesión venció. Volvé a iniciar sesión.')
+        deleted = await self.repository.unlink_and_delete_account(customer['_id'])
+        if not deleted:
+            raise HTTPException(404, 'La cuenta ya no existe.')
+        return {'deleted': True, 'orders_preserved': True}
+
     async def get_from_request(self, request: Request):
         authorization = request.headers.get('Authorization', '')
         scheme, _, token = authorization.partition(' ')

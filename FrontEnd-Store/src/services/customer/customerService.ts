@@ -57,6 +57,10 @@ export async function changeCustomerPassword(token: string, payload: { current_p
   await publicApiClient.put("/public/customers/me/password", payload, { headers: { Authorization: `Bearer ${token}` } });
 }
 
+export async function deleteCustomerAccount(token: string): Promise<void> {
+  await publicApiClient.delete("/public/customers/me/account", { headers: { Authorization: `Bearer ${token}` } });
+}
+
 export async function getCustomerMe(token: string): Promise<CustomerProfile> {
   const { data } = await publicApiClient.get<CustomerProfile>("/public/customers/me", { headers: { Authorization: `Bearer ${token}` } });
   return data;

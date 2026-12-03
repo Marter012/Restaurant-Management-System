@@ -260,7 +260,8 @@ export default function OnlineOrders() {
                     {order.refund_status === "requested" ? "El cliente solicitó un reembolso" :
                      order.refund_status === "processing" ? "Reembolso en proceso" :
                      order.refund_status === "refunded_needs_sync" ? "Dinero devuelto · falta sincronizar la comanda" :
-                     order.refund_status === "refunded" ? "Reembolso completado · comanda cancelada" : order.refund_status}
+                     order.refund_status === "refunded" ? "Reembolso completado · comanda cancelada" :
+                     order.refund_status === "cancelled" ? "Solicitud de reembolso cancelada" : order.refund_status}
                   </p>
                 )}
                 {order.refund_sync_error && <p className="conversion-error">{order.refund_sync_error}</p>}

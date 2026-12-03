@@ -84,9 +84,11 @@ const ModalForm = ({
 {(showCancelButton || footerActions) && (
   <ModalFooter>
           <FooterControls>
-            <CancelButton type="button" onClick={onClose}>
-              Cancelar
-            </CancelButton>
+            {showCancelButton && (
+              <CancelButton type="button" onClick={onClose}>
+                Cancelar
+              </CancelButton>
+            )}
 
             <FooterActions>{footerActions}</FooterActions>
           </FooterControls> </ModalFooter>

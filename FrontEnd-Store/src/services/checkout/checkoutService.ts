@@ -10,7 +10,7 @@ export async function createMercadoPagoOrder(cart: CartItem[], checkout: Checkou
     address: checkout.address,
     customer_location: checkout.location,
     pickup_time: checkout.pickupTime,
-    note: checkout.note,
+    note: checkout.note.slice(0, 50),
     selected_promotion_ids: selectedPromotionIds,
     items: cart.map((item) => ({
       product_id: item.product.id,

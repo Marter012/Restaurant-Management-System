@@ -1,5 +1,5 @@
 import ProcessingOverlay from "../../../ProcessingOverlay/ProcessingOverlay.tsx";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
   CheckIcon,
   EyeIcon,
@@ -34,6 +34,7 @@ import {
 import { useSelector } from "react-redux";
 import type { RootState } from "../../../../store/store.ts";
 import { getStoreSettingsAPI, updateStoreSettingsAPI } from "../../../../services/storeSettingsService.ts";
+import StoreCustomers from "./StoreCustomers.tsx";
 
 type Theme = {
   primary: string;
@@ -124,7 +125,7 @@ const normalizeConfig = (value: Partial<StoreConfig>): StoreConfig => ({
   product_discounts: value.product_discounts ?? {},
 });
 
-export default function SettingsStore() {
+function StoreConfiguration() {
   const previewFrame = useRef<HTMLIFrameElement>(null);
   const env = (import.meta as ImportMeta & { env: Record<string, string> }).env;
   const previewUrl = env.VITE_STORE_PREVIEW_URL || "about:blank";
@@ -1337,5 +1338,26 @@ export default function SettingsStore() {
         <StoreSettingsStatus role="status">{message}</StoreSettingsStatus>
       )}
     </StoreSettingsWrap>
+  );
+}
+
+export default function SettingsStore() {
+  const [activeTab, setActiveTab] = useState<"configuration" | "customers">("configuration");
+  const [openedCustomers, setOpenedCustomers] = useState(false);
+  const tabStyle = (active: boolean): CSSProperties => ({
+    minHeight: 48, minWidth: 150, padding: "11px 20px", border: "1px solid var(--color-border)",
+    borderRadius: 10, background: active ? "var(--color-primary)" : "var(--color-surface)",
+    color: active ? "var(--color-white)" : "var(--color-primary)", font: "inherit",
+    fontSize: ".82rem", fontWeight: 800, cursor: "pointer",
+  });
+  return (
+    <div style={{ display: "grid", gap: 18, width:"100%" }}>
+      <nav aria-label="Secciones del Store" style={{ display: "grid", gridTemplateColumns:"repeat(auto-fit, minmax(180px, 1fr))", gap: 10 }}>
+        <button type="button" aria-pressed={activeTab === "configuration"} style={tabStyle(activeTab === "configuration")} onClick={() => setActiveTab("configuration")}>Configuración</button>
+        <button type="button" aria-pressed={activeTab === "customers"} style={tabStyle(activeTab === "customers")} onClick={() => { setOpenedCustomers(true); setActiveTab("customers"); }}>Clientes</button>
+      </nav>
+      <div style={{ display: activeTab === "configuration" ? "block" : "none" }}><StoreConfiguration /></div>
+      {openedCustomers && <div style={{ display: activeTab === "customers" ? "block" : "none" }}><StoreCustomers /></div>}
+    </div>
   );
 }

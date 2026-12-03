@@ -14,7 +14,6 @@ import { clearCustomerSession, readCustomerSession } from "./utils/customerSessi
 import { Page } from "./components/Page/Page.tsx";
 import { StoreOverlays } from "./components/StoreOverlays/StoreOverlays.tsx";
 import { useStoreNavigation } from "./hooks/useStoreNavigation.ts";
-import { NotificationsOptIn } from "./components/NotificationsOptIn.tsx";
 import { PWAInstallPrompt } from "./components/PWAInstallPrompt.tsx";
 
 const App = () => {
@@ -97,6 +96,16 @@ const App = () => {
           configuration: previewConfiguration,
         }
       : store;
+
+  useEffect(() => {
+    const deliveryEnabled = Boolean(activeStore?.configuration?.delivery_enabled);
+    const pickupEnabled = Boolean(activeStore?.configuration?.pickup_enabled);
+    if (deliveryEnabled && !pickupEnabled && checkoutState.checkout.fulfillment !== "delivery") {
+      checkoutState.updateCheckout("fulfillment", "delivery");
+    } else if (pickupEnabled && !deliveryEnabled && checkoutState.checkout.fulfillment !== "pickup") {
+      checkoutState.updateCheckout("fulfillment", "pickup");
+    }
+  }, [activeStore?.configuration?.delivery_enabled, activeStore?.configuration?.pickup_enabled, checkoutState.checkout.fulfillment]);
 
   useEffect(() => {
     const receivePreview = (event: MessageEvent) => {
@@ -441,7 +450,6 @@ const App = () => {
         onToast={notify}
         onCustomerAuthenticated={onCustomerAuthenticated}
       >
-      <NotificationsOptIn />
       <PWAInstallPrompt />
       <StoreOverlays
         store={activeStore}

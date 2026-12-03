@@ -97,6 +97,9 @@ async def register_store_customer(data: StoreCustomerCreate):
 async def change_store_customer_password(data: StoreCustomerPasswordChange, request: Request):
     return await store_customer_service.change_password(data, request)
 
+async def delete_store_customer_account(request: Request):
+    return await store_customer_service.delete_account(request)
+
 async def _get_customer_from_request(request: Request):
     return await store_customer_service.get_from_request(request)
 
@@ -512,6 +515,24 @@ async def process_online_order_refund(order_id: str, request: Request, current_u
     serialized = _serialize_order(latest)
     await broadcast_change('online_order', 'refunded', serialized, request.headers.get('X-Client-ID'))
     await broadcast_change('order', 'updated', {'id': order.get('administrative_order_id'), 'status_payment': 'cancelled'})
+    return serialized
+
+async def cancel_online_order_refund_request(order_id: str, request: Request):
+    if not ObjectId.is_valid(order_id):
+        raise HTTPException(404, 'Pedido no encontrado.')
+    now = DateUtils.now_argentina()
+    result = await store_repository.collection('online_orders').update_one(
+        {'_id': ObjectId(order_id), 'refund_status': 'requested'},
+        {'$set': {'refund_status': 'cancelled', 'refund_cancelled_at': now, 'updated_at': now}},
+    )
+    if not result.modified_count:
+        order = await store_repository.collection('online_orders').find_one({'_id': ObjectId(order_id)})
+        if not order:
+            raise HTTPException(404, 'Pedido no encontrado.')
+        raise HTTPException(409, 'El pedido no tiene una solicitud de reembolso pendiente para cancelar.')
+    order = await store_repository.collection('online_orders').find_one({'_id': ObjectId(order_id)})
+    serialized = _serialize_order(order)
+    await broadcast_change('online_order', 'updated', serialized, request.headers.get('X-Client-ID'))
     return serialized
 
 async def update_online_order_status(order_id: str, data: OnlineOrderStatusUpdate, request: Request):

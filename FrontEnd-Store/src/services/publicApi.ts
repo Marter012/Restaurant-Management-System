@@ -6,6 +6,7 @@ export {
   accessCustomer,
   registerCustomer,
   changeCustomerPassword,
+  deleteCustomerAccount,
   getCustomerMe,
   updateCustomerMe,
   getCustomerOrders,

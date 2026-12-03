@@ -7,6 +7,7 @@
 - Las sesiones duran como máximo 10 minutos, viven en `sessionStorage` y se invalidan al cambiar la contraseña. Cada solicitud de acceso y alta está limitada por IP e identidad.
 - No se implementó recuperación automática de contraseña porque eso requeriría un canal de verificación. Ante pérdida de contraseña, el comercio debe verificar al titular fuera de la aplicación y seguir un procedimiento manual seguro en el Backend; nunca enviar una contraseña por chat o correo sin protección.
 - No se vinculan pedidos por coincidencia de teléfono. Los pedidos disponibles en la cuenta deben tener el `customer_id` de esa cuenta.
+- Si el cliente elige **Eliminar cuenta**, se elimina el perfil y se quita `customer_id` de sus pedidos; el comercio conserva los pedidos y el teléfono/nombre de compra como historial, visible solo en Gestión.
 
 ## Protección y límites
 

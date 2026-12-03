@@ -32,6 +32,16 @@ class StoreCustomerRepository:
         result = await self.online_orders.update_many({'customer_id': customer_id}, {'$unset': {'customer_id': ''}})
         return int(result.modified_count)
 
+    async def unlink_and_delete_account(self, customer_id: Any) -> bool:
+        # Preserve every order and its customer phone/name as transaction
+        # history; only remove the account relationship and customer profile.
+        await self.online_orders.update_many(
+            {'customer_id': str(customer_id)},
+            {'$unset': {'customer_id': ''}},
+        )
+        result = await self.customers.delete_one({'_id': customer_id})
+        return result.deleted_count == 1
+
     async def find_orders_for_customer(self, customer_id: str, normalized_phone: str, normalize) -> list[dict]:
         cursor = self.online_orders.find({'customer_id': customer_id}).sort('created_at', -1).limit(100)
         return [order async for order in cursor]
