@@ -21,7 +21,6 @@ import { logout } from "../../services/authService.ts";
 import { NavigationContainer } from "./NavigationStyles.ts";
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store.ts";
-import CashStatus from "../CashStatus/CashStatus.tsx";
 
 const ONLINE_NOTIFICATION_KEY = "boutique-online-order-notifications";
 const ORDER_NOTIFICATION_KEY = "boutique-online-comanda-notifications";
@@ -36,9 +35,7 @@ const Navigation = () => {
   const hasOpenCashRegister = cashRegisters.some(
     (cashRegister) => cashRegister.status_cash_register === "open",
   );
-  const establishmentName = useSelector(
-    (state: RootState) => state.establishment.name,
-  );
+
   const [onlineNotifications, setOnlineNotifications] = useState(() => {
     const stored = Number(localStorage.getItem(ONLINE_NOTIFICATION_KEY) || 0);
     return Number.isFinite(stored) ? Math.max(0, stored) : 0;

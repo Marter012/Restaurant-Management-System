@@ -14,8 +14,6 @@ import {
   TagIcon,
   CubeIcon,
   StackIcon,
-  ForkKnifeIcon,
-  CoffeeIcon,
   TextAlignLeftIcon,
   SquaresFourIcon
 } from "@phosphor-icons/react";
