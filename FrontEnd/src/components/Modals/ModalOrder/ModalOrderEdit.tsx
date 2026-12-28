@@ -11,6 +11,7 @@ import { getOrderInitialValues } from "../../Schemas/OrderSchema.tsx";
 import OrderForm from "../../Forms/OrderForm/OrderForm.tsx";
 import { useAlert } from "../../context/AlertContext.tsx";
 import { getAxiosErrorMessage } from "../../Utils/ErrorAxios.tsx";
+import { OrderOptions } from "./ModalOrderOptionsStyles.ts";
 
 interface Props {
   order: IOrder | null;
@@ -156,6 +157,7 @@ export default function ModalOrderEdit({
     <Formik initialValues={initialValues} onSubmit={handleSubmit} enableReinitialize>
       {({ values, setFieldValue, isSubmitting }) => (
         <Form id="manage-order-form">
+          <OrderOptions className="order-edit-surface">
           <OrderForm
             mode="edit"
             order={order}
@@ -175,6 +177,7 @@ export default function ModalOrderEdit({
             appliedPromotions={appliedPromotions}
             setFieldValue={setFieldValue}
           />
+          </OrderOptions>
         </Form>
       )}
     </Formik>

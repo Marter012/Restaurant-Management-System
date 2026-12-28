@@ -1,6 +1,12 @@
 import ProcessingOverlay from "../ProcessingOverlay/ProcessingOverlay.tsx";
 import SearchInput from "../../components/SearchInput/SearchInput.tsx";
-import { forwardRef, useImperativeHandle, useState, useEffect } from "react";
+import {
+  forwardRef,
+  useImperativeHandle,
+  useState,
+  useEffect,
+  useRef,
+} from "react";
 
 import { useDispatch, useSelector } from "react-redux";
 
@@ -16,12 +22,25 @@ import {
   CheckCircleIcon,
   WarningCircleIcon,
   DotsThreeCircleVerticalIcon,
+  EyeIcon,
+  PencilSimpleIcon,
+  XIcon,
+  PowerIcon,
+  TrashSimpleIcon,
+  ListIcon,
+  FunnelIcon,
 } from "@phosphor-icons/react";
 
 import {
   ContainerManageProducts,
   Filter,
   AddProductButton,
+  ViewSwitch,
+  ViewButton,
+  FilterControl,
+  FilterToggle,
+  FilterPopover,
+  FilterGroup,
 } from "./ManageProductsStyles";
 
 import type { AppDispatch, RootState } from "../../store/store";
@@ -50,6 +69,11 @@ import ModalProductEdit from "../Modals/ModalProduct/ModalProductEdit.tsx";
 import ModalProductStock from "../Modals/ModalProduct/ModalProductStock.tsx";
 import ModalProductOptions from "../Modals/ModalProduct/ModalProductOptions.tsx";
 import { ActionButton, StatusButton } from "../Utils/ButtonStyles.ts";
+import {
+  ProductDetailFooter,
+  ProductDetailAction,
+  ProductDetailMore,
+} from "../Modals/ModalProduct/ModalProductStyles.ts";
 import { useAlert } from "../context/AlertContext.tsx";
 import {
   getProductFallbackImage,
@@ -57,6 +81,7 @@ import {
 } from "../Utils/productImage.ts";
 
 type ModalMode = "options" | "edit" | "delete" | "create" | "updateQuantity";
+type CatalogView = "grid" | "list";
 
 export interface ManageProductsRef {
   openCreate: () => void;
@@ -113,6 +138,10 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
     const [stockFilter, setStockFilter] = useState("Todos");
 
+    const [catalogView, setCatalogView] = useState<CatalogView>("grid");
+
+    const [filtersOpen, setFiltersOpen] = useState(false);
+
     const [deleting, setDeleting] = useState(false);
 
     const [deleteAction, setDeleteAction] = useState<"delete" | "status">(
@@ -122,6 +151,26 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
     const [bulkOpen, setBulkOpen] = useState(false);
 
     const [menuProductId, setMenuProductId] = useState<string | null>(null);
+
+    const [showProductActions, setShowProductActions] = useState(false);
+    const cardMenuRef = useRef<HTMLDivElement>(null);
+    const detailActionsRef = useRef<HTMLDivElement>(null);
+
+    useEffect(() => {
+      const handleOutsideClick = (event: MouseEvent) => {
+        const target = event.target as Node;
+        if (cardMenuRef.current && !cardMenuRef.current.contains(target))
+          setMenuProductId(null);
+        if (
+          detailActionsRef.current &&
+          !detailActionsRef.current.contains(target)
+        )
+          setShowProductActions(false);
+      };
+      document.addEventListener("mousedown", handleOutsideClick);
+      return () =>
+        document.removeEventListener("mousedown", handleOutsideClick);
+    }, []);
 
     const [isAdmin, setIsAdmin] = useState(false);
 
@@ -145,74 +194,62 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
     const { showAlert } = useAlert();
 
-    const filteredProducts = products
-      .filter((product) => {
-        const matchesStatus = product.status === showActive;
+    const filteredProducts = products.filter((product) => {
+      const matchesStatus = product.status === showActive;
 
-        const matchesCategory =
-          selectedCategory === "Todas" || product.category === selectedCategory;
+      const matchesCategory =
+        selectedCategory === "Todas" || product.category === selectedCategory;
 
-        const normalizeSearch = (value: unknown): string =>
-          String(value ?? "")
-            .normalize("NFD")
-            .replace(/[\u0300-\u036f]/g, "")
-            .toLocaleLowerCase("es")
-            .trim();
+      const normalizeSearch = (value: unknown): string =>
+        String(value ?? "")
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .toLocaleLowerCase("es")
+          .trim();
 
-        const searchTerms = normalizeSearch(productSearch)
-          .split(/\s+/)
-          .filter(Boolean);
+      const searchTerms = normalizeSearch(productSearch)
+        .split(/\s+/)
+        .filter(Boolean);
 
-        const productData = product as Product & {
-          description?: string;
-          ingredients?: string[] | string;
-          garnish_options?: string[] | string;
-        };
+      const productData = product as Product & {
+        description?: string;
+        ingredients?: string[] | string;
+        garnish_options?: string[] | string;
+      };
 
-        const searchableFields = [
-          productData.name,
-          productData.category,
-          productData.description,
-          productData.price,
-          productData.price?.toLocaleString("es-AR"),
-          productData.quantity,
-          productData.ingredients,
-          productData.garnish_options,
-        ];
+      const searchableFields = [
+        productData.name,
+        productData.category,
+        productData.description,
+        productData.price,
+        productData.price?.toLocaleString("es-AR"),
+        productData.quantity,
+        productData.ingredients,
+        productData.garnish_options,
+      ];
 
-        const searchableText = normalizeSearch(
-          searchableFields
-            .map((value) =>
-              Array.isArray(value) ? value.join(" ") : String(value ?? ""),
-            )
-            .join(" "),
-        );
+      const searchableText = normalizeSearch(
+        searchableFields
+          .map((value) =>
+            Array.isArray(value) ? value.join(" ") : String(value ?? ""),
+          )
+          .join(" "),
+      );
 
-        const matchesSearch = searchTerms.every((term) =>
-          searchableText.includes(term),
-        );
+      const matchesSearch = searchTerms.every((term) =>
+        searchableText.includes(term),
+      );
 
-        const matchesStock =
-          stockFilter === "Todos" ||
-          (stockFilter === "Disponible" && product.quantity > 0) ||
-          (stockFilter === "Sin stock" && product.quantity <= 0);
+      const matchesStock =
+        stockFilter === "Todos" ||
+        (stockFilter === "Disponible" && product.quantity > 5) ||
+        (stockFilter === "Stock bajo" &&
+          product.quantity > 0 &&
+          product.quantity <= 5) ||
+        (stockFilter === "Sin stock" && product.quantity <= 0);
 
-        return (
-          matchesStatus && matchesCategory && matchesSearch && matchesStock
-        );
-      })
-      .sort((a, b) => {
-        const categoryOrder = a.category.localeCompare(b.category, "es", {
-          sensitivity: "base",
-        });
-
-        return (
-          categoryOrder ||
-          a.name.localeCompare(b.name, "es", {
-            sensitivity: "base",
-          })
-        );
-      });
+      return matchesStatus && matchesCategory && matchesSearch && matchesStock;
+    });
 
     const categoryCounts = categories.map((category) => ({
       name: category,
@@ -249,6 +286,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
     };
 
     const openModal = (mode: ModalMode, product?: Product) => {
+      setShowProductActions(false);
       setModalMode(mode);
       setSelectedProduct(product ?? null);
       setModalOpen(true);
@@ -256,6 +294,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
     const closeModal = () => {
       setModalOpen(false);
+      setShowProductActions(false);
       setMenuProductId(null);
       setSelectedProduct(null);
       setModalMode("options");
@@ -281,7 +320,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
           return "Modificar stock";
 
         case "options":
-          return "Opciones del producto";
+          return "Detalle de producto";
 
         default:
           return "Producto";
@@ -305,7 +344,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
           return "Actualizá las unidades disponibles en el inventario.";
 
         case "options":
-          return "Consultá y administrá la información del producto.";
+          return "Información completa del producto.";
 
         default:
           return "Administración de productos.";
@@ -429,36 +468,67 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
             className="product-search"
             value={productSearch}
             onChange={setProductSearch}
-            placeholder="Buscar producto"
-            ariaLabel="Buscar producto"
+            placeholder="Buscar productos..."
+            ariaLabel="Buscar productos"
           />
 
-          <label className="select-filter">
-            <span>Estado</span>
-
-            <select
-              value={showActive ? "Activos" : "Inactivos"}
-              onChange={(event) =>
-                setShowActive(event.target.value === "Activos")
-              }
+          <FilterControl>
+            <FilterToggle
+              type="button"
+              aria-expanded={filtersOpen}
+              aria-haspopup="true"
+              onClick={() => setFiltersOpen((open) => !open)}
             >
-              <option value="Activos">Activos</option>
-              <option value="Inactivos">Inactivos</option>
-            </select>
-          </label>
+              <FunnelIcon />
+              Filtrar
+              <span>
+                {showActive ? "Activos" : "Inactivos"}
+                {stockFilter !== "Todos" ? ` · ${stockFilter}` : ""}
+              </span>
+            </FilterToggle>
 
-          <label className="select-filter stock-filter">
-            <span>Stock</span>
+            {filtersOpen && (
+              <FilterPopover>
+                <FilterGroup>
+                  <label htmlFor="products-status-filter">Estado</label>
+                  <select
+                    id="products-status-filter"
+                    value={showActive ? "Activos" : "Inactivos"}
+                    onChange={(event) =>
+                      setShowActive(event.target.value === "Activos")
+                    }
+                  >
+                    <option value="Activos">Activos</option>
+                    <option value="Inactivos">Inactivos</option>
+                  </select>
+                </FilterGroup>
 
-            <select
-              value={stockFilter}
-              onChange={(event) => setStockFilter(event.target.value)}
-            >
-              <option value="Todos">Todos</option>
-              <option value="Disponible">Disponible</option>
-              <option value="Sin stock">Sin stock</option>
-            </select>
-          </label>
+                <FilterGroup>
+                  <label htmlFor="products-stock-filter">Disponibilidad</label>
+                  <select
+                    id="products-stock-filter"
+                    value={stockFilter}
+                    onChange={(event) => setStockFilter(event.target.value)}
+                  >
+                    <option value="Todos">Todos</option>
+                    <option value="Disponible">Disponible</option>
+                    <option value="Stock bajo">Stock bajo</option>
+                    <option value="Sin stock">Sin stock</option>
+                  </select>
+                </FilterGroup>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowActive(true);
+                    setStockFilter("Todos");
+                  }}
+                >
+                  Limpiar filtros
+                </button>
+              </FilterPopover>
+            )}
+          </FilterControl>
 
           {isAdmin && (
             <button
@@ -486,6 +556,27 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
           >
             🖨 Imprimir
           </button>
+
+          <ViewSwitch aria-label="Modo de visualización">
+            <ViewButton
+              type="button"
+              $active={catalogView === "grid"}
+              aria-label="Ver productos en cuadrícula"
+              aria-pressed={catalogView === "grid"}
+              onClick={() => setCatalogView("grid")}
+            >
+              <SquaresFourIcon />
+            </ViewButton>
+            <ViewButton
+              type="button"
+              $active={catalogView === "list"}
+              aria-label="Ver productos en lista"
+              aria-pressed={catalogView === "list"}
+              onClick={() => setCatalogView("list")}
+            >
+              <ListIcon />
+            </ViewButton>
+          </ViewSwitch>
         </Filter>
 
         <div
@@ -524,13 +615,16 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
         </div>
 
         {loading && (
-          <ProcessingOverlay title="Cargando productos" message="Estamos obteniendo el catálogo de productos." />
+          <ProcessingOverlay
+            title="Cargando productos"
+            message="Estamos obteniendo el catálogo de productos."
+          />
         )}
 
         {error && <p className="products-feedback error">{error}</p>}
 
         {!loading && !error && (
-          <div className="product-catalog-grid">
+          <div className="product-catalog-grid" data-view={catalogView}>
             {filteredProducts.length === 0 ? (
               <div className="product-empty">
                 {productSearch.trim()
@@ -569,20 +663,27 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
 
                       <span
                         className={
-                          product.quantity > 0
-                            ? "stock-badge available"
-                            : "stock-badge unavailable"
+                          product.quantity <= 0
+                            ? "stock-badge unavailable"
+                            : product.quantity <= 5
+                              ? "stock-badge low"
+                              : "stock-badge available"
                         }
                       >
-                        {product.quantity > 0 ? (
-                          <>
-                            <CheckCircleIcon />
-                            Disponible
-                          </>
-                        ) : (
+                        {product.quantity <= 0 ? (
                           <>
                             <WarningCircleIcon />
                             Sin stock
+                          </>
+                        ) : product.quantity <= 5 ? (
+                          <>
+                            <WarningCircleIcon />
+                            Stock bajo
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircleIcon />
+                            Disponible
                           </>
                         )}
                       </span>
@@ -593,16 +694,51 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                         aria-label={`Editar ${product.name}`}
                         onClick={(event) => {
                           event.stopPropagation();
-                          setMenuProductId(menuProductId === product.id ? null : product.id);
+                          setMenuProductId(
+                            menuProductId === product.id ? null : product.id,
+                          );
                         }}
                       >
                         <DotsThreeCircleVerticalIcon size={52} />
                       </button>
                       {menuProductId === product.id && (
-                        <div className="product-card-menu" onClick={(event) => event.stopPropagation()}>
-                          <button type="button" onClick={() => { setMenuProductId(null); openModal("options", product); }}>Ver detalles</button>
-                          {product.status && <button type="button" onClick={() => { setMenuProductId(null); openModal("edit", product); }}>Editar producto</button>}
-                          <button type="button" onClick={() => { setMenuProductId(null); setDeleteAction("status"); openModal("delete", product); }}>{product.status ? "Desactivar" : "Activar"}</button>
+                        <div
+                          ref={cardMenuRef}
+                          className="product-card-menu"
+                          onClick={(event) => event.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMenuProductId(null);
+                              openModal("options", product);
+                            }}
+                          >
+                            Ver detalles
+                          </button>
+                          {isAdmin && product.status && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMenuProductId(null);
+                                openModal("edit", product);
+                              }}
+                            >
+                              Editar producto
+                            </button>
+                          )}
+                          {isAdmin && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMenuProductId(null);
+                                setDeleteAction("status");
+                                openModal("delete", product);
+                              }}
+                            >
+                              {product.status ? "Desactivar" : "Activar"}
+                            </button>
+                          )}
                         </div>
                       )}
                     </div>
@@ -640,41 +776,97 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
           isOpen={modalOpen}
           title={getModalTitle()}
           description={getModalDescription()}
-          icon={<PackageIcon />}
           onClose={closeModal}
-          size={modalMode === "delete" ? "compact" : "default"}
+          size={
+            modalMode === "create"
+              ? "medium"
+              : modalMode === "options" || modalMode === "edit"
+                ? "medium"
+                : modalMode === "delete"
+                  ? "compact"
+                  : "default"
+          }
+          showCancelButton={modalMode !== "options"}
+          icon={modalMode === "options" ? <EyeIcon /> : <PackageIcon />}
           footerActions={
             <>
               {modalMode === "options" && selectedProduct && (
-                <>
-                  {selectedProduct.status && (
-                    <ActionButton
+                <ProductDetailFooter>
+                  {isAdmin && selectedProduct.status && (
+                    <ProductDetailAction
                       type="button"
-                      onClick={() => setModalMode("edit")}
+                      $variant="outline"
+                      onClick={() => {
+                        setShowProductActions(false);
+                        setModalMode("edit");
+                      }}
                     >
-                      Modificar
-                    </ActionButton>
+                      <PencilSimpleIcon />
+                      Editar producto
+                    </ProductDetailAction>
                   )}
 
-                  <ActionButton
+                  <ProductDetailAction
                     type="button"
+                    $variant="outline"
                     onClick={() => setModalMode("updateQuantity")}
                   >
                     <PackageIcon />
-                    stock
-                  </ActionButton>
+                    Actualizar stock
+                  </ProductDetailAction>
 
-                  <StatusButton
+                  {isAdmin && (
+                    <ProductDetailMore ref={detailActionsRef}>
+                      <button
+                        type="button"
+                        className="more-trigger"
+                        aria-expanded={showProductActions}
+                        onClick={() => setShowProductActions((value) => !value)}
+                      >
+                        <DotsThreeCircleVerticalIcon size={19} />
+                        Más acciones
+                      </button>
+                      {showProductActions && (
+                        <div className="more-menu">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setShowProductActions(false);
+                              setDeleteAction("status");
+                              setModalMode("delete");
+                            }}
+                          >
+                            <PowerIcon />
+                            {selectedProduct.status
+                              ? "Desactivar producto"
+                              : "Activar producto"}
+                          </button>
+                          <button
+                            type="button"
+                            className="danger"
+                            onClick={() => {
+                              setShowProductActions(false);
+                              setDeleteAction("delete");
+                              setModalMode("delete");
+                            }}
+                          >
+                            <TrashSimpleIcon />
+                            Eliminar producto
+                          </button>
+                        </div>
+                      )}
+                    </ProductDetailMore>
+                  )}
+
+                  <ProductDetailAction
                     type="button"
-                    className={selectedProduct.status ? "active" : "inactive"}
-                    onClick={() => {
-                      setDeleteAction("status");
-                      setModalMode("delete");
-                    }}
+                    $variant="primary"
+                    onClick={closeModal}
                   >
-                    {selectedProduct.status ? "Desactivar " : "Activar "}
-                  </StatusButton>
-                </>
+                    <XIcon />
+                    Cerrar
+                  </ProductDetailAction>
+                </ProductDetailFooter>
               )}
 
               {modalMode === "create" && (
@@ -683,7 +875,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                   form="manage-product-form"
                   disabled={isSubmitting}
                 >
-                  {isSubmitting ? "Creando..." : "Crear"}
+                  {isSubmitting ? "Creando..." : "Crear producto"}
                 </ActionButton>
               )}
 
@@ -704,7 +896,7 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
                 </ActionButton>
               )}
 
-              {modalMode === "delete" && selectedProduct && (
+              {modalMode === "delete" && selectedProduct && isAdmin && (
                 <>
                   <StatusButton
                     type="button"

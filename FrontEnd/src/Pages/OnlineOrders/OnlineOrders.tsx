@@ -5,7 +5,7 @@ import type { RootState } from "../../store/store.ts";
 import {
   ArrowsClockwiseIcon,
   MagnifyingGlassIcon,
-  ShoppingBagIcon,
+  ShoppingBagIcon
 } from "@phosphor-icons/react";
 import {
   getOnlineOrdersAPI,
@@ -92,26 +92,21 @@ export default function OnlineOrders() {
   useEffect(() => {
     const refreshOnlineOrders = () => void load();
     window.addEventListener("online-order-notification", refreshOnlineOrders);
-    return () =>
-      window.removeEventListener(
-        "online-order-notification",
-        refreshOnlineOrders,
-      );
+    return () => window.removeEventListener("online-order-notification", refreshOnlineOrders);
   }, [load]);
-
+                                                                               
   const filteredOrders = useMemo(
-    () =>
-      orders.filter((order) => {
-        if (!order.created_at) return false;
-        const date = new Date(order.created_at);
-        if (Number.isNaN(date.getTime())) return false;
-        const orderDay = [
-          date.getFullYear(),
-          String(date.getMonth() + 1).padStart(2, "0"),
-          String(date.getDate()).padStart(2, "0"),
-        ].join("-");
-        return orderDay === selectedDay;
-      }),
+    () => orders.filter((order) => {
+      if (!order.created_at) return false;
+      const date = new Date(order.created_at);
+      if (Number.isNaN(date.getTime())) return false;
+      const orderDay = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0"),
+      ].join("-");
+      return orderDay === selectedDay;
+    }),
     [orders, selectedDay],
   );
   const visibleOrders = useMemo(() => {
@@ -120,14 +115,9 @@ export default function OnlineOrders() {
 
     const normalizedOrderNumber = normalizedSearch.replace(/^#/, "");
     return filteredOrders.filter((order) => {
-      const customerName = (order.customer_name || "").toLocaleLowerCase(
-        "es-AR",
-      );
+      const customerName = (order.customer_name || "").toLocaleLowerCase("es-AR");
       const orderNumber = String(order.order_number ?? "");
-      return (
-        customerName.includes(normalizedSearch) ||
-        orderNumber.includes(normalizedOrderNumber)
-      );
+      return customerName.includes(normalizedSearch) || orderNumber.includes(normalizedOrderNumber);
     });
   }, [filteredOrders, searchTerm]);
 
@@ -136,16 +126,12 @@ export default function OnlineOrders() {
     setRefundingId(id);
     try {
       const data = await refundOnlineOrderAPI<OnlineOrder>(id);
-      setOrders((old) => old.map((order) => (order.id === id ? data : order)));
+      setOrders((old) => old.map((order) => order.id === id ? data : order));
       setError("");
     } catch (error) {
-      const message =
-        typeof error === "object" && error && "response" in error
-          ? String(
-              (error as { response?: { data?: { detail?: string } } }).response
-                ?.data?.detail || "No se pudo procesar el reembolso.",
-            )
-          : "No se pudo procesar el reembolso.";
+      const message = typeof error === "object" && error && "response" in error
+        ? String((error as { response?: { data?: { detail?: string } } }).response?.data?.detail || "No se pudo procesar el reembolso.")
+        : "No se pudo procesar el reembolso.";
       setError(message);
       await load();
     } finally {
@@ -158,16 +144,12 @@ export default function OnlineOrders() {
     setConvertingId(id);
     try {
       const data = await retryOnlineOrderConversionAPI<OnlineOrder>(id);
-      setOrders((old) => old.map((order) => (order.id === id ? data : order)));
+      setOrders((old) => old.map((order) => order.id === id ? data : order));
       setError("");
     } catch (error) {
-      const message =
-        typeof error === "object" && error && "response" in error
-          ? String(
-              (error as { response?: { data?: { detail?: string } } }).response
-                ?.data?.detail || "No se pudo generar la comanda.",
-            )
-          : "No se pudo generar la comanda.";
+      const message = typeof error === "object" && error && "response" in error
+        ? String((error as { response?: { data?: { detail?: string } } }).response?.data?.detail || "No se pudo generar la comanda.")
+        : "No se pudo generar la comanda.";
       setError(message);
       await load();
     } finally {
@@ -178,13 +160,8 @@ export default function OnlineOrders() {
   const changeStatus = async (id: string, status: string) => {
     if (status === "cancelled") {
       const target = orders.find((order) => order.id === id);
-      if (
-        target?.payment_status === "approved" &&
-        target.refund_status !== "refunded"
-      ) {
-        setError(
-          "Los pedidos pagados deben cancelarse procesando primero el reembolso.",
-        );
+      if (target?.payment_status === "approved" && target.refund_status !== "refunded") {
+        setError("Los pedidos pagados deben cancelarse procesando primero el reembolso.");
         return;
       }
     }
@@ -205,8 +182,7 @@ export default function OnlineOrders() {
         <header>
           <div>
             <strong>
-              {visibleOrders.length}{" "}
-              {visibleOrders.length === 1 ? "pedido online" : "pedidos online"}
+              {visibleOrders.length} {visibleOrders.length === 1 ? "pedido online" : "pedidos online"}
             </strong>
             <span>
               Los pedidos pagados se confirman mediante la notificación validada
@@ -230,23 +206,12 @@ export default function OnlineOrders() {
         </label>
         {error && <p role="alert">{error}</p>}
         {loading ? (
-          <ProcessingOverlay
-            title="Cargando pedidos online"
-            message="Estamos obteniendo los pedidos disponibles."
-          />
+          <ProcessingOverlay title="Cargando pedidos online" message="Estamos obteniendo los pedidos disponibles." />
         ) : visibleOrders.length === 0 ? (
           <div className="empty">
             <ShoppingBagIcon />
-            <h3>
-              {searchTerm.trim()
-                ? "No se encontraron pedidos"
-                : "No hay pedidos online para el día seleccionado"}
-            </h3>
-            <p>
-              {searchTerm.trim()
-                ? "Probá con otro nombre o número de pedido."
-                : "Las compras pagadas desde la tienda Online aparecerán acá."}
-            </p>
+            <h3>{searchTerm.trim() ? "No se encontraron pedidos" : "No hay pedidos online para el día seleccionado"}</h3>
+            <p>{searchTerm.trim() ? "Probá con otro nombre o número de pedido." : "Las compras pagadas desde la tienda Online aparecerán acá."}</p>
           </div>
         ) : (
           <OnlineOrderGrid>
@@ -292,33 +257,24 @@ export default function OnlineOrders() {
                 )}
                 {order.refund_status && (
                   <p className={`refund-status ${order.refund_status}`}>
-                    {order.refund_status === "requested"
-                      ? "El cliente solicitó un reembolso"
-                      : order.refund_status === "processing"
-                        ? "Reembolso en proceso"
-                        : order.refund_status === "refunded_needs_sync"
-                          ? "Dinero devuelto · falta sincronizar la comanda"
-                          : order.refund_status === "refunded"
-                            ? "Reembolso completado · comanda cancelada"
-                            : order.refund_status}
+                    {order.refund_status === "requested" ? "El cliente solicitó un reembolso" :
+                     order.refund_status === "processing" ? "Reembolso en proceso" :
+                     order.refund_status === "refunded_needs_sync" ? "Dinero devuelto · falta sincronizar la comanda" :
+                     order.refund_status === "refunded" ? "Reembolso completado · comanda cancelada" :
+                     order.refund_status === "cancelled" ? "Solicitud de reembolso cancelada" : order.refund_status}
                   </p>
                 )}
-                {order.refund_sync_error && (
-                  <p className="conversion-error">{order.refund_sync_error}</p>
+                {order.refund_sync_error && <p className="conversion-error">{order.refund_sync_error}</p>}
+                {order.payment_status === "approved" && !order.administrative_order_id && (
+                  <button
+                    type="button"
+                    className="conversion-action"
+                    disabled={convertingId !== null}
+                    onClick={() => void retryConversion(order.id)}
+                  >
+                    {convertingId === order.id ? "Generando comanda…" : "Reintentar creación de comanda"}
+                  </button>
                 )}
-                {order.payment_status === "approved" &&
-                  !order.administrative_order_id && (
-                    <button
-                      type="button"
-                      className="conversion-action"
-                      disabled={convertingId !== null}
-                      onClick={() => void retryConversion(order.id)}
-                    >
-                      {convertingId === order.id
-                        ? "Generando comanda…"
-                        : "Reintentar creación de comanda"}
-                    </button>
-                  )}
                 <ul>
                   {order.items.map((item, i) => (
                     <li key={`${item.name}-${i}`}>
@@ -347,10 +303,7 @@ export default function OnlineOrders() {
                       "preparing",
                       "ready",
                       "delivered",
-                      ...(order.payment_status === "approved" &&
-                      order.refund_status !== "refunded"
-                        ? []
-                        : ["cancelled"]),
+                      ...(order.payment_status === "approved" && order.refund_status !== "refunded" ? [] : ["cancelled"]),
                     ].map((status) => (
                       <option key={status} value={status}>
                         {labels[status]}
@@ -358,10 +311,7 @@ export default function OnlineOrders() {
                     ))}
                   </StatusSelect>
                 </div>
-                {(order.payment_status === "approved" &&
-                  order.refund_status !== "refunded") ||
-                order.refund_status === "processing" ||
-                order.refund_status === "refunded_needs_sync" ? (
+                {(order.payment_status === "approved" && order.refund_status !== "refunded") || order.refund_status === "processing" || order.refund_status === "refunded_needs_sync" ? (
                   <button
                     type="button"
                     className="refund-action"
@@ -375,8 +325,8 @@ export default function OnlineOrders() {
                         : order.refund_status === "processing"
                           ? "Reintentar / verificar reembolso"
                           : order.refund_status === "requested"
-                            ? "Devolver dinero y cancelar comanda"
-                            : "Reembolsar pago y cancelar comanda"}
+                          ? "Devolver dinero y cancelar comanda"
+                          : "Reembolsar pago y cancelar comanda"}
                   </button>
                 ) : null}
               </OnlineOrderCard>

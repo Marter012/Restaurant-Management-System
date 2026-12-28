@@ -166,7 +166,9 @@ export default function Invoicing() {
         <Header>
           <div>
             <h1>
-              <ReceiptIcon size={25} />
+              <ReceiptIcon
+                size={25}
+              />
               Facturación ARCA
             </h1>
             <p>
@@ -197,7 +199,9 @@ export default function Invoicing() {
         <Panel>
           <Header>
             <div>
-              <h2>Estado de la integración</h2>
+              <h2>
+                Estado de la integración
+              </h2>
               <p>
                 {status?.provider || "ARCA WSAA / WSFEv1"} ·{" "}
                 {status?.environment === "produccion"
@@ -263,7 +267,9 @@ export default function Invoicing() {
         </Panel>
         <Panel>
           <div>
-            <h2>Preparar comprobante desde una comanda</h2>
+            <h2>
+              Preparar comprobante desde una comanda
+            </h2>
             <Note>
               Seleccioná una comanda y completá los datos del receptor. El total
               se toma de la comanda y no se modifica desde facturación.
@@ -365,7 +371,9 @@ export default function Invoicing() {
         </Panel>
         <Panel>
           <div>
-            <h2>Historial de comprobantes</h2>
+            <h2>
+              Historial de comprobantes
+            </h2>
             <Note>
               Los borradores no son comprobantes fiscales autorizados. El CAE
               solo se mostrará cuando la autorización real de ARCA esté

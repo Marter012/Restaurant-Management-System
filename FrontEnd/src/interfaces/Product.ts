@@ -33,8 +33,7 @@ export interface ProductFormValues {
   ingredients?: string[];
 }
 
-export interface CreateProductValues
-  extends ProductFormValues {
+export interface CreateProductValues extends ProductFormValues {
   quantity: number;
 }
 
@@ -51,8 +50,16 @@ export interface ProductsForOrderProps {
   items: OrderItemForm[];
 
   addProduct: (product: Product, garnish?: string) => void;
-  increaseQuantity: (id: string, garnish?: string, removedIngredients?: string[]) => void;
-  decreaseQuantity: (id: string, garnish?: string, removedIngredients?: string[]) => void;
+  increaseQuantity: (
+    id: string,
+    garnish?: string,
+    removedIngredients?: string[],
+  ) => void;
+  decreaseQuantity: (
+    id: string,
+    garnish?: string,
+    removedIngredients?: string[],
+  ) => void;
 
   addPromotion: (promotion: Promotion) => void;
   allowOutOfStock?: boolean;

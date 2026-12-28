@@ -4,47 +4,51 @@ export const GlobalStyles = createGlobalStyle`
   @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 
   :root {
-    
-
-    
-    --color-background: #F4F6F9;
+    /* Superficies */
+    --color-background: #F6F7F3;
     --color-surface: #FFFFFF;
-    --color-surface-hover: #F0F3F6;
-    --color-surface-muted: #E8EDF2;
+    --color-surface-hover: #EEF2EB;
+    --color-surface-muted: #E4EAE1;
 
-    
-    --color-text: #25313C;
-    --color-text-secondary: #657482;
-    --color-text-light: #929EAA;
+    /* Texto */
+    --color-text: #24332C;
+    --color-text-secondary: #68776E;
+    --color-text-light: #929D95;
     --color-white: #FFFFFF;
 
-    
-    --color-primary: #294C60;
-    --color-primary-hover: #203D4E;
-    --color-primary-soft: #E8F0F4;
-    --color-accent: #4B8DA8;
+    /* Identidad Boutique de Sabores */
+    --color-primary: #183A30;
+    --color-primary-hover: #102F27;
+    --color-primary-soft: #E7EFE4;
+    --color-accent: #B9D98A;
+    --color-primary-deep: #17372D;
 
-    
-    --color-border: #E0E6EC;
-    --color-border-strong: #C9D3DC;
+    /* Sidebar */
+    --color-sidebar-text: #F4F6EF;
+    --color-sidebar-muted: var(--color-text-light);
+    --color-sidebar-icon: var(--color-white);
+    --color-sidebar-border: rgb(255 255 255 / 18%);
+    --color-sidebar-border-strong: var(--color-sidebar-border);
+    --color-sidebar-hover: rgb(255 255 255 / 7%);
+    --color-sidebar-active: #315947;
+    --color-sidebar-card: var(--color-sidebar-hover);
+    --color-sidebar-avatar: var(--color-sidebar-border);
+    --color-sidebar-scroll: var(--color-sidebar-border);
 
-    
-    --color-success: #23845B;
-    --color-success-soft: #E4F3EB;
+    /* Bordes y estados */
+    --color-border: #DDE5DA;
+    --color-border-strong: var(--color-border);
+    --color-success: #53C269;
+    --color-success-soft: color-mix(in srgb, var(--color-success) 14%, var(--color-white));
+    --color-danger: #E5484D;
+    --color-danger-soft: color-mix(in srgb, var(--color-danger) 12%, var(--color-white));
+    --color-warning: #C58A3A;
+    --color-warning-soft: color-mix(in srgb, var(--color-warning) 14%, var(--color-white));
 
-    --color-danger: #C65353;
-    --color-danger-soft: #FBEAEA;
-
-    --color-warning: #B77932;
-    --color-warning-soft: #FBF0DF;
-
-
-    
-
+    /* Tipografía */
     --font-family-base: 'Inter', sans-serif;
     --font-family-heading: 'Manrope', sans-serif;
     --font-family-description: 'Source Sans 3', sans-serif;
-
     --font-size-xs: 0.75rem;
     --font-size-sm: 0.875rem;
     --font-size-md: 1rem;
@@ -53,20 +57,16 @@ export const GlobalStyles = createGlobalStyle`
     --font-size-2xl: 1.75rem;
     --font-size-3xl: 2.25rem;
 
-
-    
-
+    /* Geometría y movimiento */
     --radius-sm: 6px;
     --radius-md: 10px;
     --radius-lg: 14px;
     --radius-xl: 20px;
-
     --transition-fast: 150ms ease;
     --transition-normal: 200ms ease;
     --transition-slow: 300ms ease;
-
-    --sidebar-width: 258px;
-    --sidebar-width-tablet: 82px;
+    --sidebar-width: 300px;
+    --sidebar-width-tablet: 280px;
     --sidebar-width-mobile: 100%;
   }
 

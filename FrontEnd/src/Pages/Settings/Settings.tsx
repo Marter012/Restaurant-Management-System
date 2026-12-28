@@ -6,19 +6,19 @@ import {
   GearIcon,
   PrinterIcon,
   UsersIcon,
-  ReceiptIcon,
+  ReceiptIcon
 } from "@phosphor-icons/react";
 import SettingsArca from "./SettingsArca.tsx";
 
+import ManageUser from "../../components/ManageUsers/ManageUser.tsx";
 import HistoryCash from "../../components/HistoryCash/HistoryCash.tsx";
 import PrintStatus from "../../components/PrintStatusModal/PrintStatusModal.tsx";
 import SettingsGeneral from "./SettingsGeneral/SettingsGeneral.tsx";
 
 import { SettingsTabs, SettingsTab, SettingsPanel } from "./SettingsStyles.ts";
 
-import { ContainerPage } from "../../Pages/PageStyles.ts";
+import { ContainerPage } from "../PageStyles.ts";
 import type { RootState } from "../../store/store.ts";
-import ManageUser from "../../components/ManageUsers/ManageUser.tsx";
 
 type SettingsSection = "general" | "users" | "printing" | "cash" | "arca";
 
@@ -55,10 +55,7 @@ const Settings = () => {
   // Cada sección se monta la primera vez que se visita y permanece montada.
   // Así conserva su estado y no repite las consultas iniciales al cambiar de pestaña.
   const [visitedSections, setVisitedSections] = useState<Set<SettingsSection>>(
-    () =>
-      new Set([
-        forceCredentialUpdate ? "users" : getSectionFromState(location.state),
-      ]),
+    () => new Set([forceCredentialUpdate ? "users" : getSectionFromState(location.state)]),
   );
 
   const selectSection = (section: SettingsSection) => {
@@ -72,9 +69,8 @@ const Settings = () => {
   };
 
   useEffect(() => {
-    const nextSection = forceCredentialUpdate
-      ? "users"
-      : getSectionFromState(location.state);
+    const nextSection =
+      forceCredentialUpdate ? "users" : getSectionFromState(location.state);
     setActiveSection(nextSection);
     setVisitedSections((current) => {
       if (current.has(nextSection)) return current;

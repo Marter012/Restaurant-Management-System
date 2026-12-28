@@ -34,8 +34,16 @@ export const SessionContainer = styled.main`
   box-sizing: border-box;
 
   background:
-    radial-gradient(circle at top left, var(--color-primary-soft), rgb(from var(--color-surface) r g b / 0) 40%),
-    radial-gradient(circle at bottom right, var(--color-surface-muted), rgb(from var(--color-surface) r g b / 0) 40%),
+    radial-gradient(
+      circle at top left,
+      var(--color-primary-soft),
+      rgb(from var(--color-surface) r g b / 0) 40%
+    ),
+    radial-gradient(
+      circle at bottom right,
+      var(--color-surface-muted),
+      rgb(from var(--color-surface) r g b / 0) 40%
+    ),
     var(--color-background);
 
   position: relative;
@@ -72,7 +80,12 @@ export const SessionCard = styled.section`
   background: var(--color-surface);
   border: 1px solid var(--color-primary-soft);
   border-radius: var(--radius-xl);
-  box-shadow: 0 16px 40px color-mix(in srgb, var(--color-text) 12%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+  box-shadow: 0 16px 40px
+    color-mix(
+      in srgb,
+      var(--color-text) 12%,
+      color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%)
+    );
 
   animation: ${fadeIn} 0.4s ease both;
 
@@ -109,7 +122,12 @@ export const SessionLogo = styled.div`
   font-size: 22px;
   font-weight: 800;
   letter-spacing: 1px;
-  box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+  box-shadow: 0 6px 20px
+    color-mix(
+      in srgb,
+      var(--color-text) 7%,
+      color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%)
+    );
 `;
 
 export const SessionTitle = styled.h1`
@@ -157,40 +175,41 @@ export const Spinner = styled.div`
 `;
 
 export const PrivateLayoutContainer = styled.div`
-  display: grid;
+  position: relative;
 
-  grid-template-columns:
-    76px
-    minmax(0, 1fr);
+  display: flex;
 
   width: 100%;
-  min-height: 100dvh;
+  height: 100dvh;
+  min-height: 0;
 
-  @media (min-width: 621px) and (max-width: 1024px) {
-    grid-template-columns:
-      76px
-      minmax(0, 1fr);
-  }
+  overflow: hidden;
 
-  @media (max-width: 620px) {
-    grid-template-columns: minmax(0, 1fr);
-  }
+  background: var(--color-background);
 `;
-
 export const MainContent = styled.main`
-  grid-column: 2;
+  position: relative;
 
-  width: 100%;
+  width: calc(100% - var(--sidebar-width));
+  height: 100dvh;
+
   min-width: 0;
-  min-height: 100dvh;
+  min-height: 0;
+
+  margin-left: var(--sidebar-width);
 
   box-sizing: border-box;
-
   overflow-x: hidden;
+  overflow-y: auto;
 
-  @media (max-width: 620px) {
-    grid-column: 1;
+  transition:
+    margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  @media (max-width: 760px) {
     width: 100%;
-    min-width: 0;
+    margin-left: 0;
+
+    padding: 80px 16px 16px;
   }
 `;

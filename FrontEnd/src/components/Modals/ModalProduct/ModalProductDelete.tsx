@@ -48,7 +48,7 @@ const ModalProductDelete = ({
 
       <DeleteDescription>
         {isDelete
-          ? "¿Estás seguro de que deseas eliminar este producto?"
+          ? "Solo se puede eliminar si no tiene stock ni registros asociados. ¿Querés continuar?"
           : isActive
             ? "¿Estás seguro de que deseas desactivar este producto?"
             : "¿Estás seguro de que deseas activar este producto?"}

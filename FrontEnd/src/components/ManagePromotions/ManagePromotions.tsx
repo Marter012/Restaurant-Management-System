@@ -487,7 +487,13 @@ const ManagePromotions = forwardRef<ManagePromotionRef, ManagePromotionProps>(
           title={getModalTitle()}
           description={getModalDescription()}
           icon={<PercentIcon />}
-          size={modalMode === "delete" ? "compact" : "default"}
+          size={
+            modalMode === "delete"
+              ? "compact"
+              : modalMode === "create" || modalMode === "edit"
+                ? "medium"
+                : "default"
+          }
           onClose={closeModal}
           footerActions={
             <>

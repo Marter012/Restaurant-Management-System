@@ -1,89 +1,48 @@
 import styled from "styled-components";
+import { ContainerPage } from "../PageStyles.ts";
 
+export const NewOrderPageLayout = styled(ContainerPage)`
+  align-items: stretch;
+  gap: 14px;
+  height: 100dvh;
+  min-height: 0;
+  padding: 14px clamp(14px, 1.8vw, 26px) 28px;
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  @media (max-width: 1023px) {
+    height: 100dvh;
+    min-height: 0;
+    padding: 10px 12px 24px;
+    overflow-y: auto;
+  }
+`;
 
 export const NewOrderPageContent = styled.div`
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  height: auto;
-  overflow: visible;
   box-sizing: border-box;
+
   > div {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     width: 100%;
-    height: auto;
     min-width: 0;
     min-height: 0;
-    overflow: visible;
     box-sizing: border-box;
   }
 
-                                  
-  main {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-width: 0;
-    min-height: 0;
-    overflow: visible;
-    box-sizing: border-box;
-
-    > div {
-      display: none;
-      width: 100%;
-      height: auto;
-      min-width: 0;
-      min-height: 0;
-      overflow: visible;
-      box-sizing: border-box;
-    }
-
-    > div.mobile-active {
-      display: block;
-    }
-
-    > div.mobile-hidden {
-      display: none;
-    }
-  }
-
-                                                                
-  @media (min-width: 768px) and (max-width: 1023px) {
-    padding: 10px;
-  }
-
-                                                                         
   @media (max-width: 1023px) {
-    height: auto;
-    min-height: 0;
-    padding: 0;
-    overflow: visible;
+    display: block;
+    flex: 0 0 auto;
 
     > div {
-      height: auto;
-      overflow: visible;
-    }
-
-    main {
-      display: block;
-      height: auto;
-      min-height: 0;
-      overflow: visible;
-
-      > div {
-        height: auto;
-        min-height: 0;
-        overflow: visible;
-      }
-
-      > div.mobile-active {
-        display: block;
-      }
-
-      > div.mobile-hidden {
-        display: none;
-      }
+      flex: 0 0 auto;
     }
   }
 `;
@@ -93,10 +52,5 @@ export const NewOrderPageFooter = styled.footer`
   justify-content: flex-end;
   gap: 12px;
   padding: 12px 0;
-
-  @media (max-width: 600px) {
-    > button {
-      width: 100%;
-    }
-  }
+  @media (max-width: 600px) { > button { width: 100%; } }
 `;

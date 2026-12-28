@@ -153,97 +153,426 @@ export const IngredientCancel = styled.button`
 
 export const OrderSection = styled.section`
   display: flex;
-  flex-flow: row wrap;
-  align-items: flex-start;
-  gap: 18px;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
   width: 100%;
   min-width: 0;
+  padding: 10px;
   box-sizing: border-box;
-  padding: clamp(12px, 2vw, 24px);
-  background: var(--color-text);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+  background: transparent;
+  color: var(--color-text);
   overflow: visible;
-  
+
   > * {
     min-width: 0;
+    max-width: 100%;
     box-sizing: border-box;
   }
 
-                                                                                 
-  @media (max-width: 760px) {
-    gap: 13px;
-    padding: 12px;
+  @media (max-width: 560px) {
+    gap: 9px;
+    padding: 8px;
   }
+
+  &.order-edit-mode {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(310px, 0.9fr);
+    grid-template-rows: auto auto auto;
+    align-items: start;
+    gap: 14px;
+    padding: 14px;
+    background: var(--color-background);
+
+    > header {
+      grid-column: 1;
+      grid-row: 1;
+      align-self: stretch;
+    }
+
+    > section:nth-of-type(1) {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: stretch;
+    }
+
+    > nav {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: stretch;
+    }
+
+    > section:nth-of-type(2) {
+      grid-column: 2;
+      grid-row: 2 / span 2;
+      align-self: stretch;
+    }
+
+    > footer {
+      grid-column: 2;
+      grid-row: 1;
+      align-self: stretch;
+    }
+
+    > header .order-heading {
+      align-items: center;
+      margin: 0 0 12px;
+      padding: 0 0 11px;
+      border-radius: 0;
+      border-bottom: 1px solid var(--color-border);
+      background: transparent;
+    }
+
+    > header .order-heading h3 {
+      color: var(--color-primary);
+      font-size: 0.98rem;
+      font-weight: 850;
+    }
+
+    > header .order-heading-meta {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    > header .order-number-pill {
+      padding: 6px 9px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--color-surface-muted);
+      color: var(--color-primary);
+      font-size: 0.7rem;
+      font-weight: 850;
+      white-space: nowrap;
+    }
+
+    > header .order-status-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    > header .order-status-pills > span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-height: 27px;
+      padding: 4px 9px;
+      border: 1px solid var(--color-border);
+      border-radius: 999px;
+      background: var(--color-surface);
+      color: var(--color-text-secondary);
+      font-size: 0.68rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    > header .order-status-pills > span.status-active,
+    > header .order-status-pills > span.payment-paid {
+      border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
+      background: var(--color-success-soft);
+      color: var(--color-success);
+    }
+
+    > header .order-status-pills > span.status-inactive,
+    > header .order-status-pills > span.payment-cancelled {
+      border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-border));
+      background: var(--color-danger-soft);
+      color: var(--color-danger);
+    }
+
+    > header .order-status-pills > span.payment-partially_paid {
+      border-color: var(--color-accent);
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+    }
+
+    > header .order-status-pills i {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    > header .customer-field {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 6px 12px;
+      align-items: center;
+    }
+
+    > header .customer-field label:nth-of-type(1) { grid-column: 1; grid-row: 1; }
+    > header .customer-field input:nth-of-type(1) { grid-column: 1; grid-row: 2; }
+    > header .customer-field label:nth-of-type(2) { grid-column: 2; grid-row: 1; }
+    > header .customer-field input:nth-of-type(2) { grid-column: 2; grid-row: 2; }
+
+    > header > div:last-child {
+      margin-top: 10px;
+    }
+
+    > header > div:last-child label {
+      font-size: 0.74rem;
+      font-weight: 800;
+    }
+
+    > header textarea {
+      min-height: 58px;
+      max-height: 110px;
+      resize: vertical;
+    }
+
+    > section:nth-of-type(1),
+    > section:nth-of-type(2),
+    > footer {
+      min-width: 0;
+      border: 1px solid var(--color-border);
+      border-radius: 13px;
+      background: var(--color-surface);
+      box-shadow: 0 3px 12px color-mix(in srgb, var(--color-primary) 5%, transparent);
+    }
+
+    > section:nth-of-type(1),
+    > section:nth-of-type(2) {
+      padding: 13px;
+    }
+
+    > section:nth-of-type(1) {
+      background: var(--color-surface);
+    }
+
+    > section:nth-of-type(1) article {
+      gap: 11px;
+      padding: 10px;
+      border-color: var(--color-border);
+      border-radius: 10px;
+      background: var(--color-surface);
+    }
+
+    > section:nth-of-type(1) article .order-item-image {
+      flex-basis: 54px;
+      width: 54px;
+      height: 54px;
+      border-radius: 9px;
+    }
+
+    > section:nth-of-type(1) article > div:first-of-type {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 4px 10px;
+    }
+
+    > section:nth-of-type(1) article h4 {
+      grid-column: 1;
+      font-size: 0.84rem;
+    }
+
+    > section:nth-of-type(1) article small {
+      grid-column: 1 / -1;
+      font-size: 0.72rem;
+    }
+
+    > section:nth-of-type(1) article > div:first-of-type > span {
+      grid-column: 2;
+      grid-row: 1;
+      margin: 0;
+      white-space: nowrap;
+      font-size: 0.82rem;
+    }
+
+    > section:nth-of-type(2) {
+      background: color-mix(in srgb, var(--color-primary-soft) 35%, var(--color-surface));
+    }
+
+    > nav {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      padding: 12px;
+      border: 1px solid var(--color-border);
+      border-radius: 13px;
+      background: var(--color-surface);
+    }
+
+    > nav::before {
+      content: "Configuración de la comanda";
+      grid-column: 1 / -1;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-primary);
+      font-size: 0.88rem;
+      font-weight: 850;
+    }
+
+    > nav > div {
+      background: var(--color-surface-muted);
+    }
+
+    > nav > div > button:not(.button-delete) {
+      min-height: 58px;
+      padding: 9px;
+    }
+
+    > nav > div > button:disabled {
+      cursor: not-allowed;
+      opacity: 0.72;
+    }
+
+    > footer {
+      padding: 13px;
+      align-self: start;
+    }
+
+    > footer::before {
+      content: "Resumen económico";
+      display: block;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px solid var(--color-border);
+      color: var(--color-primary);
+      font-size: 0.9rem;
+      font-weight: 850;
+    }
+
+    > footer ${''} {
+      min-width: 0;
+    }
+
+    > footer ${''} > * {
+      min-width: 0;
+    }
+
+    > footer > div > div {
+      min-height: 40px;
+    }
+
+    > footer > div > div:last-child {
+      margin-top: 4px;
+      padding: 12px;
+      border: 1px solid color-mix(in srgb, var(--color-success) 25%, var(--color-border));
+      border-radius: 10px;
+      background: var(--color-success-soft);
+    }
+
+    > footer > div > div:last-child strong {
+      color: var(--color-primary);
+      font-size: 1.05rem;
+    }
+
+    @media (max-width: 900px) {
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+
+      > header, > section, > nav, > footer { width: 100%; }
+      > footer { order: 5; }
+      > section:nth-of-type(2) { order: 4; }
+    }
+
+    @media (max-width: 560px) {
+      padding: 8px;
+      gap: 9px;
+
+      > header .order-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      > header .order-heading-meta {
+        justify-content: flex-start;
+      }
+
+      > header .customer-field {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      > header .customer-field label:nth-of-type(1),
+      > header .customer-field input:nth-of-type(1),
+      > header .customer-field label:nth-of-type(2),
+      > header .customer-field input:nth-of-type(2) {
+        grid-column: 1;
+        grid-row: auto;
+      }
+
+      > nav { grid-template-columns: 1fr; }
+      > nav > div > button:not(.button-delete) {
+        min-height: 48px;
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+      }
+    }
+  }
+
 `;
 
 export const OrderHeader = styled.header`
   display: flex;
-  flex-flow: row wrap;
+  flex-direction: column;
   align-items: stretch;
-  gap: 10px 16px;
-  flex: 1 1 100%;
+  gap: 9px;
+  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
-  padding: 17px;
+  padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: 14px;
   background: var(--color-surface);
+  overflow: hidden;
+
   .order-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    flex: 1 1 100%;
-    gap: 12px;
-    padding-bottom: 12px;
-    margin-bottom: 2px;
-    border-bottom: 1px solid var(--color-border);
+    gap: 10px;
+    margin: -12px -12px 2px;
+    padding: 12px 13px;
+    border-radius: 13px 13px 0 0;
+    background: var(--color-primary);
   }
 
   .order-heading h3 {
     margin: 0;
-    color: var(--color-primary);
-    font-size: clamp(1.05rem, 1.6vw, 1.35rem);
+    color: var(--color-white);
+    font-size: 1.12rem;
     font-weight: 900;
     letter-spacing: -0.03em;
   }
 
   .order-heading > span {
     flex: 0 0 auto;
-    padding: 7px 11px;
+    padding: 6px 10px;
     border-radius: 999px;
     background: var(--color-primary-soft);
     color: var(--color-primary);
-    font-size: 0.75rem;
+    font-size: 0.7rem;
     font-weight: 850;
     white-space: nowrap;
   }
 
   .customer-field {
     display: flex;
-    flex: 1 1 260px;
+    flex: 0 0 auto;
     flex-direction: column;
-    gap: 7px;
+    gap: 5px;
     min-width: 0;
   }
 
-  .customer-field label {
+  .customer-field label, > div:last-child label {
     color: var(--color-text);
-    font-size: 0.8rem;
+    font-size: 0.72rem;
     font-weight: 800;
   }
 
+  input { min-height: 38px; padding: 7px 10px; font-size: 0.78rem; }
+  > div:last-child { flex: 0 0 auto; gap: 5px; }
+  textarea { min-height: 54px; max-height: 76px; resize: vertical; padding: 8px 10px; font-size: 0.76rem; }
+
   @media (max-width: 560px) {
-    padding: 13px;
-    .order-heading {
-      align-items: flex-start;
-      flex-direction: column;
-    }
-    .order-heading > span {
-      white-space: normal;
-    }
-    .customer-field {
-      flex-basis: 100%;
-    }
+    padding: 10px;
+    .order-heading { margin: -10px -10px 2px; }
   }
 `;
 
@@ -251,7 +580,7 @@ export const CustomerInput = styled.input`
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 43px;
+  min-height: 39px;
   box-sizing: border-box;
   padding: 9px 12px;
   border: 1px solid var(--color-border);
@@ -273,7 +602,7 @@ export const CustomerInput = styled.input`
 
 export const ObservationField = styled.div`
   display: flex;
-  flex: 1 1 320px;
+  flex: 0 0 auto;
   flex-direction: column;
   gap: 7px;
   min-width: 0;
@@ -293,7 +622,7 @@ export const ObservationTextarea = styled.textarea`
   display: block;
   width: 100%;
   min-width: 0;
-  min-height: 78px;
+  min-height: 64px;
   box-sizing: border-box;
   padding: 10px 12px;
   resize: vertical;
@@ -317,48 +646,43 @@ export const ObservationTextarea = styled.textarea`
 
 export const OrderSummaryColumn = styled.section`
   display: flex;
-  flex: 1 1 auto;
+  flex: 0 0 auto;
   flex-direction: column;
-  gap: 12px;
+  gap: 9px;
   min-width: 0;
-  padding: 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-surface);
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 34%, var(--color-border));
+  border-radius: 13px;
+  background: var(--color-primary-soft);
 
-  @media (max-width: 900px) {
-    flex-basis: 100%;
-  }
+  > * { min-width: 0; }
 `;
 
 export const OrderOptionsColumn = styled.section`
   display: flex;
-  flex: 0 1 100%;
+  flex: 0 0 auto;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 15px;
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-surface);
+  padding: 10px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 34%, var(--color-border));
+  border-radius: 13px;
+  background: var(--color-primary-soft);
 
-  @media (max-width: 900px) {
-    flex-basis: 100%;
-    min-width: 0;
-  }
+  > * { min-width: 0; }
 `;
 
 export const OrderItems = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 0;
+  gap: 6px;
   width: 100%;
   min-width: 0;
-  padding: 5px 12px;
+  padding: 7px;
   box-sizing: border-box;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
-  background: var(--color-background);
+  border: 1px solid color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+  border-radius: 11px;
+  background: color-mix(in srgb, var(--color-primary) 8%, var(--color-surface));
   overflow: visible;
 
   > p {
@@ -393,19 +717,26 @@ export const OrderItems = styled.div`
     color: var(--color-text);
     font-size: 0.78rem;
   }
+
+
 `;
 
 export const OrderItem = styled.article`
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
   min-width: 0;
-  padding: 10px 2px;
-  border-bottom: 1px solid var(--color-border);
+  padding: 9px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 24%, var(--color-border));
+  border-radius: 9px;
+  background: var(--color-surface);
 
-  &:last-child {
-    border-bottom: 0;
+  &.order-promotion-item {
+    border-color: color-mix(in srgb, var(--color-accent) 42%, var(--color-border));
+    background: color-mix(in srgb, var(--color-accent) 10%, var(--color-surface));
   }
+  .promotion-lock-label { color: var(--color-primary-hover); font-weight: 850; }
+  .remove-promotion-button { width: 30px; height: 30px; border: 1px solid var(--color-danger); border-radius: 8px; background: var(--color-danger-soft); color: var(--color-danger); font-size: 1.1rem; font-weight: 900; cursor: pointer; }
 
   .order-item-image {
     display: block;
@@ -465,6 +796,14 @@ export const OrderItem = styled.article`
       margin-left: auto;
     }
   }
+
+  gap: 8px;
+  padding: 8px 1px;
+  .order-item-image { flex-basis: 42px; width: 42px; height: 42px; border-radius: 9px; }
+  h4 { font-size: .78rem; }
+  small { font-size: .66rem; }
+  > div:first-of-type > span { font-size: .76rem; }
+
 `;
 
 export const QuantityControls = styled.div`
@@ -509,12 +848,15 @@ export const QuantityControls = styled.div`
     font-weight: 900;
     text-align: center;
   }
+
+  gap: 4px; button { flex-basis: 25px; width: 25px; height: 25px; border-radius: 7px; background: var(--color-surface-muted); color: var(--color-primary); border-color: var(--color-border); } strong { flex-basis: 16px; font-size: .76rem; }
+
 `;
 
 export const OrderData = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   width: 100%;
   min-width: 0;
 `;
@@ -522,28 +864,29 @@ export const OrderData = styled.div`
 export const DataSection = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 10px;
   min-width: 0;
-  padding: 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 12px;
+  padding: 11px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 20%, var(--color-border));
+  border-radius: 11px;
   background: var(--color-background);
+  box-shadow: 0 2px 7px color-mix(in srgb, var(--color-primary) 5%, transparent);
 
   .payment-summary {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding-top: 11px;
+    padding-top: 10px;
     border-top: 1px solid var(--color-border);
   }
 
   .payment-summary > div {
     display: flex;
-    flex: 1 1 130px;
+    flex: 1 1 120px;
     flex-direction: column;
     gap: 5px;
     min-width: 0;
-    padding: 10px 11px;
+    padding: 9px 10px;
     border: 1px solid var(--color-border);
     border-radius: 9px;
   }
@@ -558,24 +901,14 @@ export const DataSection = styled.section`
     background: var(--color-danger-soft);
   }
 
-  .payment-summary span {
-    font-size: 0.74rem;
-    font-weight: 800;
-  }
-  .payment-summary strong {
-    font-size: 1rem;
-    font-weight: 900;
-  }
-
+  .payment-summary span { font-size: 0.72rem; font-weight: 800; }
+  .payment-summary strong { font-size: 0.96rem; font-weight: 900; }
   .payment-summary > div.is-success span,
-  .payment-summary > div.is-success strong {
-    color: var(--color-success);
-  }
-
+  .payment-summary > div.is-success strong { color: var(--color-success); }
   .payment-summary > div.is-danger span,
-  .payment-summary > div.is-danger strong {
-    color: var(--color-danger);
-  }
+  .payment-summary > div.is-danger strong { color: var(--color-danger); }
+
+  @media (max-width: 560px) { padding: 9px; }
 `;
 
 export const DataSectionHeading = styled.div`
@@ -731,6 +1064,9 @@ export const FieldsGrid = styled.div`
     font-size: 0.7rem;
     font-weight: 700;
   }
+
+  gap: 7px; > label { flex-basis: 100%; gap: 5px; font-size: .68rem; }
+
 `;
 
 export const CombinedPayments = styled.div`
@@ -826,6 +1162,9 @@ export const DetailsNav = styled.nav`
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
+
+  order: 0; flex: 0 0 auto; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;
+
 `;
 
 export const OptionCard = styled.div`
@@ -903,6 +1242,9 @@ export const OptionCard = styled.div`
       font-size: 0.6rem;
     }
   }
+
+  border-radius: 10px; > button:not(.button-delete) { min-height: 43px; padding: 6px; justify-content: center; } .containerInfo span { font-size: .7rem; } .containerInfo small { font-size: .58rem; }
+
 `;
 
 export const OptionClear = styled.button`
@@ -946,26 +1288,20 @@ export const SpanTextOptionStatus = styled.span`
 
 export const OrderFooter = styled.footer`
   display: block;
-  flex: 1 1 100%;
+  flex: 0 0 auto;
   width: 100%;
   min-width: 0;
 `;
 
 export const TotalSection = styled.div`
   display: flex;
-  flex-flow: row wrap;
+  flex-direction: column;
   align-items: stretch;
-  gap: 9px;
+  gap: 7px;
   width: 100%;
   min-width: 0;
 
-  > * {
-    min-width: 0;
-  }
-
-  @media (max-width: 480px) {
-    gap: 7px;
-  }
+  > * { min-width: 0; }
 `;
 
 export const DiscountRow = styled.div`
@@ -988,6 +1324,9 @@ export const DiscountRow = styled.div`
   &.is-inactive {
     opacity: 0.78;
   }
+
+  padding: 8px 10px; border-radius: 9px;
+
 `;
 
 export const DiscountInfo = styled.div`
@@ -1035,6 +1374,13 @@ export const SubtotalRow = styled.div`
   @media (max-width: 420px) {
     flex-basis: 100%;
   }
+
+  flex: 0 0 auto;
+  flex-basis: auto;
+  padding: 8px 10px;
+  border: 1px solid color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
+  border-radius: 9px;
+  background: var(--color-surface);
 `;
 
 export const SubtotalInfo = styled.div`
@@ -1076,6 +1422,11 @@ export const TotalRow = styled.div`
   @media (max-width: 420px) {
     flex-basis: 100%;
   }
+
+  flex: 0 0 auto;
+  padding: 11px 12px;
+  border-radius: 10px;
+  background: var(--color-primary-soft);
 `;
 
 export const TotalInfo = styled.div`

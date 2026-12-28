@@ -2,7 +2,7 @@ from contextlib import asynccontextmanager
 import asyncio
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
-from app.api.routes import products, orders, cash_registers, stock_movements, cash_movements, promotions, users, auth, settings, audit, public_store, store, invoicing, media, notifications
+from app.api.routes import products, orders, cash_registers, stock_movements, cash_movements, promotions, users, auth, settings, audit, public_store, store, invoicing, media, notifications, garnishes
 from app.utils.handlers import validation_exception_handler
 from app.middleware.cors import configure_cors
 from app.websocket.router import router as websocket_router
@@ -34,6 +34,24 @@ async def lifespan(app: FastAPI):
     await create_indexes()
     await create_initial_admin()
     await initialize_app_settings()
+    # Migra una sola vez las opciones de guarnición heredadas por producto al catálogo global.
+    from app.database.connection import database
+    legacy_options = set()
+    async for product in database['products'].find({'garnish_options': {'$exists': True}}):
+        options = product.get('garnish_options') or []
+        if isinstance(options, str):
+            options = options.split(',')
+        for option in options if isinstance(options, list) else []:
+            name = ' '.join(str(option).split())
+            if name:
+                legacy_options.add(name)
+    for name in legacy_options:
+        key = name.casefold()
+        await database['garnishes'].update_one(
+            {'name_key': key},
+            {'$setOnInsert': {'name': name, 'name_key': key, 'status': True, 'migrated_from_products': True}},
+            upsert=True,
+        )
     cleanup_task = asyncio.create_task(_audit_retention_worker())
     online_cleanup_task = asyncio.create_task(_online_order_retention_worker())
     pass
@@ -65,6 +83,7 @@ async def security_headers(request: Request, call_next):
 configure_cors(app)
 app.add_exception_handler(RequestValidationError, validation_exception_handler)
 app.include_router(products.router)
+app.include_router(garnishes.router)
 app.include_router(orders.router)
 app.include_router(stock_movements.router)
 app.include_router(cash_registers.router)

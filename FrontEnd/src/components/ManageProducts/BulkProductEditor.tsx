@@ -4,6 +4,8 @@ import {
   MagnifyingGlassIcon,
   FloppyDiskIcon,
   CheckCircleIcon,
+  CubeIcon,
+  TagIcon,
 } from "@phosphor-icons/react";
 import { useDispatch } from "react-redux";
 
@@ -59,12 +61,12 @@ const BulkProductEditor = ({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
   const [isLargeScreen, setIsLargeScreen] = useState(
-    () => window.innerWidth >= 1000,
+    () => window.innerWidth >= 700,
   );
 
   useEffect(() => {
     const handleResize = () => {
-      setIsLargeScreen(window.innerWidth >= 500);
+      setIsLargeScreen(window.innerWidth >= 700);
     };
 
     window.addEventListener("resize", handleResize);
@@ -91,7 +93,9 @@ const BulkProductEditor = ({
       ),
     );
 
-    setSelectedIds(activeProducts.map((product) => product.id));
+    // La actualización masiva comienza sin productos seleccionados.
+    // El usuario incorpora manualmente solo los productos que desea modificar.
+    setSelectedIds([]);
     setCategory("Todas");
     setSearch("");
     setEditStock(true);
@@ -119,9 +123,10 @@ const BulkProductEditor = ({
 
   const { showAlert } = useAlert();
 
-  const selectedProducts = filteredProducts.filter((product) =>
-    selectedIds.includes(product.id),
-  );
+  // La selección se conserva entre filtros: el filtro solo afecta la lista visible.
+  const selectedProducts = products
+    .filter((product) => product.status)
+    .filter((product) => selectedIds.includes(product.id));
 
   const invalidProducts = selectedProducts.filter((product) => {
     const draft = drafts[product.id];
@@ -167,6 +172,12 @@ const BulkProductEditor = ({
     field: keyof ProductDraft,
     value: string,
   ) => {
+    // Editar un valor incorpora automáticamente el producto a la selección.
+    // El checkbox y el fondo se actualizan juntos para dar feedback visual.
+    setSelectedIds((previous) =>
+      previous.includes(productId) ? previous : [...previous, productId],
+    );
+
     setDrafts((previous) => ({
       ...previous,
       [productId]: { ...previous[productId], [field]: value },
@@ -231,8 +242,8 @@ const BulkProductEditor = ({
   return (
     <ModalForm
       isOpen={isOpen}
-      title="Actualización masiva"
-      description="Elegí los productos y editá sus valores desde una única tabla."
+      title="Actualización rápida"
+      description="Elegí qué querés cambiar y actualizá tus productos"
       icon={<PackageIcon />}
       onClose={() => {
         if (!saving) onClose();
@@ -277,12 +288,25 @@ const BulkProductEditor = ({
       {isLargeScreen ? (
         <BulkEditorContainer>
           <BulkEditorToolbar>
+            <label className="search-control">
+              <MagnifyingGlassIcon aria-hidden="true" />
+              <input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Buscar producto..."
+                aria-label="Buscar producto"
+                disabled={saving}
+              />
+            </label>
+
             <label className="category-control">
-              <span>Categoría</span>
+              <TagIcon aria-hidden="true" />
               <select
                 value={category}
                 onChange={(event) => setCategory(event.target.value)}
                 disabled={saving}
+                aria-label="Filtrar por categoría"
               >
                 <option value="Todas">Todas las categorías</option>
                 {categories.map((item) => (
@@ -293,50 +317,32 @@ const BulkProductEditor = ({
               </select>
             </label>
 
-            <label className="search-control">
-              <MagnifyingGlassIcon aria-hidden="true" />
-              <input
-                type="search"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-                placeholder="Buscar por nombre..."
-                aria-label="Buscar producto"
-                disabled={saving}
-              />
-            </label>
-
             <div className="edit-modes" aria-label="Campos a modificar">
               <span className="edit-modes-label">Modificar:</span>
               <label className={`mode-toggle ${editStock ? "is-active" : ""}`}>
+                <CubeIcon aria-hidden="true" />
+                <span>Stock</span>
                 <input
                   type="checkbox"
                   checked={editStock}
                   onChange={(event) => setEditStock(event.target.checked)}
                   disabled={saving}
                 />
-                <span>Stock</span>
               </label>
               <label className={`mode-toggle ${editPrices ? "is-active" : ""}`}>
+                <TagIcon aria-hidden="true" />
+                <span>Precio</span>
                 <input
                   type="checkbox"
                   checked={editPrices}
                   onChange={(event) => setEditPrices(event.target.checked)}
                   disabled={saving}
                 />
-                <span>Precio</span>
               </label>
             </div>
           </BulkEditorToolbar>
 
-          <BulkEditorListTable
-            headers={[
-              "Producto",
-              "Stock actual",
-              "Stock nuevo",
-              "Precio actual",
-              "Precio nuevo",
-            ]}
-          >
+          <BulkEditorListTable>
             {filteredProducts.length === 0 ? (
               <p className="bulk-empty">
                 No se encontraron productos para este filtro.
@@ -352,7 +358,6 @@ const BulkProductEditor = ({
                 return (
                   <BulkEditorListRow
                     key={product.id}
-                    $columns={5}
                     className={selected ? "is-selected" : ""}
                   >
                     <div className="bulk-product-cell">
@@ -380,13 +385,14 @@ const BulkProductEditor = ({
                       </div>
                     </div>
 
-                    <div className="bulk-current-cell">
-                      <span className="cell-value">
-                        {Number(product.quantity).toLocaleString("es-AR")}
-                      </span>
-                    </div>
-
-                    <div className="bulk-value-cell">
+                    <div className="bulk-metric-cell stock-metric">
+                      <div className="metric-heading">
+                        <CubeIcon weight="regular" aria-hidden="true" />
+                        <div className="metric-copy">
+                          <strong>Stock</strong>
+                          <span>Actual: {Number(product.quantity).toLocaleString("es-AR")}</span>
+                        </div>
+                      </div>
                       <input
                         className="value-input"
                         aria-label={`Nuevo stock de ${product.name}`}
@@ -394,37 +400,36 @@ const BulkProductEditor = ({
                         min="0"
                         step="1"
                         value={draft.quantity}
-                        disabled={saving || !selected || !editStock}
+                        disabled={saving || !editStock}
                         onChange={(event) =>
-                          updateDraft(
-                            product.id,
-                            "quantity",
-                            event.target.value,
-                          )
+                          updateDraft(product.id, "quantity", event.target.value)
                         }
                       />
                     </div>
 
-                    <div className="bulk-current-cell">
-                      <span className="cell-value">
-                        $ {Number(product.price).toLocaleString("es-AR")}
-                      </span>
-                    </div>
-
-                    <div className="bulk-value-cell price-input-wrap">
-                      <span>$</span>
-                      <input
-                        className="value-input"
-                        aria-label={`Nuevo precio de ${product.name}`}
-                        type="number"
-                        min="0"
-                        step="0.01"
-                        value={draft.price}
-                        disabled={saving || !selected || !editPrices}
-                        onChange={(event) =>
-                          updateDraft(product.id, "price", event.target.value)
-                        }
-                      />
+                    <div className="bulk-metric-cell price-metric">
+                      <div className="metric-heading">
+                        <TagIcon weight="regular" aria-hidden="true" />
+                        <div className="metric-copy">
+                          <strong>Precio</strong>
+                          <span>Actual: $ {Number(product.price).toLocaleString("es-AR")}</span>
+                        </div>
+                      </div>
+                      <div className="price-input-wrap">
+                        <span>$</span>
+                        <input
+                          className="value-input"
+                          aria-label={`Nuevo precio de ${product.name}`}
+                          type="number"
+                          min="0"
+                          step="0.01"
+                          value={draft.price}
+                          disabled={saving || !editPrices}
+                          onChange={(event) =>
+                            updateDraft(product.id, "price", event.target.value)
+                          }
+                        />
+                      </div>
                     </div>
                   </BulkEditorListRow>
                 );

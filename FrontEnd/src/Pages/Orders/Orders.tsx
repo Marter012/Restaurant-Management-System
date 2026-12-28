@@ -24,7 +24,10 @@ import {
 
 import type { RootState, AppDispatch } from "../../store/store.ts";
 
-import { selectDay, selectShift } from "../../store/slices/daySelectedSlice.ts";
+import {
+  selectDay,
+  selectShift,
+} from "../../store/slices/daySelectedSlice.ts";
 
 import { getDateOnly, formatDate } from "../../components/Utils/Formats.tsx";
 

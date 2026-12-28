@@ -51,3 +51,5 @@ async def create_indexes():
     await database['management_push_subscriptions'].create_index('endpoint', unique=True)
     # Revoke legacy customer sessions that were issued using phone-only access.
     await database['store_customers'].update_many({'password_hash': {'$exists': False}}, {'$unset': {'token_hash': '', 'token_expires_at': ''}})
+
+    await database['garnishes'].create_index('name_key', unique=True)

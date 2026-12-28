@@ -12,10 +12,6 @@ import {
   StockWarningMessage,
   StockWarningContent,
   StockWarningIcon,
-  PromotionChoiceContent,
-  PromotionChoiceCard,
-  PromotionChoiceActions,
-  PromotionChoiceButton,
   MobileOrderSelector,
   MobileOrderButton,
 } from "./ModalOrderCreateStyles.ts";
@@ -74,16 +70,11 @@ interface ModalOrderCreateProps {
 }
 
 export interface AppliedPromotion {
+  instanceId: string;
   promotion: Promotion;
   quantity: number;
   selections: PromotionSelection[];
   totalPrice: number;
-}
-
-interface PromotionMatch {
-  promotion: Promotion;
-  selections: PromotionSelection[];
-  quantity: number;
 }
 
 const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
@@ -95,83 +86,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     "products",
   );
 
-  const mainOrderRef = useRef<HTMLDivElement | null>(null);
-  const summaryAnchorRef = useRef<HTMLDivElement | null>(null);
-
-  const [summaryLayout, setSummaryLayout] = useState<{
-    mode: "flow" | "fixed" | "bottom";
-    left: number;
-    width: number;
-  }>({ mode: "flow", left: 0, width: 0 });
-
-  useEffect(() => {
-    const container = mainOrderRef.current;
-    const anchor = summaryAnchorRef.current;
-    if (!container || !anchor) return;
-
-    let frame = 0;
-
-    const updatePosition = () => {
-      if (window.innerWidth <= 1023) {
-        setSummaryLayout((previous) =>
-          previous.mode === "flow"
-            ? previous
-            : { mode: "flow", left: 0, width: 0 },
-        );
-        return;
-      }
-
-      const containerRect = container.getBoundingClientRect();
-      const anchorRect = anchor.getBoundingClientRect();
-      const viewportHeight = window.innerHeight;
-
-      const reachedTop = containerRect.top <= 0;
-      const reachedBottom = containerRect.bottom <= viewportHeight;
-
-      const mode: "flow" | "fixed" | "bottom" = !reachedTop
-        ? "flow"
-        : reachedBottom
-          ? "bottom"
-          : "fixed";
-
-      setSummaryLayout((previous) => {
-        const left = anchorRect.left;
-        const width = anchorRect.width;
-        if (
-          previous.mode === mode &&
-          Math.abs(previous.left - left) < 0.5 &&
-          Math.abs(previous.width - width) < 0.5
-        ) {
-          return previous;
-        }
-        return { mode, left, width };
-      });
-    };
-
-    const scheduleUpdate = () => {
-      cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(updatePosition);
-    };
-
-    updatePosition();
-
-    window.addEventListener("scroll", scheduleUpdate, {
-      passive: true,
-      capture: true,
-    });
-    window.addEventListener("resize", scheduleUpdate);
-
-    const observer = new ResizeObserver(scheduleUpdate);
-    observer.observe(container);
-    observer.observe(anchor);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", scheduleUpdate, true);
-      window.removeEventListener("resize", scheduleUpdate);
-      observer.disconnect();
-    };
-  }, []);
 
   const allProducts = useSelector(
     (state: RootState) => state.products.products,
@@ -197,10 +111,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     string[]
   >([]);
   const [showStockWarning, setShowStockWarning] = useState(false);
-  const [promotionChoice, setPromotionChoice] = useState<{
-    fingerprint: string;
-    selectedIds: string[];
-  } | null>(null);
+  const [appliedPromotionInstances, setAppliedPromotionInstances] = useState<AppliedPromotion[]>([]);
   const confirmedNoStock = useRef(false);
 
   useEffect(() => {
@@ -223,10 +134,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
       )
       .catch(() => setAllowOutOfStock(false));
   }, []);
-
-  const promotions = useSelector(
-    (state: RootState) => state.promotion.promotions,
-  );
 
   const selectedCashRegister = useMemo(
     () =>
@@ -271,180 +178,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
     extra_price: 0,
     extra_quantity: 1,
     payments: [],
-  };
-
-  const findPromotionMatch = (
-    promotion: Promotion,
-    availableItems: Map<string, number>,
-  ): PromotionMatch | null => {
-    if (!promotion.status || !promotion.items.length) {
-      return null;
-    }
-
-    const selections: PromotionSelection[] = [];
-
-    const consumed = new Map<string, number>();
-
-    for (
-      let groupIndex = 0;
-      groupIndex < promotion.items.length;
-      groupIndex++
-    ) {
-      const group = promotion.items[groupIndex];
-
-      let remainingGroupQuantity = group.quantity;
-
-      for (const productId of group.product_ids) {
-        if (remainingGroupQuantity <= 0) {
-          break;
-        }
-
-        const available = Math.max(
-          0,
-          (availableItems.get(productId) ?? 0) - (consumed.get(productId) ?? 0),
-        );
-
-        if (available <= 0) {
-          continue;
-        }
-
-        const quantityToUse = Math.min(available, remainingGroupQuantity);
-
-        if (quantityToUse > 0) {
-          selections.push({
-            promotion_item_id: group.id,
-            product_id: productId,
-            quantity: quantityToUse,
-          });
-
-          consumed.set(
-            productId,
-            (consumed.get(productId) ?? 0) + quantityToUse,
-          );
-
-          remainingGroupQuantity -= quantityToUse;
-        }
-      }
-
-      if (remainingGroupQuantity > 0) {
-        return null;
-      }
-    }
-
-    consumed.forEach((quantity, productId) => {
-      const current = availableItems.get(productId) ?? 0;
-
-      availableItems.set(productId, current - quantity);
-    });
-
-    return {
-      promotion,
-      selections,
-      quantity: 1,
-    };
-  };
-
-  const getPromotionFingerprint = (orderItems: OrderItemForm[]) =>
-    orderItems
-      .map((item) => `${item.product_id}:${item.quantity}`)
-      .sort()
-      .join("|");
-
-  const getPromotionConflicts = (orderItems: OrderItemForm[]): Promotion[] => {
-    const stock = new Map<string, number>();
-    orderItems.forEach((item) =>
-      stock.set(
-        item.product_id,
-        (stock.get(item.product_id) ?? 0) + item.quantity,
-      ),
-    );
-    const candidates = promotions
-      .map((promotion) => {
-        const available = new Map(stock);
-        const selections: PromotionSelection[] = [];
-        while (true) {
-          const match = findPromotionMatch(promotion, available);
-          if (!match) break;
-          selections.push(...match.selections);
-        }
-        return { promotion, selections };
-      })
-      .filter((candidate) => candidate.selections.length > 0);
-    const conflicts = new Set<string>();
-    for (let i = 0; i < candidates.length; i++) {
-      for (let j = i + 1; j < candidates.length; j++) {
-        const consumed = new Map<string, number>();
-        [...candidates[i].selections, ...candidates[j].selections].forEach(
-          (selection) => {
-            consumed.set(
-              selection.product_id,
-              (consumed.get(selection.product_id) ?? 0) + selection.quantity,
-            );
-          },
-        );
-        if (
-          [...consumed].some(
-            ([id, quantity]) => quantity > (stock.get(id) ?? 0),
-          )
-        ) {
-          conflicts.add(candidates[i].promotion.id);
-          conflicts.add(candidates[j].promotion.id);
-        }
-      }
-    }
-    return candidates
-      .map((candidate) => candidate.promotion)
-      .filter((promotion) => conflicts.has(promotion.id));
-  };
-
-  const getAppliedPromotions = (
-    orderItems: OrderItemForm[],
-    selectedIds: string[] = [],
-    resolveConflicts = false,
-  ): AppliedPromotion[] => {
-    if (!orderItems.length || !promotions.length) return [];
-
-    const availableItems = new Map<string, number>();
-    orderItems.forEach((item) =>
-      availableItems.set(
-        item.product_id,
-        (availableItems.get(item.product_id) ?? 0) + item.quantity,
-      ),
-    );
-
-    const orderedPromotions = [...promotions].sort((a, b) => {
-      const aSelected = selectedIds.includes(a.id) ? 1 : 0;
-      const bSelected = selectedIds.includes(b.id) ? 1 : 0;
-      return bSelected - aSelected;
-    });
-    const result: AppliedPromotion[] = [];
-
-    for (const promotion of orderedPromotions) {
-      if (
-        resolveConflicts &&
-        !selectedIds.includes(promotion.id) &&
-        getPromotionConflicts(orderItems).some(
-          (item) => item.id === promotion.id,
-        )
-      )
-        continue;
-      let quantity = 0;
-      const selections: PromotionSelection[] = [];
-      while (true) {
-        const match = findPromotionMatch(promotion, availableItems);
-        if (!match) break;
-        quantity += match.quantity;
-        selections.push(...match.selections);
-      }
-      if (quantity)
-        result.push({
-          promotion,
-          quantity,
-          selections,
-          totalPrice: promotion.price * quantity,
-        });
-    }
-    return result;
   };
 
   const buildOrderItems = (
@@ -540,15 +273,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
             return;
           }
 
-          const appliedPromotions = getAppliedPromotions(
-            values.items,
-            promotionChoice?.fingerprint ===
-              getPromotionFingerprint(values.items)
-              ? promotionChoice.selectedIds
-              : [],
-            promotionChoice?.fingerprint ===
-              getPromotionFingerprint(values.items),
-          );
+          const appliedPromotions = appliedPromotionInstances;
 
           const promotionConsumedForValidation = new Map<string, number>();
           appliedPromotions.forEach((applied) => {
@@ -693,6 +418,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
           });
 
           resetForm();
+          setAppliedPromotionInstances([]);
 
           if (!parentOrder) {
             navigate("/orders");
@@ -708,14 +434,13 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
         const getProduct = (id: string) =>
           products.find((product) => product.id === id);
 
-        const appliedPromotions = getAppliedPromotions(
-          values.items,
-          promotionChoice?.fingerprint === getPromotionFingerprint(values.items)
-            ? promotionChoice.selectedIds
-            : [],
-          promotionChoice?.fingerprint ===
-            getPromotionFingerprint(values.items),
-        );
+        const appliedPromotions = appliedPromotionInstances;
+        const lockedPromotionQuantities = appliedPromotions.reduce<Record<string, number>>((locked, applied) => {
+          applied.selections.forEach((selection) => {
+            locked[selection.product_id] = (locked[selection.product_id] ?? 0) + selection.quantity;
+          });
+          return locked;
+        }, {});
 
         const getUnavailableForProduct = (product: Product): string[] => {
           const unavailableKeys = new Set(
@@ -784,22 +509,91 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
           ]);
         };
 
-        const addPromotion = (promotion: Promotion) => {
-          const availableItems = new Map<string, number>();
-          values.items.forEach((item) => {
-            availableItems.set(
-              item.product_id,
-              (availableItems.get(item.product_id) ?? 0) + item.quantity,
+        const addPromotion = (promotion: Promotion, selections: PromotionSelection[]) => {
+          if (!selections.length || selections.some((selection) => !getProduct(selection.product_id))) {
+            showAlert("No se pudieron validar los productos elegidos para esta promoción.", "error");
+            return;
+          }
+
+          const requiredByProduct = new Map<string, number>();
+          selections.forEach((selection) => {
+            requiredByProduct.set(
+              selection.product_id,
+              (requiredByProduct.get(selection.product_id) ?? 0) + selection.quantity,
             );
           });
 
-          const match = findPromotionMatch(promotion, availableItems);
-          if (!match) {
-            showAlert(
-              `Para aplicar la promoción "${promotion.name}", agregá los productos necesarios a la comanda.`,
-              "error",
-            );
+          const alreadyLockedByProduct = appliedPromotionInstances.reduce<Record<string, number>>((locked, applied) => {
+            applied.selections.forEach((selection) => {
+              locked[selection.product_id] = (locked[selection.product_id] ?? 0) + selection.quantity;
+            });
+            return locked;
+          }, {});
+
+          const additionsByProduct = new Map<string, number>();
+          requiredByProduct.forEach((required, productId) => {
+            const currentQuantity = values.items
+              .filter((item) => item.product_id === productId)
+              .reduce((total, item) => total + item.quantity, 0);
+            const availableUnassigned = Math.max(0, currentQuantity - (alreadyLockedByProduct[productId] ?? 0));
+            additionsByProduct.set(productId, Math.max(0, required - availableUnassigned));
+          });
+
+          const exceedsStock = [...additionsByProduct.entries()].some(([productId, quantityToAdd]) => {
+            const product = getProduct(productId);
+            const alreadyAdded = values.items
+              .filter((item) => item.product_id === productId)
+              .reduce((total, item) => total + item.quantity, 0);
+            return !allowOutOfStock && alreadyAdded + quantityToAdd > (product?.quantity ?? 0);
+          });
+
+          if (exceedsStock) {
+            showAlert("No hay stock suficiente para agregar todos los productos de esta promoción.", "error");
+            return;
           }
+
+          const nextItems = [...values.items];
+          additionsByProduct.forEach((quantity, productId) => {
+            if (quantity <= 0) return;
+            const product = getProduct(productId);
+            if (!product) return;
+            const removedIngredients = getUnavailableForProduct(product);
+            const existingIndex = nextItems.findIndex((item) =>
+              item.product_id === productId &&
+              !item.garnish &&
+              JSON.stringify([...(item.removed_ingredients ?? [])].sort()) === JSON.stringify([...removedIngredients].sort()),
+            );
+            if (existingIndex >= 0) {
+              nextItems[existingIndex] = {
+                ...nextItems[existingIndex],
+                quantity: nextItems[existingIndex].quantity + quantity,
+              };
+            } else {
+              nextItems.push({
+                product_id: productId,
+                quantity,
+                removed_ingredients: removedIngredients,
+              });
+            }
+          });
+
+          setFieldValue("items", nextItems);
+          setAppliedPromotionInstances((current) => [
+            ...current,
+            {
+              instanceId: `${promotion.id}-${Date.now()}-${current.length}`,
+              promotion,
+              quantity: 1,
+              selections: selections.map((selection) => ({ ...selection })),
+              totalPrice: promotion.price,
+            },
+          ]);
+        };
+
+        const removeAppliedPromotion = (instanceId: string) => {
+          setAppliedPromotionInstances((current) =>
+            current.filter((applied) => applied.instanceId !== instanceId),
+          );
         };
 
         const increaseQuantity = (
@@ -851,6 +645,17 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
           garnish?: string,
           removedIngredients: string[] = [],
         ) => {
+          const lockedQuantity = appliedPromotionInstances.reduce(
+            (total, applied) => total + applied.selections
+              .filter((selection) => selection.product_id === id)
+              .reduce((sum, selection) => sum + selection.quantity, 0),
+            0,
+          );
+          const currentProductQuantity = values.items
+            .filter((item) => item.product_id === id)
+            .reduce((total, item) => total + item.quantity, 0);
+          if (currentProductQuantity <= lockedQuantity) return;
+
           setFieldValue(
             "items",
             values.items.flatMap((item) => {
@@ -970,7 +775,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
                 🧾 Comanda
               </MobileOrderButton>
             </MobileOrderSelector>
-            <MainOrder ref={mainOrderRef}>
+            <MainOrder>
               <OrderCreatePanel
                 className={
                   mobileSection === "products"
@@ -987,22 +792,16 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
                   increaseQuantity={increaseQuantity}
                   decreaseQuantity={decreaseQuantity}
                   addPromotion={addPromotion}
+                  lockedPromotionQuantities={lockedPromotionQuantities}
                 />
               </OrderCreatePanel>
 
               <OrderSummaryAnchor
-                ref={summaryAnchorRef}
                 className={
                   mobileSection === "order" ? "mobile-active" : "mobile-hidden"
                 }
               >
-                <OrderCreatePanel
-                  className="order-summary-panel"
-                  $fixed={summaryLayout.mode === "fixed"}
-                  $atBottom={summaryLayout.mode === "bottom"}
-                  $fixedLeft={summaryLayout.left}
-                  $fixedWidth={summaryLayout.width}
-                >
+                <OrderCreatePanel className="order-summary-panel">
                   <div className="order-summary-scroll">
                     <OrderForm
                       mode="create"
@@ -1023,6 +822,7 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
                       unavailableIngredients={unavailableIngredients}
                       isSubmitting={isSubmitting}
                       appliedPromotions={appliedPromotions}
+                      removeAppliedPromotion={removeAppliedPromotion}
                       setFieldValue={setFieldValue}
                     />
                   </div>
@@ -1074,63 +874,6 @@ const ModalOrderCreate = ({ parentOrder = null }: ModalOrderCreateProps) => {
                 </StockWarningMessage>
               </StockWarningContent>
             </ModalForm>
-            {(() => {
-              const fingerprint = getPromotionFingerprint(values.items);
-              const conflicts = getPromotionConflicts(values.items);
-              const resolved = promotionChoice?.fingerprint === fingerprint;
-              if (!conflicts.length || resolved) return null;
-              return (
-                <ModalForm
-                  isOpen
-                  title="Elegir promoción"
-                  onClose={() =>
-                    setPromotionChoice({ fingerprint, selectedIds: [] })
-                  }
-                >
-                  <PromotionChoiceContent>
-                    <p>
-                      Hay promociones que utilizan algunas de las mismas
-                      unidades. Elegí cuál querés aplicar:
-                    </p>
-                    {conflicts.map((promotion) => (
-                      <PromotionChoiceCard key={promotion.id}>
-                        <div>
-                          <strong>{promotion.name}</strong>
-                          <span>
-                            ${promotion.price.toLocaleString("es-AR")}
-                          </span>
-                        </div>
-                        <PromotionChoiceButton
-                          type="button"
-                          onClick={() =>
-                            setPromotionChoice({
-                              fingerprint,
-                              selectedIds: [promotion.id],
-                            })
-                          }
-                        >
-                          Elegir esta promoción
-                        </PromotionChoiceButton>
-                      </PromotionChoiceCard>
-                    ))}
-                    <PromotionChoiceActions>
-                      <PromotionChoiceButton
-                        type="button"
-                        $secondary
-                        onClick={() =>
-                          setPromotionChoice({
-                            fingerprint,
-                            selectedIds: [],
-                          })
-                        }
-                      >
-                        No aplicar ninguna
-                      </PromotionChoiceButton>
-                    </PromotionChoiceActions>
-                  </PromotionChoiceContent>
-                </ModalForm>
-              );
-            })()}
           </OrderCreateModal>
         );
       }}

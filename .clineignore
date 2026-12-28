@@ -1,0 +1,13 @@
+# Ignorar todo
+/*
+
+# Permitir solo esto
+!/.clineignore
+!/frontend-managament/
+!/BackEnd/
+
+# Excluir lo pesado y sensible
+**/node_modules/
+**/dist/
+**/.quasar/
+**/.env*

@@ -4,63 +4,49 @@ import {
   ForkKnifeIcon,
   TagIcon,
   PackageIcon,
-  GridFourIcon,
-  ImageIcon,
-  HandIcon,
-  AlignLeftIcon
+  ChefHatIcon,
 } from "@phosphor-icons/react";
 
 import {
   ProductOptionsContainer,
-  ProductMain,
-  ProductImageWrapper,
-  ProductImage,
-  ProductImageOverlay,
-  ProductInformation,
-  ProductTitle,
-  ProductBadges,
-  ProductBadge,
-  ProductDescriptionText,
+  ProductHero,
+  ProductHeroImage,
+  ProductHeroOverlay,
+  ProductHeroContent,
+  ProductCategoryLabel,
+  ProductStatusLine,
+  ProductStatus,
   ProductMetrics,
   ProductMetric,
-  MetricIcon,
-  MetricInformation,
-  MetricLabel,
-  MetricValue,
-  ProductDetailsGrid,
-  ProductDetailCard,
-  ProductDetailHeader,
-  ProductDetailContent,
+  ProductFacts,
+  ProductFact,
   ProductChipList,
   ProductChip,
-  ProductDescriptionCard,
 } from "./ModalProductStyles.ts";
 import type { Product } from "../../../interfaces/Product.ts";
-import { getProductImage, getProductFallbackImage } from "../../Utils/productImage.ts";
+import {
+  getProductImage,
+  getProductFallbackImage,
+} from "../../Utils/productImage.ts";
 
 interface ModalProductOptionsProps {
   product: Product;
 }
 
 type ProductExtended = Product & {
-  description?: string | null;
   ingredients?: string[] | string | null;
   garnish_options?: string[] | string | null;
-  has_garnish?: boolean;
 };
 
 const parseOptions = (
   value: string[] | string | null | undefined,
 ): string[] => {
   if (!value) return [];
-
-  if (Array.isArray(value)) {
+  if (Array.isArray(value))
     return value.map((item) => item.trim()).filter(Boolean);
-  }
 
   try {
     const parsed: unknown = JSON.parse(value);
-
     if (Array.isArray(parsed)) {
       return parsed
         .filter((item): item is string => typeof item === "string")
@@ -79,113 +65,89 @@ const parseOptions = (
 
 const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
   const details = product as ProductExtended;
-
   const ingredients = parseOptions(details.ingredients);
-  const garnishOptions = parseOptions(details.garnish_options);
+  const garnishes = parseOptions(details.garnish_options);
   const hasStock = product.quantity > 0;
+  const price = Number(product.price || 0).toLocaleString("es-AR");
 
   return (
     <ProductOptionsContainer>
-      <ProductMain>
-        <ProductImageWrapper>
-          <ProductImage
-            src={getProductImage(product.image, product.category)}
-            alt={product.name}
-            onError={(event) => {
-              event.currentTarget.src = getProductFallbackImage(product.category);
-            }}
-          />
+      <ProductHero>
+        <ProductHeroImage
+          src={getProductImage(product.image, product.category)}
+          alt={product.name}
+          onError={(event) => {
+            event.currentTarget.onerror = null;
+            event.currentTarget.src = getProductFallbackImage(product.category);
+          }}
+        />
+        <ProductHeroOverlay />
+        <ProductHeroContent>
+          <ProductCategoryLabel>
+            <ForkKnifeIcon size={19} />
+            {product.category || "Sin categoría"}
+          </ProductCategoryLabel>
+          <h2>{product.name}</h2>
+          <p>{product.description?.trim() || "Sin descripción cargada."}</p>
+          <ProductStatusLine>
+            <ProductStatus $tone={product.status ? "success" : "danger"}>
+              {product.status ? <CheckCircleIcon /> : <WarningCircleIcon />}
+              {product.status ? "Producto activo" : "Producto inactivo"}
+            </ProductStatus>
+            <ProductStatus $tone={hasStock ? "success" : "danger"}>
+              {hasStock ? <CheckCircleIcon /> : <WarningCircleIcon />}
+              {hasStock ? "Disponible" : "Sin stock"}
+            </ProductStatus>
+          </ProductStatusLine>
+        </ProductHeroContent>
+      </ProductHero>
 
-          <ProductImageOverlay aria-hidden="true">
-            <ImageIcon />
-          </ProductImageOverlay>
-        </ProductImageWrapper>
-
-        <ProductInformation>
-          <ProductTitle>{product.name}</ProductTitle>
-
-          <ProductBadges>
-            <ProductBadge variant="category">
-              <ForkKnifeIcon />
-              <span>{product.category || "Sin categoría"}</span>
-            </ProductBadge>
-
-            <ProductBadge variant={product.status ? "active" : "inactive"}>
-              <CheckCircleIcon />
-              <span>{product.status ? "Activo" : "Inactivo"}</span>
-            </ProductBadge>
-          </ProductBadges>
-
-          {details.description && (
-            <ProductDescriptionText>
-              {details.description}
-            </ProductDescriptionText>
-          )}
-
-          <ProductMetrics>
-            <ProductMetric>
-              <MetricIcon>
-                <TagIcon />
-              </MetricIcon>
-
-              <MetricInformation>
-                <MetricLabel>Precio de venta</MetricLabel>
-                <MetricValue>
-                  ${product.price.toLocaleString("es-AR")}
-                </MetricValue>
-              </MetricInformation>
-            </ProductMetric>
-
-            <ProductMetric>
-              <MetricIcon>
-                <PackageIcon />
-              </MetricIcon>
-
-              <MetricInformation>
-                <MetricLabel>Stock disponible</MetricLabel>
-                <MetricValue>
-                  {product.quantity}{" "}
-                  {product.quantity === 1 ? "unidad" : "unidades"}
-                </MetricValue>
-              </MetricInformation>
-            </ProductMetric>
-
-            <ProductMetric>
-              <MetricIcon>
-                <WarningCircleIcon />
-              </MetricIcon>
-
-              <MetricInformation>
-                <MetricLabel>Disponibilidad</MetricLabel>
-                <MetricValue $danger={!hasStock} $success={hasStock}>
-                  {hasStock ? "Disponible" : "Sin stock"}
-                </MetricValue>
-              </MetricInformation>
-            </ProductMetric>
-
-            <ProductMetric>
-              <MetricIcon>
-                <GridFourIcon />
-              </MetricIcon>
-
-              <MetricInformation>
-                <MetricLabel>Categoría</MetricLabel>
-                <MetricValue>{product.category || "Sin categoría"}</MetricValue>
-              </MetricInformation>
-            </ProductMetric>
-          </ProductMetrics>
-        </ProductInformation>
-      </ProductMain>
-
-      <ProductDetailsGrid>
-        <ProductDetailCard>
-          <ProductDetailHeader>
+      <ProductMetrics>
+        <ProductMetric>
+          <div className="metric-icon" aria-hidden="true">
+            <TagIcon />
+          </div>
+          <div className="metric-copy">
+            <span>Precio de venta</span>
+            <strong>$ {price}</strong>
+          </div>
+        </ProductMetric>
+        <ProductMetric>
+          <div className="metric-icon" aria-hidden="true">
+            <PackageIcon />
+          </div>
+          <div className="metric-copy">
+            <span>Stock disponible</span>
+            <strong>
+              {product.quantity}{" "}
+              {product.quantity === 1 ? "unidad" : "unidades"}
+            </strong>
+          </div>
+        </ProductMetric>
+        <ProductMetric>
+          <div className="metric-icon" aria-hidden="true">
             <ForkKnifeIcon />
-            <h3>Ingredientes</h3>
-          </ProductDetailHeader>
+          </div>
+          <div className="metric-copy">
+            <span>Guarniciones</span>
+            <strong>{details.has_garnish ? "Sin costo" : "No incluye"}</strong>
+            <span>
+              {garnishes.length
+                ? `${garnishes.length} opciones asociadas`
+                : "Selección desde el catálogo"}
+            </span>
+          </div>
+        </ProductMetric>
+      </ProductMetrics>
 
-          <ProductDetailContent>
-            {ingredients.length > 0 ? (
+      <ProductFacts>
+        <ProductFact>
+          <div className="fact-mark" aria-hidden="true">
+            <ChefHatIcon />
+          </div>
+          <div className="fact-copy">
+            <h3>Ingredientes</h3>
+            {ingredients.length ? (
               <ProductChipList>
                 {ingredients.map((ingredient, index) => (
                   <ProductChip key={`${ingredient}-${index}`}>
@@ -194,43 +156,11 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
                 ))}
               </ProductChipList>
             ) : (
-              <span>Sin ingredientes cargados.</span>
+              <p>Sin ingredientes cargados.</p>
             )}
-          </ProductDetailContent>
-        </ProductDetailCard>
-
-        <ProductDetailCard>
-          <ProductDetailHeader>
-            <HandIcon />
-            <h3>Guarniciones sin costo</h3>
-          </ProductDetailHeader>
-
-          <ProductDetailContent>
-            {details.has_garnish && garnishOptions.length > 0 ? (
-              <ProductChipList>
-                {garnishOptions.map((garnish, index) => (
-                  <ProductChip key={`${garnish}-${index}`}>
-                    {garnish}
-                  </ProductChip>
-                ))}
-              </ProductChipList>
-            ) : (
-              <span>Sin opciones configuradas.</span>
-            )}
-          </ProductDetailContent>
-        </ProductDetailCard>
-
-        <ProductDescriptionCard>
-          <ProductDetailHeader>
-            <AlignLeftIcon />
-            <h3>Descripción</h3>
-          </ProductDetailHeader>
-
-          <ProductDetailContent>
-            {details.description || "Sin descripción cargada."}
-          </ProductDetailContent>
-        </ProductDescriptionCard>
-      </ProductDetailsGrid>
+          </div>
+        </ProductFact>
+      </ProductFacts>
     </ProductOptionsContainer>
   );
 };

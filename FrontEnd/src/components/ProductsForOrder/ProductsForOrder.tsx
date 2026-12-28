@@ -2,16 +2,17 @@ import { useMemo, useState } from "react";
 
 import type { ProductsForOrderProps, Product } from "../../interfaces/Product";
 import type { Promotion } from "../../interfaces/Promotion";
+import type { PromotionSelection } from "../../interfaces/Order";
 
 import {
   ProductsSection,
   SearchInput,
+  CategorySelect,
   ProductGrid,
   ProductCard,
   ModalOverlay,
   PromotionModal,
   GarnishModal,
-  CategorySelect,
   ProductsToolbar,
   ProductQuantityControls,
   PromotionCategoryCollage,
@@ -21,6 +22,11 @@ import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store.ts";
 import { getProductFallbackImage, getProductImage } from "../Utils/productImage.ts";
 
+type ProductsForOrderLocalProps = Omit<ProductsForOrderProps, "addPromotion"> & {
+  addPromotion: (promotion: Promotion, selections: PromotionSelection[]) => void;
+  lockedPromotionQuantities?: Record<string, number>;
+};
+
 const ProductsForOrder = ({
   products,
   items,
@@ -28,16 +34,17 @@ const ProductsForOrder = ({
   increaseQuantity,
   decreaseQuantity,
   addPromotion,
+  lockedPromotionQuantities = {},
   allowOutOfStock = false,
   unavailableIngredients = [],
-}: ProductsForOrderProps) => {
+}: ProductsForOrderLocalProps) => {
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("Todos");
-
   const [showPromotionInfo, setShowPromotionInfo] = useState(false);
 
   const [selectedPromotion, setSelectedPromotion] =
     useState<Promotion | null>(null);
+  const [promotionSelections, setPromotionSelections] = useState<Record<string, Record<string, number>>>({});
 
   const [selectedGarnishProduct, setSelectedGarnishProduct] =
     useState<Product | null>(null);
@@ -100,21 +107,42 @@ const ProductsForOrder = ({
 
   const handlePromotionClick = (promotion: Promotion) => {
     setSelectedPromotion(promotion);
+    setPromotionSelections(
+      Object.fromEntries(promotion.items.map((group) => [group.id, {}])),
+    );
     setShowPromotionInfo(true);
   };
 
   const confirmPromotion = () => {
     if (!selectedPromotion) return;
 
-    addPromotion(selectedPromotion);
+    const selections: PromotionSelection[] = selectedPromotion.items.flatMap((group) =>
+      Object.entries(promotionSelections[group.id] ?? {})
+        .filter(([, quantity]) => quantity > 0)
+        .map(([productId, quantity]) => ({
+          promotion_item_id: group.id,
+          product_id: productId,
+          quantity,
+        })),
+    );
 
+    const groupsAreComplete = selectedPromotion.items.every((group) =>
+      selections
+        .filter((selection) => selection.promotion_item_id === group.id)
+        .reduce((total, selection) => total + selection.quantity, 0) === group.quantity,
+    );
+    if (!groupsAreComplete || !selections.length) return;
+
+    addPromotion(selectedPromotion, selections);
     setShowPromotionInfo(false);
     setSelectedPromotion(null);
+    setPromotionSelections({});
   };
 
   const closePromotionModal = () => {
     setShowPromotionInfo(false);
     setSelectedPromotion(null);
+    setPromotionSelections({});
   };
 
   const closeGarnishModal = () => {
@@ -169,6 +197,7 @@ const ProductsForOrder = ({
                 (sum, item) => sum + item.quantity,
                 0,
               );
+              const lockedQuantity = lockedPromotionQuantities[product.id] ?? 0;
 
               const hasGarnishChoices = Boolean(
                 product.has_garnish &&
@@ -280,6 +309,7 @@ const ProductsForOrder = ({
                             <button
                               type="button"
                               aria-label="Disminuir cantidad"
+                              disabled={!line.garnish && line.quantity <= lockedQuantity}
                               onClick={() =>
                                 decreaseQuantity(
                                   product.id,
@@ -331,6 +361,7 @@ const ProductsForOrder = ({
                       <button
                         type="button"
                         aria-label="Disminuir cantidad"
+                        disabled={totalQuantity <= lockedQuantity}
                         onClick={() =>
                           decreaseQuantity(
                             product.id,
@@ -435,29 +466,98 @@ const ProductsForOrder = ({
       </ProductsSection>
 
       {showPromotionInfo && selectedPromotion && (
-        <ModalOverlay>
-          <PromotionModal>
-            <h3>🎁 {selectedPromotion.name}</h3>
+        <ModalOverlay
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closePromotionModal();
+          }}
+        >
+          <PromotionModal role="dialog" aria-modal="true" aria-labelledby="order-promotion-title">
+            <div className="promotion-modal-heading">
+              <span className="promotion-modal-eyebrow">CONFIGURAR PROMOCIÓN</span>
+              <h3 id="order-promotion-title">{selectedPromotion.name}</h3>
+              <p>{selectedPromotion.description || "Seleccioná los productos que querés incluir en esta promoción."}</p>
+            </div>
 
-            <p>
-              Esta promoción se aplica automáticamente al seleccionar
-              los productos necesarios para completarla.
-            </p>
+            <div className="promotion-modal-groups">
+              {selectedPromotion.items.map((group, index) => {
+                const groupSelections = promotionSelections[group.id] ?? {};
+                const selectedQuantity = Object.values(groupSelections).reduce((total, quantity) => total + quantity, 0);
+                const remainingQuantity = Math.max(0, group.quantity - selectedQuantity);
+                return (
+                  <section className="promotion-modal-group" key={group.id}>
+                    <div className="promotion-modal-group-heading">
+                      <span>
+                        <small>GRUPO {index + 1}</small>
+                        <strong>{group.name}</strong>
+                      </span>
+                      <b className={selectedQuantity === group.quantity ? "is-complete" : ""}>
+                        {selectedQuantity} / {group.quantity} unidades
+                      </b>
+                    </div>
+                    <div className="promotion-option-list">
+                      {group.product_ids.map((productId) => {
+                        const product = products.find((entry) => entry.id === productId);
+                        const quantity = groupSelections[productId] ?? 0;
+                        return (
+                          <label className="promotion-option-row" key={productId}>
+                            <input
+                              type="checkbox"
+                              checked={quantity > 0}
+                              onChange={(event) => setPromotionSelections((current) => {
+                                const currentGroup = { ...(current[group.id] ?? {}) };
+                                if (event.target.checked) {
+                                  if (remainingQuantity <= 0) return current;
+                                  currentGroup[productId] = 1;
+                                } else {
+                                  delete currentGroup[productId];
+                                }
+                                return { ...current, [group.id]: currentGroup };
+                              })}
+                            />
+                            <span>{product?.name ?? "Producto no disponible"}</span>
+                            <input
+                              className="promotion-option-quantity"
+                              type="number"
+                              min={0}
+                              max={group.quantity}
+                              value={quantity || ""}
+                              disabled={quantity === 0}
+                              aria-label={`Cantidad de ${product?.name ?? "producto"}`}
+                              onChange={(event) => {
+                                const nextQuantity = Math.max(0, Math.min(group.quantity, Number(event.target.value) || 0));
+                                setPromotionSelections((current) => {
+                                  const currentGroup = { ...(current[group.id] ?? {}) };
+                                  const otherQuantity = Object.entries(currentGroup).reduce((total, [id, value]) => total + (id === productId ? 0 : value), 0);
+                                  currentGroup[productId] = Math.min(nextQuantity, Math.max(0, group.quantity - otherQuantity));
+                                  if (currentGroup[productId] <= 0) delete currentGroup[productId];
+                                  return { ...current, [group.id]: currentGroup };
+                                });
+                              }}
+                            />
+                          </label>
+                        );
+                      })}
+                    </div>
+                    {selectedQuantity !== group.quantity && (
+                      <small className="promotion-group-hint">Seleccioná {remainingQuantity} {remainingQuantity === 1 ? "unidad" : "unidades"} más para completar este grupo.</small>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
-              onClick={confirmPromotion}
-            >
-              Continuar
-            </button>
-
-            <button
-              type="button"
-              className="cancel-button"
-              onClick={closePromotionModal}
-            >
-              Cancelar
-            </button>
+            <div className="promotion-modal-total">
+              <span>Precio de la promoción</span>
+              <strong>${selectedPromotion.price.toLocaleString("es-AR")}</strong>
+            </div>
+            <div className="promotion-modal-actions">
+              <button type="button" className="cancel-button" onClick={closePromotionModal}>Cancelar</button>
+              <button
+                type="button"
+                disabled={!selectedPromotion.items.every((group) => Object.values(promotionSelections[group.id] ?? {}).reduce((total, quantity) => total + quantity, 0) === group.quantity)}
+                onClick={confirmPromotion}
+              >Agregar a la comanda</button>
+            </div>
           </PromotionModal>
         </ModalOverlay>
       )}

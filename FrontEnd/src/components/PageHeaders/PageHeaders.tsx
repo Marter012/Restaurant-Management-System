@@ -1,23 +1,36 @@
-import { useState, useRef, useEffect, type ReactNode } from "react";
-import { useNavigate } from "react-router-dom";
+import { useState, useRef, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router-dom";
 
-import CashStatus from "../CashStatus/CashStatus.tsx";
+import {
+  HouseIcon,
+  BellIcon,
+  SignOutIcon,
+} from "@phosphor-icons/react";
 
 import { getMe, logout, type User } from "../../services/authService.ts";
 
 import {
-  PageHeaderContainer,
-  TitleContainer,
-  CashStatusHeaderSlot,
-  Actions,
-  ProfileContainer,
-  ProfileButton,
+  PageHeaderWrapper,
+  TopBar,
+  Breadcrumb,
+  BreadcrumbSeparator,
+  CurrentPage,
+  TopBarRight,
+  NotificationButton,
+  NotificationDot,
+  UserContainer,
+  UserButton,
   ProfileAvatar,
-  ProfileInfo,
-  ProfileArrow,
   ProfileDropdown,
   DropdownButton,
+  PageHeaderContainer,
+  TitleContainer,
+  Actions,
+  CashStatusHeaderSlot,
 } from "./PageHeadersStyles.ts";
+
+import type { ReactNode } from "react";
+import CashStatus from "../CashStatus/CashStatus.tsx";
 
 interface PageHeaderProps {
   title: string;
@@ -27,12 +40,14 @@ interface PageHeaderProps {
 
 const PageHeader = ({ title, description, children }: PageHeaderProps) => {
   const navigate = useNavigate();
+  const location = useLocation();
 
   const [user, setUser] = useState<User | null>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const profileRef = useRef<HTMLDivElement>(null);
 
+  // Obtener usuario autenticado
   useEffect(() => {
     let isMounted = true;
 
@@ -48,13 +63,14 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
       }
     };
 
-    loadUser();
+    void loadUser();
 
     return () => {
       isMounted = false;
     };
   }, []);
 
+  // Cerrar menú al hacer clic afuera
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (
@@ -72,10 +88,12 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
     };
   }, []);
 
-  const username = user?.username || "Usuario";
+  // Cerrar menú al cambiar de página
+  useEffect(() => {
+    setIsOpen(false);
+  }, [location.pathname]);
 
-  const userRole =
-    user?.role === "admin" ? "Administrador" : user?.role || "Usuario";
+  const username = user?.username || "Usuario";
 
   const handleLogout = () => {
     logout();
@@ -84,49 +102,80 @@ const PageHeader = ({ title, description, children }: PageHeaderProps) => {
   };
 
   return (
-    <PageHeaderContainer>
-      
-      <TitleContainer>
-        <h2>{title}</h2>
-        <p>{description}</p>
-      </TitleContainer>
+    <PageHeaderWrapper>
+      {/* BARRA SUPERIOR GLOBAL */}
+      <TopBar>
+        <Breadcrumb>
+          <button
+            type="button"
+            aria-label="Ir al inicio"
+            onClick={() => navigate("/")}
+          >
+            <HouseIcon size={18} weight="regular" />
+          </button>
 
-      
-      <CashStatusHeaderSlot>
-        <CashStatus viewMode="mobile" />
-      </CashStatusHeaderSlot>
+          <span className="establishment-name">Boutique de Sabores</span>
 
-      
-      <ProfileContainer ref={profileRef}>
-        <ProfileButton
-          type="button"
-          onClick={() => setIsOpen((previous) => !previous)}
-          aria-expanded={isOpen}
-          aria-label="Opciones de usuario"
-        >
-          <ProfileAvatar>{username.charAt(0).toUpperCase()}</ProfileAvatar>
+          <BreadcrumbSeparator>/</BreadcrumbSeparator>
 
-          <ProfileInfo>
-            <strong>{username}</strong>
-            <span>{userRole}</span>
-          </ProfileInfo>
+          <CurrentPage>{title}</CurrentPage>
+        </Breadcrumb>
 
-          <ProfileArrow $isOpen={isOpen}>▼</ProfileArrow>
-        </ProfileButton>
+        <TopBarRight>
+          <CashStatusHeaderSlot>
+            <CashStatus viewMode="mobile" />
+          </CashStatusHeaderSlot>
 
-        {isOpen && (
-          <ProfileDropdown>
-            <DropdownButton type="button" onClick={handleLogout}>
-              <span>↪</span>
-              Cerrar sesión
-            </DropdownButton>
-          </ProfileDropdown>
-        )}
-      </ProfileContainer>
+          <NotificationButton
+            type="button"
+            aria-label="Notificaciones"
+            onClick={() => navigate("/notifications")}
+          >
+            <BellIcon size={25} weight="regular" />
+            <NotificationDot />
+          </NotificationButton>
 
-      
-      {children && <Actions>{children}</Actions>}
-    </PageHeaderContainer>
+          <UserContainer ref={profileRef}>
+            <UserButton
+              type="button"
+              onClick={() => setIsOpen((previous) => !previous)}
+              aria-label="Opciones de usuario"
+              aria-expanded={isOpen}
+            >
+              <ProfileAvatar>{username.charAt(0).toUpperCase()}</ProfileAvatar>
+            </UserButton>
+
+            {isOpen && (
+              <ProfileDropdown>
+                <div className="profile-details">
+                  <strong>{username}</strong>
+                  <span>
+                    {user?.role === "admin"
+                      ? "Administrador"
+                      : user?.role || "Usuario"}
+                  </span>
+                </div>
+
+                <DropdownButton type="button" onClick={handleLogout}>
+                  <SignOutIcon size={18} />
+                  Cerrar sesión
+                </DropdownButton>
+              </ProfileDropdown>
+            )}
+          </UserContainer>
+        </TopBarRight>
+      </TopBar>
+
+      {/* HEADER PROPIO DE CADA PÁGINA */}
+      <PageHeaderContainer>
+        <TitleContainer>
+          <h2>{title}</h2>
+          <p>{description}</p>
+        </TitleContainer>
+
+        {children && <Actions>{children}</Actions>}
+      </PageHeaderContainer>
+    </PageHeaderWrapper>
   );
 };
 

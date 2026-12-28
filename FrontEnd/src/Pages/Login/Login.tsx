@@ -19,8 +19,12 @@ import { login } from "../../services/authService.ts";
 import { useDispatch } from "react-redux";
 import type { AppDispatch } from "../../store/store.ts";
 import { loginUser } from "../../store/slices/userSlice.ts";
-import { EyeIcon } from "@phosphor-icons/react";
-import { EyeSlashIcon } from "@phosphor-icons/react";
+import {
+  EyeIcon
+} from "@phosphor-icons/react";
+import {
+  EyeSlashIcon
+} from "@phosphor-icons/react";
 import { useAlert } from "../../components/context/AlertContext.tsx";
 
 const Login = () => {
@@ -51,7 +55,7 @@ const Login = () => {
         replace: true,
       });
     } catch (error) {
-      showAlert(getAxiosErrorMessage(error), "error");
+      showAlert(getAxiosErrorMessage(error),"error");
     } finally {
       setLoading(false);
     }

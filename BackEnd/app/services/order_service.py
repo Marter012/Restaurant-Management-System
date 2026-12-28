@@ -318,7 +318,24 @@ class OrderService(BaseService):
             subtotal = round(unit_price * quantity, 2)
             unavailable_keys = await self._get_unavailable_ingredient_keys()
             remaining_ingredients, removed_ingredients = self._ingredient_snapshot(product, unavailable_keys, self._value(item, 'removed_ingredients', []) or [])
-            order_items.append({'id': str(uuid4()), 'type': 'product', 'item_type': 'product', 'product_id': product_id, 'name': product['name'], 'quantity': quantity, 'unit_price': unit_price, 'original_unit_price': base_unit_price, 'subtotal': subtotal, 'discount_percentage': applied_discount, 'individual_discount_percentage': individual_discount, 'general_discount_percentage': general_discount if sales_channel == 'management' else 0, 'discount_amount': discount_amount, 'store_discount_percentage': store_discount, 'status': True, 'garnish': self._value(item, 'garnish'), 'ingredients': remaining_ingredients, 'removed_ingredients': removed_ingredients})
+            requested_garnish = str(self._value(item, 'garnish', '') or '').strip()
+            has_garnish = bool(product.get('has_garnish', False))
+            if requested_garnish and not has_garnish:
+                raise NotFoundException(f"El producto '{product['name']}' no permite seleccionar guarnición.")
+            if has_garnish and sales_channel == 'management' and not requested_garnish:
+                raise NotFoundException(f"Seleccioná una guarnición para el producto '{product['name']}'.")
+            if requested_garnish:
+                garnish_key = ' '.join(requested_garnish.split()).casefold()
+                garnish_cursor = database['garnishes'].find({'status': True})
+                matched_garnish = None
+                async for garnish_row in garnish_cursor:
+                    if ' '.join(str(garnish_row.get('name', '')).split()).casefold() == garnish_key:
+                        matched_garnish = garnish_row.get('name')
+                        break
+                if not matched_garnish:
+                    raise NotFoundException(f"La guarnición '{requested_garnish}' no existe o está inactiva.")
+                requested_garnish = matched_garnish
+            order_items.append({'id': str(uuid4()), 'type': 'product', 'item_type': 'product', 'product_id': product_id, 'name': product['name'], 'quantity': quantity, 'unit_price': unit_price, 'original_unit_price': base_unit_price, 'subtotal': subtotal, 'discount_percentage': applied_discount, 'individual_discount_percentage': individual_discount, 'general_discount_percentage': general_discount if sales_channel == 'management' else 0, 'discount_amount': discount_amount, 'store_discount_percentage': store_discount, 'status': True, 'garnish': requested_garnish or None, 'ingredients': remaining_ingredients, 'removed_ingredients': removed_ingredients})
             total_price += subtotal
         required_map = self._flatten_stock_requirements(order_items)
         previous_map = self._flatten_stock_requirements(old_items)

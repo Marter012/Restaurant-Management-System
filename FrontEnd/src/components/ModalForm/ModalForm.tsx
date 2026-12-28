@@ -43,6 +43,7 @@ const ModalForm = ({
   description,
   icon,
   footerActions,
+  cancelText = "Cancelar",
   ariaLabel,
   closeOnOverlayClick = true,
   closeOnEscape = true,
@@ -80,19 +81,23 @@ const ModalForm = ({
           )}
         </ModalHeader>
 
-        <ModalContent $scroll={scroll} $fit={size === "auto"}>{children}</ModalContent>
-{(showCancelButton || footerActions) && (
-  <ModalFooter>
-          <FooterControls>
-            {showCancelButton && (
-              <CancelButton type="button" onClick={onClose}>
-                Cancelar
-              </CancelButton>
-            )}
+        <ModalContent $scroll={scroll} $fit={size === "default"}>
+          {children}
+        </ModalContent> 
 
-            <FooterActions>{footerActions}</FooterActions>
-          </FooterControls> </ModalFooter>
-)}
+        {(showCancelButton || footerActions) && (
+          <ModalFooter>
+            <FooterControls>
+              {showCancelButton && (
+                <CancelButton type="button" onClick={onClose}>
+                  {cancelText}
+                </CancelButton>
+              )}
+
+              <FooterActions>{footerActions}</FooterActions>
+            </FooterControls>
+          </ModalFooter>
+        )}
       </ModalContainer>
     </Portal>
   );

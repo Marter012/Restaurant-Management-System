@@ -7,7 +7,7 @@ export const ContainerManagePromotions = styled.div`
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 18px;
+  gap: 16px;
   box-sizing: border-box;
   padding-bottom: 12px;
 
@@ -33,7 +33,7 @@ export const CategoryTabs = styled.nav`
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: 15px;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--color-text) 4%, transparent);
   scrollbar-width: thin;
 `;
 
@@ -80,12 +80,9 @@ export const CategoryTab = styled.button<{ $active: boolean }>`
 export const Filter = styled.div`
   width: 100%;
   display: grid;
-  grid-template-columns: minmax(220px, 1.8fr) minmax(130px, 0.7fr) minmax(
-      130px,
-      0.7fr
-    );
+  grid-template-columns: minmax(260px, 1fr) minmax(150px, 190px) auto;
   align-items: end;
-  gap: 16px;
+  gap: 12px;
 
   .select-filter {
     display: grid;
@@ -124,10 +121,10 @@ export const Filter = styled.div`
 
 export const FilterSelect = styled.select`
   width: 100%;
-  height: 48px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 13px;
   border: 1px solid var(--color-border);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--color-surface);
   color: var(--color-text);
   font: inherit;
@@ -145,10 +142,10 @@ export const FilterSelect = styled.select`
 export const PromotionGrid = styled.div`
   width: 100%;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   align-content: start;
   align-items: stretch;
-  gap: 16px;
+  gap: 14px;
 
   @media (max-width: 1250px) {
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -160,6 +157,9 @@ export const PromotionGrid = styled.div`
   @media (max-width: 850px) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+  @media (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
 `;
 
 export const PromotionCard = styled.article`
@@ -169,9 +169,9 @@ export const PromotionCard = styled.article`
   display: flex;
   flex-direction: column;
   overflow: visible;
-  padding: 10px;
+  padding: 9px;
   border: 1px solid var(--color-border);
-  border-radius: 18px;
+  border-radius: 15px;
   background: var(--color-surface);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   cursor: pointer;
@@ -181,16 +181,16 @@ export const PromotionCard = styled.article`
     border-color 0.18s ease;
 
   &:hover {
-    transform: translateY(-3px);
+    transform: translateY(-2px);
     border-color: var(--color-primary-soft);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--color-text) 6%, transparent);
   }
 `;
 
 export const PromotionImage = styled.div`
-  height: 142px;
-  min-height: 142px;
-  flex: 0 0 142px;
+  height: 154px;
+  min-height: 154px;
+  flex: 0 0 154px;
   position: relative;
   overflow: visible;
   border-radius: 13px;
@@ -207,29 +207,39 @@ export const PromotionImage = styled.div`
   .promotion-card-menu {
     position: absolute;
     z-index: 5;
-    top: 38px;
-    right: 5px;
-    min-width: 160px;
-    display: grid;
+    top: 49px;
+    right: 9px;
+    width: min(190px, calc(100% - 18px));
+    display: flex;
+    flex-direction: column;
     gap: 3px;
     padding: 6px;
     border: 1px solid var(--color-border);
-    border-radius: 10px;
+    border-radius: 11px;
     background: var(--color-surface);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+    box-shadow: 0 12px 28px rgba(20, 30, 24, 0.16);
 
     button {
-      padding: 9px 10px;
+      width: 100%;
+      min-height: 36px;
+      padding: 8px 10px;
       border: 0;
       border-radius: 7px;
-      background: rgb(from var(--color-surface) r g b / 0);
       color: var(--color-text);
+      background: transparent;
       text-align: left;
-      font: inherit;
-      font-size: 0.8rem;
+      font-size: 12px;
+      font-weight: 600;
       cursor: pointer;
+
       &:hover {
-        background: var(--color-surface-muted);
+        color: var(--color-primary);
+        background: var(--color-primary-soft);
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--color-primary);
+        outline-offset: -2px;
       }
     }
   }
@@ -291,49 +301,70 @@ export const PromotionBadge = styled.span<{
   $status: "active" | "inactive" | "scheduled" | "expired";
 }>`
   position: absolute;
-  top: 9px;
-  left: 9px;
+  z-index: 2;
+  left: 11px;
+  bottom: 11px;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 10px;
-  border-radius: 9px;
+  gap: 5px;
+  min-height: 27px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+  backdrop-filter: blur(8px);
   background: ${({ $status }) =>
     $status === "active"
       ? "var(--color-success-soft)"
       : $status === "scheduled"
         ? "var(--color-warning-soft)"
-        : $status === "expired"
-          ? "var(--color-danger-soft)"
-          : "var(--color-danger-soft)"};
+        : "var(--color-danger-soft)"};
   color: ${({ $status }) =>
     $status === "active"
       ? "var(--color-success)"
       : $status === "scheduled"
         ? "var(--color-warning)"
         : "var(--color-danger)"};
-  font-size: 0.78rem;
-  font-weight: 800;
+
   svg {
-    font-size: 0.85rem;
+    width: 13px;
+    height: 13px;
   }
 `;
 
 export const PromotionMenuButton = styled.button`
   position: absolute;
-  top: 7px;
-  right: 7px;
-  width: 32px;
-  height: 32px;
+  z-index: 3;
+  top: 9px;
+  right: 9px;
+  width: 35px;
+  height: 35px;
   display: grid;
   place-items: center;
-  border: 0;
-  border-radius: 9px;
-  background: var(--color-surface);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 10px;
   color: var(--color-primary);
+  background: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
   cursor: pointer;
+  transition: background 160ms ease, transform 160ms ease;
+
+  svg {
+    width: 21px;
+    height: 21px;
+  }
+
   &:hover {
     background: var(--color-white);
+    transform: scale(1.04);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-primary-soft);
+    outline-offset: 2px;
   }
 `;
 
@@ -342,21 +373,21 @@ export const PromotionCardContent = styled.div`
   min-height: 0;
   display: flex;
   flex-direction: column;
-  padding: 10px 12px 3px;
+  padding: 10px 10px 4px;
   h3 {
     min-height: 2.5em;
     margin: 0 0 5px;
     color: var(--color-text);
-    font-size: 1.02rem;
-    font-weight: 800;
+    font-size: 0.96rem;
+    font-weight: 750;
     line-height: 1.25;
   }
   > p {
     min-height: 38px;
     margin: 0;
     color: var(--color-text);
-    font-size: 0.86rem;
-    line-height: 1.4;
+    font-size: 0.82rem;
+    line-height: 1.45;
     display: -webkit-box;
     -webkit-box-orient: vertical;
     overflow: hidden;
@@ -374,11 +405,11 @@ export const PromotionCardFooter = styled.div`
 
   strong {
     flex: 0 0 auto;
-    padding: 8px 15px;
-    border-radius: 22px;
+    padding: 7px 12px;
+    border-radius: 12px;
     background: var(--color-surface-muted);
     color: var(--color-text);
-    font-size: 1.02rem;
+    font-size: 0.98rem;
     font-weight: 800;
     white-space: nowrap;
   }
@@ -388,7 +419,7 @@ export const PromotionCardFooter = styled.div`
     align-items: center;
     gap: 7px;
     color: var(--color-text);
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     white-space: nowrap;
   }
   span svg {
@@ -420,7 +451,8 @@ export const AddPromotionButton = styled.button`
   align-items: center;
   justify-content: center;
   gap: 9px;
-  padding: 12px 19px;
+  height: 44px;
+  padding: 0 17px;
   border: 0;
   border-radius: 10px;
   background: var(--color-primary);
@@ -455,7 +487,7 @@ export const AddPromotionButton = styled.button`
     height: 46px;
     min-height: 46px;
     padding: 0 8px;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     white-space: nowrap;
   }
 `;

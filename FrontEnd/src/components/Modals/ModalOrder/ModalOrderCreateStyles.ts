@@ -1,49 +1,25 @@
-import styled, { css, keyframes } from "styled-components";
-
-const orderPanelEnterFixed = keyframes`
-  from {
-    opacity: 0.96;
-    transform: translateY(8px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-`;
+import styled from "styled-components";
 export const OrderCreateModal = styled.section`
   display: flex;
   flex-direction: column;
-
   width: 100%;
-  height: auto;
-  min-height: 100dvh;
   min-width: 0;
-
+  min-height: 0;
   box-sizing: border-box;
   overflow: visible;
-  flex: 1 0 auto;
-
-  border: 1px solid var(--color-border);
-  border-radius: 18px;
-  background: var(--color-background);
-  box-shadow: 0 24px 80px var(--color-text);
-
-  @media (max-width: 700px) {
-    min-height: 96dvh;
-    border-radius: 13px;
-  }
+  background: transparent;
 `;
 
 export const CreateOrderButton = styled.button`
-  width: 100% !important;
-  height: 50px;
+  width: calc(100% - 24px) !important;
+  min-height: 52px;
+  height: auto;
   border: none;
-  border-radius: 0px;
+  border-radius: 13px;
   background: var(--color-accent);
   color: var(--color-white) !important;
   font-size: 0.9rem;
-  margin: 0 !important;
+  margin: 10px 12px 12px !important;
   font-weight: 850;
   cursor: pointer;
   transition:
@@ -66,37 +42,30 @@ export const CreateOrderButton = styled.button`
 
 export const MainOrder = styled.div`
   display: grid;
-  grid-template-columns: minmax(0, 7fr) minmax(300px, 3fr);
-                                                                
+  grid-template-columns: minmax(0, 1fr) minmax(318px, 360px);
   align-items: stretch;
-  align-content: stretch;
-  gap: 16px;
-
+  gap: clamp(14px, 1.35vw, 22px);
   width: 100%;
   min-width: 0;
-  height: auto;
-  min-height: 100%;
-  flex: 1 0 auto;
-
+  min-height: 0;
+  box-sizing: border-box;
   overflow: visible;
+
+  @media (min-width: 1500px) {
+    grid-template-columns: minmax(0, 1fr) minmax(340px, 380px);
+  }
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 330px);
+    gap: 12px;
+  }
 
   @media (max-width: 1023px) {
     display: block;
-    height: auto;
     min-height: 0;
-    flex: initial;
     overflow: visible;
-
-    > .mobile-hidden {
-      display: none;
-    }
-
-    > .mobile-active {
-      display: block;
-      width: 100%;
-      min-width: 0;
-      min-height: 0;
-    }
+    > .mobile-hidden { display: none; }
+    > .mobile-active { display: block; width: 100%; min-width: 0; }
   }
 `;
 
@@ -284,182 +253,128 @@ export const PromotionChoiceButton = styled.button<{ $secondary?: boolean }>`
   }
 `;
 
-export const OrderCreatePanel = styled.section<{
-  $fixed?: boolean;
-  $atBottom?: boolean;
-  $fixedLeft?: number;
-  $fixedWidth?: number;
-}>`
+export const OrderCreatePanel = styled.section`
   display: flex;
+  flex: 1 1 auto;
   flex-direction: column;
   width: 100%;
   min-width: 0;
   min-height: 0;
-  height: auto;
   box-sizing: border-box;
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
 
-  > :not(header) {
-    min-width: 0;
-  }
-
-                                                                
   &.order-products-panel {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
+    align-self: start;
     overflow: visible;
   }
 
   &.order-products-panel > :first-child {
-    flex: 0 0 auto;
     width: 100%;
-    height: auto;
-    min-height: 0;
-    max-height: none;
-    overflow: visible;
+    min-width: 0;
   }
 
-                                                                     
   &.order-summary-panel {
     position: relative;
-    top: auto;
-    right: auto;
-    bottom: auto;
-    left: auto;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    min-height: 0;
+    padding: 8px;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 1;
+    border: 1px solid color-mix(in srgb, var(--color-primary) 22%, var(--color-border));
+    border-radius: 20px;
+    background: var(--color-primary);
+    box-shadow: 0 14px 36px color-mix(in srgb, var(--color-primary) 16%, transparent);
+  }
+
+  &.order-summary-panel > .order-summary-scroll {
     display: flex;
+    flex: 1 1 auto;
     flex-direction: column;
     width: 100%;
     min-width: 0;
-    height: 100dvh;
-    max-height: 100dvh;
-    box-sizing: border-box;
-    overflow: hidden;
-    z-index: 20;
-    transition: box-shadow 180ms ease;
-  }
-
-                                                             
-  &.order-summary-panel {
-    ${({ $fixed, $fixedLeft, $fixedWidth }) =>
-      $fixed &&
-      css`
-        position: fixed;
-        top: 0;
-        left: ${$fixedLeft ?? 0}px;
-        width: ${$fixedWidth ?? 0}px;
-        height: 100dvh;
-        max-height: 100dvh;
-        z-index: 100;
-
-        animation: ${orderPanelEnterFixed} 180ms cubic-bezier(0.22, 1, 0.36, 1)
-          both;
-      `}
-
-    ${({ $atBottom }) =>
-      $atBottom &&
-      `
-        position: absolute;
-        top: auto;
-        right: auto;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 100dvh;
-        max-height: 100dvh;
-        z-index: 20;
-      `}
-  }
-
-                                                                         
-  &.order-summary-panel > .order-summary-scroll {
-    display: block;
-    flex: 1 1 0;
-    width: 100%;
-    min-width: 0;
     min-height: 0;
+    box-sizing: border-box;
     overflow-x: hidden;
     overflow-y: auto;
     overscroll-behavior-y: auto;
-    scrollbar-width: none;
-    touch-action: pan-y;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-accent) transparent;
   }
 
-  &.order-summary-panel > .order-summary-scroll::-webkit-scrollbar {
-    width: 6px;
-  }
+  &.order-summary-panel > .order-summary-scroll::-webkit-scrollbar { width: 5px; }
   &.order-summary-panel > .order-summary-scroll::-webkit-scrollbar-thumb {
     border-radius: 8px;
-    background: var(--color-border);
+    background: var(--color-accent);
   }
 
-                                                
   &.order-summary-panel > button {
     flex: 0 0 auto;
-    width: calc(100% - 28px);
-    min-width: 0;
-    margin: 12px 14px 14px;
+    width: 100%;
+    min-height: 52px;
+    margin: 8px 0 0;
+    border-radius: 13px;
+    background: var(--color-accent);
+    box-shadow: 0 5px 14px color-mix(in srgb, var(--color-primary) 22%, transparent);
   }
 
-                                                               
   @media (max-width: 1023px) {
-    border-radius: 12px;
-    &.mobile-hidden {
-      display: none;
-    }
-    &.mobile-active {
-      display: flex;
-    }
-    &.order-products-panel {
-      height: auto;
-      overflow: visible;
-    }
     &.order-summary-panel {
-      position: relative;
-      top: auto;
-      right: auto;
-      bottom: auto;
-      left: auto;
-      width: 100%;
       height: auto;
       max-height: none;
+      min-height: 0;
+      padding: 8px;
+      border-radius: 16px;
       overflow: visible;
-      border-radius: 12px;
     }
+
     &.order-summary-panel > .order-summary-scroll {
       flex: 0 1 auto;
-      min-height: 0;
       overflow: visible;
+    }
+
+    &.order-summary-panel > button {
+      width: 100%;
+      margin: 8px 0 0;
     }
   }
 `;
 
 export const OrderSummaryAnchor = styled.div`
-    
-  position: relative;
+  position: fixed;
+  top: var(--order-summary-top, 160px);
+  right: clamp(14px, 1.8vw, 26px);
   display: flex;
-  flex-direction: column;
   align-self: stretch;
-  width: 100%;
+  width: 360px;
   height: auto;
-  min-height: 100dvh;
   min-width: 0;
+  min-height: 0;
+  bottom: 14px;
   box-sizing: border-box;
   overflow: visible;
+  z-index: 40;
+
+  @media (min-width: 1500px) {
+    width: 380px;
+  }
+
+  @media (min-width: 1024px) and (max-width: 1100px) {
+    width: 330px;
+  }
 
   @media (max-width: 1023px) {
+    position: relative;
+    inset: auto;
+    display: block;
+    width: 100%;
     height: auto;
     min-height: 0;
-    &.mobile-hidden {
-      display: none;
-    }
-    &.mobile-active {
-      display: block;
-    }
+    z-index: auto;
+
+    &.mobile-hidden { display: none; }
+    &.mobile-active { display: block; }
   }
 `;
 

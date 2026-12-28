@@ -1,12 +1,20 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import SearchInput from "../../components/SearchInput/SearchInput.tsx";
 
 import {
   DotsThreeIcon,
+  EyeIcon,
   PrinterIcon,
   PlusIcon,
   StackIcon,
+  ReceiptIcon,
+  ClockIcon,
+  CheckCircleIcon,
+  XCircleIcon,
+  CalendarBlankIcon,
+  PencilSimpleIcon,
+  TrashIcon,
 } from "@phosphor-icons/react";
 
 import ListTable from "../../components/Tables/ListTable.tsx";
@@ -39,6 +47,7 @@ import ModalOrderOptions from "../Modals/ModalOrder/ModalOrderOptions.tsx";
 import ModalOrderCancel from "../Modals/ModalOrder/ModalOrderCancel.tsx";
 import { getAxiosErrorMessage } from "../Utils/ErrorAxios.tsx";
 import { ActionButton } from "../Utils/ButtonStyles.ts";
+import { OrderModalActionButton } from "../Modals/ModalOrder/ModalOrderOptionsStyles.ts";
 
 interface ManageOrderProps {
   orderIdToEdit?: string;
@@ -54,15 +63,16 @@ type PaymentFilter =
   | "partially_paid"
   | "cancelled";
 
+type OrderStateFilter = "all" | "active" | "cancelled";
+type QuickFilter = "all" | "pending" | "active" | "cancelled";
+
 const headers = [
   "N.º",
   "Cliente",
   "Productos",
   "Total",
-  "Método de pago",
-  "Estado de pago",
-  "Comanda",
-  "Hora",
+  "Pago",
+  "Estado",
   "Acciones",
 ];
 
@@ -110,9 +120,13 @@ const ManageOrder = ({
     left: 0,
   });
   const [selectedOrder, setSelectedOrder] = useState<IOrder | null>(null);
+  const actionsMenuRef = useRef<HTMLDivElement>(null);
   const [search, setSearch] = useState("");
 
   const [statusFilter, setStatusFilter] = useState<PaymentFilter>("all");
+  const [orderStateFilter, setOrderStateFilter] =
+    useState<OrderStateFilter>("all");
+  const [quickFilter, setQuickFilter] = useState<QuickFilter>("all");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const selectedCashRegister = useMemo(
     () =>
@@ -137,6 +151,16 @@ const ManageOrder = ({
     !readOnly &&
     selectedCashRegister?.status_cash_register === "open" &&
     String(order.cash_register_id) === String(selectedCashRegister.id);
+
+  const canCancelOrder = (order: IOrder) =>
+    canModifyOrder(order) &&
+    order.status_payment !== "cancelled" &&
+    order.status &&
+    (order.source !== "online" ||
+      Boolean(
+        (order as IOrder & { online_refund_confirmed?: boolean })
+          .online_refund_confirmed,
+      ));
 
   const handleOpenOrder = (order: IOrder) => {
     setSelectedOrder(order);
@@ -167,6 +191,26 @@ const ManageOrder = ({
 
     setModalMode("edit");
   };
+
+  useEffect(() => {
+    if (!menuOrderId) return;
+
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!actionsMenuRef.current?.contains(event.target as Node)) {
+        setMenuOrderId(null);
+      }
+    };
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOrderId(null);
+    };
+
+    document.addEventListener("pointerdown", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [menuOrderId]);
 
   const handleCancelOrder = async () => {
     if (!selectedOrder || !canModifyOrder(selectedOrder) || isSubmitting)
@@ -318,6 +362,41 @@ const ManageOrder = ({
     }
   };
 
+  const orderStateLabel = (order: IOrder) =>
+    !order.status || order.status_payment === "cancelled" ? "Cancelada" : "Activa";
+
+  const orderStateClass = (order: IOrder) =>
+    !order.status || order.status_payment === "cancelled" ? "cancelled" : "active";
+
+  const summary = useMemo(
+    () => ({
+      total: allOrders.length,
+      pending: allOrders.filter(
+        (order) =>
+          order.status &&
+          (order.status_payment === "pending" ||
+            order.status_payment === "partially_paid"),
+      ).length,
+      active: allOrders.filter(
+        (order) => order.status && order.status_payment !== "cancelled",
+      ).length,
+      cancelled: allOrders.filter(
+        (order) => !order.status || order.status_payment === "cancelled",
+      ).length,
+    }),
+    [allOrders],
+  );
+
+  const selectedDayLabel = useMemo(() => {
+    if (!selectedDay) return "Fecha de caja";
+    const parsedDate = new Date(`${selectedDay}T00:00:00`);
+    if (Number.isNaN(parsedDate.getTime())) return String(selectedDay);
+    return new Intl.DateTimeFormat("es-AR", {
+      day: "2-digit",
+      month: "short",
+    }).format(parsedDate).replace(".", "");
+  }, [selectedDay]);
+
   const money = (value: number) =>
     new Intl.NumberFormat("es-AR", {
       style: "currency",
@@ -400,39 +479,110 @@ const ManageOrder = ({
     );
   };
 
+  const applyQuickFilter = (filter: QuickFilter) => {
+    setQuickFilter(filter);
+    setStatusFilter("all");
+    setOrderStateFilter("all");
+  };
+
   const visibleOrders = useMemo(() => {
     return allOrders
       .filter((order) => {
         const matchesSearch = orderMatchesSearch(order, search);
 
-        const matchesStatus =
+        const matchesPayment =
           statusFilter === "all" || order.status_payment === statusFilter;
+        const isCancelled = !order.status || order.status_payment === "cancelled";
+        const matchesOrderState =
+          orderStateFilter === "all" ||
+          (orderStateFilter === "active" && !isCancelled) ||
+          (orderStateFilter === "cancelled" && isCancelled);
+        const matchesQuickFilter =
+          quickFilter === "all" ||
+          (quickFilter === "pending" &&
+            order.status &&
+            (order.status_payment === "pending" ||
+              order.status_payment === "partially_paid")) ||
+          (quickFilter === "active" && !isCancelled) ||
+          (quickFilter === "cancelled" && isCancelled);
 
-        return matchesSearch && matchesStatus;
+        return matchesSearch && matchesPayment && matchesOrderState && matchesQuickFilter;
       })
       .sort(
         (a, b) =>
           new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
       );
-  }, [allOrders, search, statusFilter]);
+  }, [allOrders, search, statusFilter, orderStateFilter, quickFilter]);
 
   return (
     <ContainerManageOrders>
+      {!readOnly && onCreateOrder && (
+        <div className="orders-topbar">
+          <button
+            className="create-order-button"
+            type="button"
+            onClick={onCreateOrder}
+          >
+            <PlusIcon />
+            <span>Nueva comanda</span>
+          </button>
+        </div>
+      )}
+
+      <div className="orders-summary" aria-label="Resumen de comandas">
+        <button
+          type="button"
+          className={`summary-card summary-all ${quickFilter === "all" ? "selected" : ""}`}
+          aria-pressed={quickFilter === "all"}
+          onClick={() => applyQuickFilter("all")}
+        >
+          <span className="summary-icon"><ReceiptIcon weight="regular" /></span>
+          <span className="summary-copy"><span>Todas</span><strong>{summary.total}</strong></span>
+        </button>
+        <button
+          type="button"
+          className={`summary-card summary-pending ${quickFilter === "pending" ? "selected" : ""}`}
+          aria-pressed={quickFilter === "pending"}
+          onClick={() => applyQuickFilter("pending")}
+        >
+          <span className="summary-icon"><ClockIcon weight="regular" /></span>
+          <span className="summary-copy"><span>Pendientes de pago</span><strong>{summary.pending}</strong></span>
+        </button>
+        <button
+          type="button"
+          className={`summary-card summary-active ${quickFilter === "active" ? "selected" : ""}`}
+          aria-pressed={quickFilter === "active"}
+          onClick={() => applyQuickFilter("active")}
+        >
+          <span className="summary-icon"><CheckCircleIcon weight="regular" /></span>
+          <span className="summary-copy"><span>Activas</span><strong>{summary.active}</strong></span>
+        </button>
+        <button
+          type="button"
+          className={`summary-card summary-cancelled ${quickFilter === "cancelled" ? "selected" : ""}`}
+          aria-pressed={quickFilter === "cancelled"}
+          onClick={() => applyQuickFilter("cancelled")}
+        >
+          <span className="summary-icon"><XCircleIcon weight="regular" /></span>
+          <span className="summary-copy"><span>Canceladas</span><strong>{summary.cancelled}</strong></span>
+        </button>
+      </div>
+
       <div className="orders-filters">
         <SearchInput
           className="orders-search"
           value={search}
           onChange={setSearch}
-          placeholder="Buscar comanda..."
-          ariaLabel="Buscar comanda"
+          placeholder="Buscar por N.º de comanda o cliente..."
+          ariaLabel="Buscar por número de comanda o cliente"
         />
 
-        <label className="select-filter">
+        <label className="select-filter payment-filter">
+          <span>Estado de pago</span>
           <select
             value={statusFilter}
-            onChange={(event) =>
-              setStatusFilter(event.target.value as PaymentFilter)
-            }
+            onChange={(event) => setStatusFilter(event.target.value as PaymentFilter)}
+            aria-label="Filtrar por estado de pago"
           >
             <option value="all">Todos</option>
             <option value="paid">Pagadas</option>
@@ -442,16 +592,23 @@ const ManageOrder = ({
           </select>
         </label>
 
-        {!readOnly && onCreateOrder && (
-          <button
-            className="create-order-button"
-            type="button"
-            onClick={onCreateOrder}
+        <label className="select-filter order-state-filter">
+          <span>Estado de comanda</span>
+          <select
+            value={orderStateFilter}
+            onChange={(event) => setOrderStateFilter(event.target.value as OrderStateFilter)}
+            aria-label="Filtrar por estado de comanda"
           >
-            <PlusIcon />
-            <span>Nueva comanda</span>
-          </button>
-        )}
+            <option value="all">Todos</option>
+            <option value="active">Activas</option>
+            <option value="cancelled">Canceladas</option>
+          </select>
+        </label>
+
+        <div className="orders-date" aria-label={`Fecha seleccionada: ${selectedDayLabel}`}>
+          <CalendarBlankIcon weight="regular" />
+          <span><small>Fecha</small><strong>{selectedDayLabel}</strong></span>
+        </div>
       </div>
 
       <ListTable headers={headers} variant="orders">
@@ -461,16 +618,10 @@ const ManageOrder = ({
           </EmptyMessage>
         ) : (
           visibleOrders.map((order) => {
-            const products = order.items.map(
-              (item) => `${item.name} x${item.quantity}`,
+            const productQuantity = (order.items ?? []).reduce(
+              (sum, item) => sum + Number(item.quantity ?? 0),
+              0,
             );
-
-            const time = order.created_at
-              ? new Date(order.created_at).toLocaleTimeString("es-AR", {
-                  hour: "2-digit",
-                  minute: "2-digit",
-                })
-              : "—";
 
             const parentOrder = order.parent_order_id
               ? orders.find(
@@ -512,132 +663,115 @@ const ManageOrder = ({
                   )}
                 </span>
 
-                <div className="product-lines">
-                  {products.slice(0, 2).map((product, index) => (
-                    <span key={index}>{product}</span>
-                  ))}
-
-                  {products.length > 2 && (
-                    <small>+{products.length - 2} productos</small>
-                  )}
-                </div>
+                <span className="product-count" title={`${productQuantity} unidades`}>
+                  {productQuantity}
+                </span>
 
                 <strong className="total">{money(order.total_price)}</strong>
 
-                <span className="payment-pill">{paymentLabel(order)}</span>
-
-                <span className={`payment-status ${paymentStatusClass(order)}`}>
+                <span
+                  className={`payment-status ${paymentStatusClass(order)}`}
+                  title={`Medio de pago: ${paymentLabel(order)}`}
+                >
                   {paymentStatusLabel(order)}
                 </span>
 
-                <span
-                  className={`order-status ${
-                    order.status ? "active" : "inactive"
-                  }`}
-                >
-                  {order.status ? "Activa" : "Inactiva"}
+                <span className={`order-state ${orderStateClass(order)}`}>
+                  <i aria-hidden="true" />
+                  {orderStateLabel(order)}
                 </span>
 
-                <span>{time}</span>
-
                 <div className="actions">
-                  {orderCanBeModified &&
-                    !order.parent_order_id &&
-                    onAddAdditionalOrder && (
-                      <ActionButton
-                        type="button"
-                        title={`Agregar adicional a la comanda #${order.order_number}`}
-                        aria-label={`Agregar adicional a la comanda #${order.order_number}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          onAddAdditionalOrder(order);
-                        }}
-                      >
-                        <StackIcon />
-                      </ActionButton>
-                    )}
-
-                  <ActionButton
-                    className="ligth"
-                    type="button"
-                    title="Reimprimir comanda"
-                    onClick={(event) => {
-                      event.stopPropagation();
-                      void handlePrint(order);
-                    }}
+                  <div
+                    className="order-actions-menu-wrap"
+                    ref={menuOrderId === order.id ? actionsMenuRef : null}
                   >
-                    <PrinterIcon />
-                  </ActionButton>
+                    <ActionButton
+                      type="button"
+                      className="order-menu-trigger"
+                      title="Acciones de comanda"
+                      aria-label={`Acciones de comanda #${displayOrderNumber}`}
+                      aria-haspopup="menu"
+                      aria-expanded={menuOrderId === order.id}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        if (menuOrderId === order.id) {
+                          setMenuOrderId(null);
+                          return;
+                        }
+                        const bounds = event.currentTarget.getBoundingClientRect();
+                        setOrderMenuPosition({
+                          top: Math.max(8, Math.min(window.innerHeight - 170, bounds.bottom + 6)),
+                          left: Math.max(8, Math.min(window.innerWidth - 196, bounds.right - 188)),
+                        });
+                        setMenuOrderId(order.id);
+                      }}
+                    >
+                      <DotsThreeIcon weight="bold" />
+                    </ActionButton>
 
-                  {orderCanBeModified && (
-                    <div className="order-actions-menu-wrap">
-                      <ActionButton
-                        type="button"
-                        title="Opciones de comanda"
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setMenuOrderId(
-                            menuOrderId === order.id ? null : order.id,
-                          );
-                          const bounds =
-                            event.currentTarget.getBoundingClientRect();
-                          setOrderMenuPosition({
-                            top: bounds.bottom + 5,
-                            left: Math.max(8, bounds.right - 178),
-                          });
-                        }}
+                    {menuOrderId === order.id && (
+                      <OrderActionsMenu
+                        role="menu"
+                        aria-label={`Acciones de comanda #${displayOrderNumber}`}
+                        $top={orderMenuPosition.top}
+                        $left={orderMenuPosition.left}
+                        onClick={(event) => event.stopPropagation()}
                       >
-                        <DotsThreeIcon />
-                      </ActionButton>
-                      {menuOrderId === order.id && (
-                        <OrderActionsMenu
-                          $top={orderMenuPosition.top}
-                          $left={orderMenuPosition.left}
-                          onClick={(event) => event.stopPropagation()}
+                        <button
+                          type="button"
+                          role="menuitem"
+                          onClick={() => {
+                            setMenuOrderId(null);
+                            handleOpenOrder(order);
+                          }}
                         >
+                          <EyeIcon /> Ver comanda
+                        </button>
+                        {orderCanBeModified && (
                           <button
                             type="button"
-                            onClick={() => {
-                              setMenuOrderId(null);
-                              handleOpenOrder(order);
-                            }}
-                          >
-                            Ver detalles
-                          </button>
-                          <button
-                            type="button"
+                            role="menuitem"
                             onClick={() => {
                               setMenuOrderId(null);
                               handleEdit(order);
                             }}
                           >
-                            Modificar comanda
+                            <PencilSimpleIcon /> Editar comanda
                           </button>
-                          {order.status_payment !== "cancelled" &&
-                            order.status &&
-                            (order.source !== "online" ||
-                              (
-                                order as IOrder & {
-                                  online_refund_confirmed?: boolean;
-                                }
-                              ).online_refund_confirmed) && (
-                              <button
-                                type="button"
-                                className="danger"
-                                onClick={() => {
-                                  setMenuOrderId(null);
-                                  setSelectedOrder(order);
-                                  setModalMode("cancel");
-                                  setModalOpen(true);
-                                }}
-                              >
-                                Anular comanda
-                              </button>
-                            )}
-                        </OrderActionsMenu>
-                      )}
-                    </div>
-                  )}
+                        )}
+                        {canCancelOrder(order) && (
+                          <button
+                            type="button"
+                            role="menuitem"
+                            className="danger"
+                            onClick={() => {
+                              setMenuOrderId(null);
+                              setSelectedOrder(order);
+                              setModalMode("cancel");
+                              setModalOpen(true);
+                            }}
+                          >
+                            <TrashIcon /> Cancelar comanda
+                          </button>
+                        )}
+                        {orderCanBeModified &&
+                          !order.parent_order_id &&
+                          onAddAdditionalOrder && (
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setMenuOrderId(null);
+                                onAddAdditionalOrder(order);
+                              }}
+                            >
+                              <StackIcon /> Agregar adicional
+                            </button>
+                          )}
+                      </OrderActionsMenu>
+                    )}
+                  </div>
                 </div>
               </OrdersTableRow>
             );
@@ -651,9 +785,9 @@ const ManageOrder = ({
         isOpen={modalOpen}
         title={
           modalMode === "edit"
-            ? "Modificar comanda"
+            ? "Editar comanda"
             : modalMode === "cancel"
-              ? "Anular comanda"
+              ? "Cancelar comanda"
               : selectedOrder
                 ? `Comanda #${String(selectedOrder.order_number).padStart(4, "0")}${
                     selectedOrder.additional_number
@@ -662,25 +796,53 @@ const ManageOrder = ({
                   }`
                 : "Comanda"
         }
-        onClose={handleClose}
-        size={
-          modalMode === "edit"
-            ? "auto"
-            : modalMode === "cancel"
-              ? "compact"
-              : "default"
+        description={
+          (modalMode === "options" || modalMode === "edit") && selectedOrder?.created_at
+            ? `Creada el ${new Date(selectedOrder.created_at).toLocaleString("es-AR", {
+                day: "2-digit",
+                month: "short",
+                year: "numeric",
+                hour: "2-digit",
+                minute: "2-digit",
+              })}`
+            : undefined
         }
+        icon={modalMode === "options" || modalMode === "edit" ? <ReceiptIcon /> : undefined}
+        onClose={handleClose}
+        size={modalMode === "cancel" ? "compact" : "large"}
+        showCancelButton={modalMode !== "options"}
         footerActions={
-          modalMode === "cancel" && selectedOrder && !readOnly ? (
+          modalMode === "options" && selectedOrder ? (
+            <>
+              {canCancelOrder(selectedOrder) ? (
+                <OrderModalActionButton
+                  type="button"
+                  $variant="danger"
+                  onClick={() => setModalMode("cancel")}
+                >
+                  <TrashIcon /> Cancelar comanda
+                </OrderModalActionButton>
+              ) : null}
+              <OrderModalActionButton
+                type="button"
+                onClick={() => void handlePrint(selectedOrder)}
+              >
+                <PrinterIcon /> Imprimir
+              </OrderModalActionButton>
+              {canModifyOrder(selectedOrder) ? (
+                <OrderModalActionButton type="button" onClick={handleEditAction}>
+                  <PencilSimpleIcon /> Editar comanda
+                </OrderModalActionButton>
+              ) : null}
+            </>
+          ) : modalMode === "cancel" && selectedOrder && !readOnly ? (
             <ActionButton
               type="button"
               className="danger"
               disabled={isSubmitting}
               onClick={() => void handleCancelOrder()}
             >
-              {isSubmitting
-                ? "Cancelando..."
-                : "Confirmar cancelación y anulación"}
+              {isSubmitting ? "Cancelando..." : "Confirmar cancelación y anulación"}
             </ActionButton>
           ) : modalMode === "edit" && selectedOrder && !readOnly ? (
             <ActionButton
@@ -689,18 +851,7 @@ const ManageOrder = ({
               form="manage-order-form"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Guardando..." : "✓ Guardar modificaciones"}
-            </ActionButton>
-          ) : modalMode === "options" &&
-            selectedOrder &&
-            canModifyOrder(selectedOrder) ? (
-            <ActionButton
-              key="edit-order-button"
-              className="ligth"
-              type="button"
-              onClick={handleEditAction}
-            >
-              ✎ Modificar comanda
+              {isSubmitting ? "Guardando..." : "Guardar modificaciones"}
             </ActionButton>
           ) : undefined
         }

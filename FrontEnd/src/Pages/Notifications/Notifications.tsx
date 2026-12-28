@@ -14,7 +14,7 @@ import {
 } from "@phosphor-icons/react";
 import { api } from "../../services/api.ts";
 import ManagementPushSetup from "../../components/Notifications/ManagementPushSetup.tsx";
-import { ContainerPage } from "../../components/Pages/PageStyles.ts";
+import { ContainerPage } from "../PageStyles.ts";
 import {
   Layout,
   Composer,

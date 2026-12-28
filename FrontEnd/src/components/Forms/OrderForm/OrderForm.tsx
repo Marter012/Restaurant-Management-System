@@ -108,13 +108,16 @@ export interface OrderFormProps {
   unavailableIngredients: string[];
   isSubmitting: boolean;
   appliedPromotions: {
+    instanceId?: string;
     promotion: {
       id: string;
       name: string;
     };
     quantity: number;
     totalPrice: number;
+    selections?: { product_id: string; quantity: number }[];
   }[];
+  removeAppliedPromotion?: (instanceId: string) => void;
   setFieldValue: (field: string, value: unknown) => void;
 }
 
@@ -134,6 +137,7 @@ export default function OrderForm({
   allowOutOfStock,
   unavailableIngredients,
   appliedPromotions,
+  removeAppliedPromotion,
   setFieldValue,
 }: OrderFormProps) {
   const selectedDay = useSelector((state: RootState) => state.daySelected.day);
@@ -190,6 +194,17 @@ export default function OrderForm({
   }, [totalPrice]);
 
   const { showAlert } = useAlert();
+
+  const rawOrderStatus = (order as (IOrder & { status?: boolean | string | number }) | undefined)?.status;
+  const normalizedOrderStatus = String(rawOrderStatus ?? "active").toLowerCase();
+  const isOrderActive = !["false", "0", "inactive", "inactivo", "cancelled", "cancelado"].includes(normalizedOrderStatus);
+  const paymentStatusLabel = values.status_payment === "paid"
+    ? "Pagada"
+    : values.status_payment === "partially_paid"
+      ? "Pago parcial"
+      : values.status_payment === "cancelled"
+        ? "Cancelada"
+        : "Pendiente";
 
   const { errors, submitCount } = useFormikContext<OrderFormValues>();
 
@@ -411,12 +426,34 @@ export default function OrderForm({
     },
   ];
 
+  const remainingPromotionConsumption = new Map<string, number>();
+  appliedPromotions.forEach((applied) => {
+    (applied.selections ?? []).forEach((selection) => {
+      remainingPromotionConsumption.set(
+        selection.product_id,
+        (remainingPromotionConsumption.get(selection.product_id) ?? 0) + selection.quantity,
+      );
+    });
+  });
+
   return (
-    <OrderSection>
+    <OrderSection className={mode === "edit" ? "order-edit-mode" : undefined}>
       <OrderHeader>
         <div className="order-heading">
-          <h3>{mode === "edit" ? "Detalles de la comanda" : "Comanda"}</h3>
-          <span>{orderNumberLabel ?? (order ? `N.º de Orden: #${String(order.order_number).padStart(4, "0")}` : `N.º de Orden: ${nextOrderNumber}`)}</span>
+          <h3>{mode === "edit" ? "Información del cliente" : "Comanda"}</h3>
+          <div className="order-heading-meta">
+            <span className="order-number-pill">{orderNumberLabel ?? (order ? `Comanda #${String(order.order_number).padStart(4, "0")}` : `N.º de Orden: ${nextOrderNumber}`)}</span>
+            {mode === "edit" && order && (
+              <div className="order-status-pills" aria-label="Estados de la comanda">
+                <span className={isOrderActive ? "status-active" : "status-inactive"}>
+                  <i aria-hidden="true" />{isOrderActive ? "Activa" : "Inactiva"}
+                </span>
+                <span className={`payment-${values.status_payment}`}>
+                  {paymentStatusLabel}
+                </span>
+              </div>
+            )}
+          </div>
         </div>
         <div className="customer-field">
           <label htmlFor="new-order-customer">Cliente (opcional)</label>
@@ -464,7 +501,7 @@ export default function OrderForm({
       
       <OrderSummaryColumn>
         <SectionTitleSectionTitle>
-          Productos de la comanda
+          {mode === "edit" ? `Productos de la comanda (${(order?.items ?? []).length})` : "Productos de la comanda"}
         </SectionTitleSectionTitle>
 
         <OrderItems>
@@ -528,9 +565,43 @@ export default function OrderForm({
             <p>No hay productos agregados a la comanda.</p>
           ) : (
             <>
+              {appliedPromotions.map((applied) => {
+                const firstSelection = applied.selections?.[0];
+                const firstProduct = firstSelection ? getProduct(firstSelection.product_id) : undefined;
+                const included = (applied.selections ?? []).map((selection) => {
+                  const selectedProduct = getProduct(selection.product_id);
+                  return `${selectedProduct?.name ?? "Producto"} ×${selection.quantity}`;
+                }).join(", ");
+                return (
+                  <OrderItem className="order-promotion-item" key={applied.instanceId ?? applied.promotion.id}>
+                    <img
+                      className="order-item-image"
+                      src={getProductImage(firstProduct?.image, firstProduct?.category)}
+                      alt={applied.promotion.name}
+                      onError={(event) => { event.currentTarget.src = getProductFallbackImage(firstProduct?.category); }}
+                    />
+                    <div>
+                      <h4>{applied.promotion.name}</h4>
+                      <small className="promotion-lock-label">Promoción aplicada · bloqueada</small>
+                      <small>Incluye: {included}</small>
+                      <span>{formatOrderMoney(applied.totalPrice)}</span>
+                    </div>
+                    {!readOnly && removeAppliedPromotion && applied.instanceId && (
+                      <QuantityControls>
+                        <button type="button" className="remove-promotion-button" aria-label={`Quitar promoción ${applied.promotion.name}`} title="Quitar promoción" onClick={() => removeAppliedPromotion(applied.instanceId!)}>×</button>
+                      </QuantityControls>
+                    )}
+                  </OrderItem>
+                );
+              })}
               {values.items.map((item: OrderItemForm, itemIndex: number) => {
                 const product = getProduct(item.product_id);
                 if (!product) return null;
+                const consumedForProduct = remainingPromotionConsumption.get(item.product_id) ?? 0;
+                const consumedFromLine = Math.min(item.quantity, consumedForProduct);
+                remainingPromotionConsumption.set(item.product_id, Math.max(0, consumedForProduct - consumedFromLine));
+                const visibleQuantity = item.quantity - consumedFromLine;
+                if (visibleQuantity <= 0) return null;
                 return (
                   <OrderItem key={`${item.product_id}-${item.garnish ?? "sin-guarnicion"}-${(item.removed_ingredients ?? []).join("|")}`}>
                     <img
@@ -564,13 +635,13 @@ export default function OrderForm({
                       )}
                       <span>
                         {formatOrderMoney(
-                          Number(product.final_price ?? product.price) * item.quantity,
+                          Number(product.final_price ?? product.price) * visibleQuantity,
                         )}
                       </span>
                     </div>
                     <QuantityControls>
                       <button type="button" onClick={() => decreaseQuantity(item.product_id, item.garnish, item.removed_ingredients ?? [])}>−</button>
-                      <strong>{item.quantity}</strong>
+                      <strong>{visibleQuantity}</strong>
                       <button type="button" onClick={() => increaseQuantity(item.product_id, item.garnish, item.removed_ingredients ?? [])}
                         disabled={!allowOutOfStock && values.items.filter((entry) => entry.product_id === item.product_id).reduce((sum, entry) => sum + entry.quantity, 0) >= (getProduct(item.product_id)?.quantity ?? 0)}>+</button>
                     </QuantityControls>
@@ -645,7 +716,7 @@ export default function OrderForm({
         <OrderData>
           <DataSection>
             <DataSectionHeading>
-              <strong>Tipo de pago</strong>
+              <strong>{mode === "edit" ? "Estado y medios de pago" : "Tipo de pago"}</strong>
             </DataSectionHeading>
             <FieldsGrid>
               <label>
@@ -917,7 +988,7 @@ export default function OrderForm({
                 >
                   <h4>Detalle de descuentos</h4>
                   {appliedPromotions.map((applied) => (
-                    <PromotionRow key={applied.promotion.id}>
+                    <PromotionRow key={applied.instanceId ?? applied.promotion.id}>
                       <span>
                         {applied.promotion.name} ×{applied.quantity}
                       </span>

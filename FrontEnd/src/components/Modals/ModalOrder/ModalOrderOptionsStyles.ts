@@ -1,343 +1,193 @@
 import styled from "styled-components";
 
-                
-
 export const OrderOptions = styled.div`
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
-  gap: 17px;
-
-  width: 100%;
-  height: 100%;
-  max-height: 82dvh;
-  min-height: 0;
-  padding: 0 7px 12px 0;
-
-  overflow-x: hidden;
-  overflow-y: auto;
-
-  color: var(--color-text-secondary);
-  scrollbar-width: thin;
-  scrollbar-color: var(--color-border-strong) rgb(from var(--color-surface) r g b / 0);
-
-  &::-webkit-scrollbar {
-    width: 6px;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--color-border-strong);
-    border-radius: 10px;
-  }
-
-  @media (max-width: 1023px) {
-    grid-template-columns: 1fr;
-    gap: 13px;
-  }
-
-  @media (max-width: 600px) {
-    gap: 10px;
-    padding: 0 3px 10px;
-    max-height: 84dvh;
-  }
-`;
-
-             
-
-export const OrderOverview = styled.div`
-  grid-column: 1 / -1;
-
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: 9px;
-  width: 100%;
-  margin-top: 10px;
-
-  @media (max-width: 1023px) {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  @media (max-width: 600px) {
-    grid-template-columns: 1fr;
-  }
-`;
-
-export const OverviewCard = styled.div<{
-  $status?: string;
-  $tone?: "complete" | "missing" | "active";
-}>`
-  display: flex;
-  align-items: center;
-  gap: 9px;
-
-  min-width: 0;
-  min-height: 76px;
-  padding: 10px;
-
-  background: ${({ $status, $tone }) =>
-    $status === "paid"
-      ? "var(--color-success-soft)"
-      : $status === "partially_paid"
-        ? "var(--color-warning-soft)"
-        : $status === "pending"
-          ? "var(--color-warning-soft)"
-          : $status === "cancelled"
-            ? "var(--color-danger-soft)"
-            : $tone === "active"
-              ? "var(--color-primary-soft)"
-              : $tone === "complete"
-                ? "var(--color-success-soft)"
-                : $tone === "missing"
-                  ? "var(--color-danger-soft)"
-                  : "var(--color-surface)"};
-
-  color: ${({ $status, $tone }) =>
-    $status === "paid"
-      ? "var(--color-success)"
-      : $status === "partially_paid"
-        ? "var(--color-warning)"
-        : $status === "pending"
-          ? "var(--color-warning)"
-          : $status === "cancelled"
-            ? "var(--color-danger)"
-            : $tone === "active"
-              ? "var(--color-primary)"
-              : $tone === "complete"
-                ? "var(--color-success)"
-                : $tone === "missing"
-                  ? "var(--color-danger)"
-                  : "var(--color-text-secondary)"};
-
-  border: 1px solid
-    ${({ $status, $tone }) =>
-      $status === "paid" || $tone === "complete" || $tone === "active"
-        ? "var(--color-success)"
-        : $status === "cancelled" || $tone === "missing"
-          ? "var(--color-danger)"
-          : "var(--color-border)"};
-
-  border-radius: var(--radius-md);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
-
-  transition:
-    background var(--transition-normal),
-    border-color var(--transition-normal),
-    box-shadow var(--transition-normal),
-    transform var(--transition-normal);
-
-  &:hover {
-    border-color: var(--color-border-strong);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
-    transform: translateY(-2px);
-  }
-
-  @media (max-width: 600px) {
-    min-height: 53px;
-    padding: 8px 11px;
-  }
-`;
-
-export const OverviewIcon = styled.div<{ $type: string }>`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 34px;
-  height: 34px;
-
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
-  font-size: 1rem;
-
-  background: ${({ $type }) => {
-    switch ($type) {
-      case "status":
-        return "var(--color-primary-soft)";
-      case "payment":
-        return "var(--color-primary-soft)";
-      case "total":
-        return "var(--color-primary-soft)";
-      case "date":
-        return "var(--color-surface-muted)";
-      default:
-        return "var(--color-surface-muted)";
-    }
-  }};
-`;
-
-export const OverviewContent = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 5px;
-
+  gap: 16px;
+  width: 100%;
   min-width: 0;
+  min-height: 0;
+  color: var(--color-text);
+`;
 
-  > span {
+export const OrderContextBar = styled.section`
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--color-border);
+  border-radius: 15px;
+  background: var(--color-surface);
+  overflow: hidden;
+
+  @media (max-width: 700px) {
+    grid-template-columns: 1fr;
+  }
+`;
+
+export const ContextItem = styled.div`
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 15px 17px;
+
+  & + & {
+    border-left: 1px solid var(--color-border);
+  }
+  @media (max-width: 700px) {
+    padding: 12px 14px;
+    & + & {
+      border-left: 0;
+      border-top: 1px solid var(--color-border);
+    }
+  }
+`;
+
+export const ContextIcon = styled.span`
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 1.25rem;
+`;
+
+export const ContextText = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  span {
     color: var(--color-text-secondary);
-    font-size: 0.7rem;
+    font-size: 0.75rem;
     font-weight: 650;
   }
-
-  > strong {
+  strong {
     color: var(--color-text);
-    font-size: 0.83rem;
+    font-size: 0.94rem;
     font-weight: 800;
     overflow-wrap: anywhere;
   }
-
-  @media (max-width: 600px) {
-    flex: 1;
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-
-    > span {
-      font-size: 0.78rem;
-    }
-
-    > strong {
-      font-size: 0.8rem;
-      text-align: right;
-    }
+  small {
+    color: var(--color-text-secondary);
+    font-size: 0.75rem;
+  }
+  strong.active {
+    color: var(--color-success);
+  }
+  strong.inactive {
+    color: var(--color-text-secondary);
   }
 `;
 
-             
-
-export const OrderStatus = styled.span<{ $active: boolean }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: fit-content;
-  padding: 4px 10px;
-
-  border-radius: var(--radius-sm);
-
-  background: ${({ $active }) =>
-    $active
-      ? "var(--color-primary-soft)"
-      : "var(--color-surface-muted)"};
-
-  color: ${({ $active }) =>
-    $active
-      ? "var(--color-primary)"
-      : "var(--color-text-secondary)"};
-
-  font-size: 0.73rem;
-  font-weight: 800;
+export const OrderColumns = styled.div`
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(300px, 0.9fr);
+  align-items: stretch;
+  gap: 16px;
+  min-width: 0;
+  @media (max-width: 900px) {
+    grid-template-columns: 1fr;
+  }
 `;
 
-export const PaymentStatusBadge = styled.span<{ $status: string }>`
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-
-  width: fit-content;
-  padding: 5px 10px;
-
-  border-radius: var(--radius-sm);
-
-  background: ${({ $status }) => {
-    switch ($status) {
-      case "paid":
-        return "var(--color-success-soft)";
-      case "partial":
-        return "var(--color-warning-soft)";
-      case "cancelled":
-        return "var(--color-danger-soft)";
-      default:
-        return "var(--color-warning-soft)";
-    }
-  }};
-
-  color: ${({ $status }) => {
-    switch ($status) {
-      case "paid":
-        return "var(--color-success)";
-      case "partial":
-        return "var(--color-warning)";
-      case "cancelled":
-        return "var(--color-danger)";
-      default:
-        return "var(--color-warning)";
-    }
-  }};
-
-  font-size: 0.72rem;
-  font-weight: 800;
-`;
-
-               
-
-export const DetailSection = styled.section`
+export const ProductsPanel = styled.section`
   display: flex;
   flex-direction: column;
-  gap: 10px;
-
   min-width: 0;
-  padding: 0 11px 12px;
-
-  background: var(--color-surface);
+  min-height: 350px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
+  border-radius: 16px;
+  background: var(--color-surface);
+  overflow: hidden;
 
-  @media (max-width: 600px) {
-    gap: 9px;
-    padding: 0 9px 10px;
+  .items-footnote {
+    padding: 10px 16px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-text-secondary);
+    font-size: 0.74rem;
   }
 `;
 
-export const SectionHeader = styled.div<{ $secondary?: boolean }>`
+export const PanelTabs = styled.div`
   display: flex;
-  align-items: center;
-  gap: 10px;
-
-  margin: 0 -11px;
-  padding: 12px 14px;
-
-  background: ${({ $secondary }) =>
-    $secondary
-      ? "var(--color-surface-muted)"
-      : "var(--color-primary-soft)"};
-
+  align-items: stretch;
+  gap: 5px;
+  padding: 0 14px;
   border-bottom: 1px solid var(--color-border);
-  border-radius: ${({ $secondary }) =>
-    $secondary ? "0" : "var(--radius-md) var(--radius-md) 0 0"};
+  background: var(--color-surface);
+  @media (max-width: 480px) {
+    padding: 0 8px;
+  }
+`;
 
-  color: var(--color-primary);
-
+export const PanelTab = styled.button<{ $active: boolean }>`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 13px;
+  border: 0;
+  background: transparent;
+  color: ${({ $active }) =>
+    $active ? "var(--color-primary)" : "var(--color-text-secondary)"};
+  font: inherit;
+  font-size: 0.88rem;
+  font-weight: ${({ $active }) => ($active ? 800 : 650)};
+  cursor: pointer;
+  white-space: nowrap;
   svg {
-    flex-shrink: 0;
-    color: var(--color-primary);
     font-size: 1.1rem;
   }
-
-  h3 {
-    margin: 0;
-    color: var(--color-primary);
-    font-size: 0.98rem;
-    font-weight: 800;
+  span {
+    display: grid;
+    place-items: center;
+    min-width: 21px;
+    height: 21px;
+    padding: 0 5px;
+    border-radius: 20px;
+    background: var(--color-surface-muted);
+    color: var(--color-text-secondary);
+    font-size: 0.7rem;
   }
-
-  @media (max-width: 600px) {
-    margin: 0 -9px;
-    padding: 11px;
-
-    h3 {
-      font-size: 0.9rem;
-    }
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+  &::after {
+    content: "";
+    position: absolute;
+    right: 8px;
+    bottom: -1px;
+    left: 8px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: ${({ $active }) =>
+      $active ? "var(--color-primary)" : "transparent"};
   }
 `;
 
-                        
+export const PanelContent = styled.div`
+  flex: 1;
+  min-width: 0;
+  padding: 14px;
+  .extras-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+`;
 
 export const OrderItemList = styled.div`
   display: flex;
   flex-direction: column;
-  gap: 9px;
-
+  gap: 10px;
   width: 100%;
   min-width: 0;
 `;
@@ -345,59 +195,46 @@ export const OrderItemList = styled.div`
 export const OrderItemCard = styled.article`
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-
+  gap: 13px;
   min-width: 0;
-  padding: 11px;
-
-  background: var(--color-surface);
+  padding: 13px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  box-shadow: 0 2px 8px color-mix(in srgb, var(--color-text) 4%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
-
+  border-radius: 13px;
+  background: var(--color-surface);
   transition:
-    background var(--transition-normal),
-    border-color var(--transition-normal),
-    box-shadow var(--transition-normal);
-
+    border-color 0.18s ease,
+    background 0.18s ease;
   &:hover {
     border-color: var(--color-border-strong);
     background: var(--color-surface-hover);
-    box-shadow: 0 6px 20px color-mix(in srgb, var(--color-text) 7%, color-mix(in srgb, var(--color-surface) 0%, var(--color-surface) 0%));
   }
-
-  @media (max-width: 600px) {
+  @media (max-width: 520px) {
     gap: 9px;
-    padding: 9px;
+    padding: 10px;
   }
 `;
 
 export const OrderItemImage = styled.div`
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 72px;
-  height: 72px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 76px;
+  width: 76px;
+  height: 76px;
   overflow: hidden;
-
-  background: var(--color-surface-muted);
+  border-radius: 11px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-
+  background: var(--color-surface-muted);
   color: var(--color-accent);
   font-size: 1.8rem;
-
   img {
     width: 100%;
     height: 100%;
     object-fit: cover;
   }
-
-  @media (max-width: 600px) {
-    width: 55px;
-    height: 55px;
+  @media (max-width: 520px) {
+    flex-basis: 58px;
+    width: 58px;
+    height: 58px;
     font-size: 1.4rem;
   }
 `;
@@ -407,257 +244,368 @@ export const OrderItemContent = styled.div`
   flex: 1;
   flex-direction: column;
   gap: 8px;
-
   min-width: 0;
 `;
 
 export const OrderItemHeading = styled.div`
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 9px;
-
+  gap: 12px;
   min-width: 0;
-
-  strong,
-  span {
-    color: var(--color-text);
-    font-size: 0.88rem;
-    font-weight: 800;
+  > div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
   }
-
   strong {
+    color: var(--color-text);
+    font-size: 0.91rem;
+    font-weight: 800;
     overflow-wrap: anywhere;
   }
-
   span {
+    color: var(--color-text-secondary);
+    font-size: 0.76rem;
+  }
+  b {
     flex-shrink: 0;
+    color: var(--color-text);
+    font-size: 0.9rem;
     font-weight: 850;
     white-space: nowrap;
   }
-
-  @media (max-width: 600px) {
+  @media (max-width: 520px) {
+    align-items: flex-start;
     strong,
-    span {
-      font-size: 0.78rem;
+    b {
+      font-size: 0.8rem;
     }
   }
 `;
-
-               
 
 export const ItemMetadata = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 7px 12px;
-
+  gap: 7px 13px;
   color: var(--color-text-secondary);
   font-size: 0.76rem;
-
   > span {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-
     min-width: 0;
     overflow-wrap: anywhere;
-
-    svg {
-      flex-shrink: 0;
-      color: var(--color-accent);
-      font-size: 0.85rem;
-    }
   }
-
-  > strong {
-    color: var(--color-text);
-    font-size: 0.77rem;
-  }
-
-  @media (max-width: 600px) {
-    font-size: 0.69rem;
-
-    > span {
-      font-size: 0.69rem;
-    }
+  svg {
+    flex-shrink: 0;
+    color: var(--color-accent);
+    font-size: 0.9rem;
   }
 `;
-
-                  
 
 export const ItemChips = styled.div`
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
   gap: 5px;
 `;
 
 export const ItemChip = styled.span<{ $removed?: boolean }>`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-
   max-width: 100%;
-  padding: 5px 9px;
-
+  padding: 4px 8px;
   border-radius: 20px;
-
   background: ${({ $removed }) =>
-    $removed
-      ? "var(--color-danger-soft)"
-      : "var(--color-surface-muted)"};
-
+    $removed ? "var(--color-danger-soft)" : "var(--color-surface-muted)"};
   color: ${({ $removed }) =>
-    $removed
-      ? "var(--color-danger)"
-      : "var(--color-text-secondary)"};
-
-  font-size: 0.69rem;
-  font-weight: 750;
+    $removed ? "var(--color-danger)" : "var(--color-text-secondary)"};
+  font-size: 0.68rem;
+  font-weight: 700;
   overflow-wrap: anywhere;
+`;
 
-  @media (max-width: 600px) {
-    padding: 4px 7px;
-    font-size: 0.65rem;
+export const EmptyOrderDetail = styled.div`
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  padding: 18px;
+  border: 1px dashed var(--color-border-strong);
+  border-radius: 12px;
+  background: var(--color-surface-hover);
+  color: var(--color-text-secondary);
+  font-size: 0.84rem;
+  text-align: center;
+`;
+
+export const SummaryPanel = styled.aside`
+  min-width: 0;
+  padding: 17px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-surface-hover);
+  .payment-heading {
+    margin-top: 19px;
+    padding-top: 17px;
+    border-top: 1px solid var(--color-border);
   }
 `;
 
-           
-
-export const DetailList = styled.div`
+export const SummaryHeader = styled.div`
   display: flex;
-  flex-direction: column;
-
-  min-width: 0;
-  padding: 2px 9px;
-
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
+  align-items: center;
+  gap: 9px;
+  color: var(--color-primary);
+  svg {
+    font-size: 1.25rem;
+  }
+  h3 {
+    margin: 0;
+    color: var(--color-text);
+    font-size: 0.98rem;
+    font-weight: 850;
+  }
 `;
 
-export const DetailRow = styled.div`
+export const SummaryBlock = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 12px;
+  &.payment-details {
+    margin-top: 8px;
+  }
+  .no-payment {
+    margin: 8px 0;
+    color: var(--color-text-secondary);
+    font-size: 0.8rem;
+  }
+  .created-date {
+    margin-top: 5px;
+    padding-top: 12px;
+    border-top: 1px solid var(--color-border);
+  }
+`;
+
+export const SummaryRow = styled.div`
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-
+  gap: 12px;
   min-width: 0;
-  padding: 11px 4px;
-
-  border-bottom: 1px solid var(--color-border);
-
-  &:last-child {
-    border-bottom: none;
-  }
-
+  padding: 8px 0;
   > span {
-    min-width: 0;
     color: var(--color-text-secondary);
-    font-size: 0.81rem;
-    overflow-wrap: anywhere;
-  }
-
-  > strong {
-    min-width: 0;
-    color: var(--color-text);
     font-size: 0.83rem;
+  }
+  > strong {
+    color: var(--color-text);
+    font-size: 0.86rem;
     font-weight: 800;
     text-align: right;
     overflow-wrap: anywhere;
   }
-
-  .payment-method {
+  > strong.discount {
+    color: var(--color-danger);
+  }
+  .payment-status {
     display: inline-flex;
     align-items: center;
-    gap: 9px;
+    gap: 5px;
+    color: var(--color-success);
   }
-
-  @media (max-width: 600px) {
-    padding: 10px 3px;
-
-    > span,
-    > strong {
-      font-size: 0.75rem;
-    }
+  .payment-status.pending,
+  .payment-status.partially_paid {
+    color: var(--color-warning);
+  }
+  .payment-status.cancelled {
+    color: var(--color-danger);
+  }
+  .payment-status svg {
+    font-size: 0.95rem;
+  }
+  &.created-date > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+  }
+  &.created-date svg {
+    font-size: 1rem;
   }
 `;
 
-export const PaymentIcon = styled.span<{ $type: string }>`
+export const SummaryTotal = styled.div`
   display: flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-
-  width: 30px;
-  height: 30px;
-
-  border-radius: var(--radius-sm);
-  color: var(--color-primary);
-  font-size: 0.9rem;
-
-  background: ${({ $type }) => {
-    switch ($type) {
-      case "cash":
-        return "var(--color-success-soft)";
-      case "transfer":
-        return "var(--color-primary-soft)";
-      case "qr":
-        return "var(--color-primary-soft)";
-      case "mercado_pago":
-        return "var(--color-primary-soft)";
-      case "discount":
-        return "var(--color-primary-soft)";
-      default:
-        return "var(--color-primary-soft)";
-    }
-  }};
-`;
-
-                                
-
-export const DiscountBadge = styled.strong`
-  padding: 5px 10px;
-
-  border-radius: var(--radius-sm);
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 13px 14px;
+  border-radius: 12px;
   background: var(--color-primary-soft);
   color: var(--color-primary);
+  span {
+    font-size: 0.95rem;
+    font-weight: 850;
+  }
+  strong {
+    font-size: 1.18rem;
+    font-weight: 900;
+    text-align: right;
+  }
+`;
 
-  font-size: 0.8rem;
-  font-weight: 800;
+export const PaymentRow = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--color-border);
+  > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text-secondary);
+    font-size: 0.82rem;
+  }
+  > strong {
+    color: var(--color-text);
+    font-size: 0.84rem;
+    font-weight: 800;
+  }
+`;
+
+export const PaymentIcon = styled.span`
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.95rem;
 `;
 
 export const ObservationContent = styled.p`
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
   margin: 0;
-  padding: 13px;
-
-  background: var(--color-surface-hover);
+  padding: 12px;
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-sm);
-
+  border-radius: 11px;
+  background: var(--color-surface);
   color: var(--color-text-secondary);
-  font-size: 0.84rem;
+  font-size: 0.83rem;
   line-height: 1.55;
   overflow-wrap: anywhere;
+  svg {
+    flex-shrink: 0;
+    margin-top: 2px;
+    color: var(--color-primary);
+  }
 `;
 
-                  
+export const DiscountBadge = styled.strong`
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+  font-size: 0.76rem;
+  font-weight: 800;
+`;
 
-export const EmptyOrderDetail = styled.div`
-  display: flex;
+export const SectionEyebrow = styled.span`
+  display: block;
+  margin: 5px 0 2px;
+  color: var(--color-text-light);
+  font-size: 0.67rem;
+  font-weight: 850;
+  letter-spacing: 0.07em;
+`;
+
+export const OrderHeaderStatus = styled.span<{ $status: string }>`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex: 0 0 auto;
+  padding: 9px 15px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 20%, transparent);
+  border-radius: 999px;
+  background: ${({ $status }) =>
+    $status === "paid"
+      ? "#DCEEDB"
+      : $status === "cancelled"
+        ? "#F6E1DE"
+        : "#F5EBCF"};
+  color: ${({ $status }) =>
+    $status === "paid"
+      ? "#185B32"
+      : $status === "cancelled"
+        ? "#963E35"
+        : "#785B16"};
+  font-size: 0.82rem;
+  font-weight: 850;
+  white-space: nowrap;
+  svg {
+    font-size: 1rem;
+  }
+`;
+
+export const OrderModalActionButton = styled.button<{
+  $variant?: "primary" | "danger" | "secondary";
+}>`
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-
-  min-height: 90px;
-  padding: 17px;
-
-  background: var(--color-surface-hover);
-  border: 1px dashed var(--color-border-strong);
-  border-radius: var(--radius-sm);
-
-  color: var(--color-text);
-  font-size: 0.83rem;
-  text-align: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 17px;
+  border: 1px solid
+    ${({ $variant }) =>
+      $variant === "primary"
+        ? "var(--color-primary)"
+        : $variant === "danger"
+          ? "var(--color-danger)"
+          : "var(--color-border-strong)"};
+  border-radius: 11px;
+  background: ${({ $variant }) =>
+    $variant === "primary" ? "var(--color-primary)" : "transparent"};
+  color: ${({ $variant }) =>
+    $variant === "primary"
+      ? "var(--color-white)"
+      : $variant === "danger"
+        ? "var(--color-danger)"
+        : "var(--color-text)"};
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.18s ease;
+  &:hover:not(:disabled) {
+    background: ${({ $variant }) =>
+      $variant === "primary"
+        ? "var(--color-primary-hover)"
+        : $variant === "danger"
+          ? "var(--color-danger-soft)"
+          : "var(--color-surface-hover)"};
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  @media (max-width: 600px) {
+    min-width: 0;
+    padding: 0 10px;
+    font-size: 0.75rem;
+  }
 `;
- 

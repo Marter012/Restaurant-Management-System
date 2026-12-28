@@ -7,7 +7,10 @@ import PageHeader from "../../components/PageHeaders/PageHeaders.tsx";
 import { ContainerPage } from "../PageStyles.ts";
 
 import type { RootState, AppDispatch } from "../../store/store.ts";
-import { selectDay, selectShift } from "../../store/slices/daySelectedSlice.ts";
+import {
+  selectDay,
+  selectShift,
+} from "../../store/slices/daySelectedSlice.ts";
 import { getDateOnly, formatDate } from "../../components/Utils/Formats.tsx";
 
 import {
@@ -29,12 +32,12 @@ import {
 import {
   WarningIcon,
   CalendarBlankIcon,
-  ClockIcon,
+  ClockIcon
 } from "@phosphor-icons/react";
 
 import {
   CashRegisterIcon as CashRegisterIcon,
-  LockIcon,
+  LockIcon
 } from "@phosphor-icons/react";
 import ModalForm from "../../components/ModalForm/ModalForm.tsx";
 
@@ -48,13 +51,17 @@ const CashRegister = () => {
 
   const [activeTab, setActiveTab] = useState<ActiveTab>("today");
 
+                                           
   const [pendingCashRegister, setPendingCashRegister] =
     useState<CashRegisterItem | null>(null);
 
+                                                          
   const [showBlockedModal, setShowBlockedModal] = useState(false);
 
+                                       
   const [showBlockedNotice, setShowBlockedNotice] = useState(false);
 
+                                                                          
   const hasShownBlockedModal = useRef(false);
 
   const handleBlockedByOpenCash = useCallback(
@@ -70,17 +77,20 @@ const CashRegister = () => {
         return;
       }
 
+                                                                         
       setShowBlockedModal(false);
       setShowBlockedNotice(true);
     },
     [],
   );
 
+                                                           
   const handleCloseBlockedModal = () => {
     setShowBlockedModal(false);
     setShowBlockedNotice(true);
   };
 
+                                                        
   const handleGoToOpenCash = () => {
     if (!pendingCashRegister) return;
 
@@ -107,6 +117,7 @@ const CashRegister = () => {
     <ContainerPage>
       <PageHeader title="Caja" description="Control y gestión de cajas" />
 
+      
       {activeTab === "today" && showBlockedNotice && (
         <CashRegisterNotice role="status" aria-live="polite">
           <CashRegisterNoticeIcon>
@@ -150,6 +161,7 @@ const CashRegister = () => {
         </CashRegisterNotice>
       )}
 
+      
       {activeTab === "today" ? (
         <CashDay
           setActiveTab={setActiveTab}
@@ -159,6 +171,7 @@ const CashRegister = () => {
         <HistoryCash />
       )}
 
+      
       {showBlockedModal && pendingCashRegister && (
         <ModalForm
           isOpen={showBlockedModal}

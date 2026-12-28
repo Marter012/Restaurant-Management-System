@@ -1,471 +1,373 @@
 import styled from "styled-components";
 
-                                                            
-                     
-                                                            
-
 export const ProductOptionsContainer = styled.div`
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 22px;
-
-  width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 4px 0 12px;
-
+  gap: 16px;
   color: var(--color-text);
-
-  @media (max-width: 600px) {
-    gap: 16px;
-  }
-`;
-
-                                                            
-                   
-                                                    
-                                                 
-                                          
-                                                            
-
-export const ProductMain = styled.section`
-  display: grid;
-  grid-template-columns: minmax(260px, 0.9fr) minmax(0, 1.1fr);
-  align-items: stretch;
-  gap: 24px;
-
-  width: 100%;
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
-    grid-template-areas:
-      "image title"
-      "image badges"
-      "image description"
-      "metrics metrics";
-    align-items: center;
-    gap: 12px 16px;
-  }
-
-  @media (max-width: 480px) {
-    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
-    gap: 10px;
-  }
-`;
-
-                                                            
-         
-                                                            
-
-export const ProductImageWrapper = styled.div`
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  height: 300px;
-  overflow: hidden;
   box-sizing: border-box;
 
-  border: 1px solid var(--color-border);
-  border-radius: 19px;
-  background: var(--color-background);
-
-  @media (max-width: 900px) {
-    grid-area: image;
-    height: clamp(150px, 24vw, 220px);
-    max-width: 100%;
-  }
-
-  @media (max-width: 480px) {
-    height: clamp(118px, 34vw, 160px);
-    border-radius: 14px;
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
   }
 `;
 
-export const ProductImage = styled.img`
-  display: block;
+export const ProductHero = styled.section`
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-end;
+  width: 100%;
+  min-height: 215px;
+  max-height: 290px;
+  overflow: hidden;
+  border-radius: 15px;
+  background: var(--color-primary);
+
+  @container (max-width: 560px) {
+    min-height: 205px;
+    max-height: 230px;
+  }
+`;
+
+export const ProductHeroImage = styled.img`
+  position: absolute;
+  z-index: -2;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
-
-  transition: transform 250ms ease;
-
-  ${ProductImageWrapper}:hover & {
-    transform: scale(1.025);
-  }
+  object-position: center 48%;
 `;
 
-export const ProductImagePlaceholder = styled.div`
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  color: var(--color-accent);
-  font-size: 42px;
-`;
-
-export const ProductImageOverlay = styled.div`
+export const ProductHeroOverlay = styled.div`
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  z-index: -1;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-primary) 96%, transparent) 0%,
+    color-mix(in srgb, var(--color-primary) 83%, transparent) 34%,
+    color-mix(in srgb, var(--color-primary) 35%, transparent) 68%,
+    color-mix(in srgb, var(--color-primary) 8%, transparent) 100%
+  );
 
-  display: grid;
-  place-items: center;
-
-  width: 38px;
-  height: 38px;
-  border: 1px solid color-mix(in srgb, var(--color-text) 12%, rgb(from var(--color-surface) r g b / 0));
-  border-radius: 11px;
-
-  background: var(--color-primary);
-  color: var(--color-white);
-  font-size: 17px;
-  pointer-events: none;
-
-  @media (max-width: 480px) {
-    right: 7px;
-    bottom: 7px;
-    width: 31px;
-    height: 31px;
-    border-radius: 9px;
-    font-size: 14px;
+  @container (max-width: 560px) {
+    background: linear-gradient(
+      0deg,
+      color-mix(in srgb, var(--color-primary) 97%, transparent) 0%,
+      color-mix(in srgb, var(--color-primary) 78%, transparent) 62%,
+      color-mix(in srgb, var(--color-primary) 12%, transparent) 100%
+    );
   }
 `;
 
-                                                            
-                         
-                                                      
-                                                           
-                                                            
-
-export const ProductInformation = styled.div`
+export const ProductHeroContent = styled.div`
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  gap: 13px;
+  align-items: flex-start;
+  gap: 10px;
+  width: min(590px, 100%);
   min-width: 0;
+  padding: 26px;
+  color: var(--color-white);
 
-  @media (max-width: 900px) {
-    display: contents;
+  h2 {
+    max-width: 100%;
+    margin: 1px 0 0;
+    color: var(--color-white);
+    font-family: var(--font-family-heading);
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+    text-shadow: 0 2px 14px
+      color-mix(in srgb, var(--color-primary) 28%, transparent);
   }
-`;
 
-export const ProductTitle = styled.h2`
-  margin: 0;
-  min-width: 0;
-
-  color: var(--color-primary);
-  font-size: clamp(25px, 3vw, 36px);
-  font-weight: 850;
-  line-height: 1.15;
-  letter-spacing: -0.6px;
-  overflow-wrap: anywhere;
-
-  @media (max-width: 900px) {
-    grid-area: title;
-    align-self: end;
+  p {
+    max-width: 460px;
     margin: 0;
-    font-size: clamp(20px, 3vw, 29px);
-  }
-
-  @media (max-width: 480px) {
-    font-size: clamp(17px, 4.8vw, 22px);
-    line-height: 1.16;
+    color: color-mix(in srgb, var(--color-white) 88%, transparent);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.45;
+    text-wrap: pretty;
   }
 `;
 
-export const ProductBadges = styled.div`
+export const ProductCategoryLabel = styled.span`
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  padding: 6px 11px;
+  border: 1px solid color-mix(in srgb, var(--color-white) 24%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--color-white) 94%, transparent);
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+`;
+
+export const ProductStatusLine = styled.div`
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
-  min-width: 0;
-
-  @media (max-width: 900px) {
-    grid-area: badges;
-    align-self: start;
-    margin: 0;
-  }
-
-  @media (max-width: 480px) {
-    gap: 6px;
-  }
+  gap: 7px;
+  margin-top: 2px;
 `;
 
-interface BadgeProps {
-  variant: "category" | "active" | "inactive";
-}
-
-export const ProductBadge = styled.span<BadgeProps>`
+export const ProductStatus = styled.span<{ $tone: "success" | "danger" }>`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 6px;
-
-  min-width: 0;
-  max-width: 100%;
-  min-height: 33px;
-  box-sizing: border-box;
-  padding: 7px 11px;
-  border-radius: 30px;
-
-  font-size: 0.79rem;
+  min-height: 29px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: ${({ $tone }) =>
+    $tone === "success"
+      ? "var(--color-success-soft)"
+      : "var(--color-danger-soft)"};
+  color: ${({ $tone }) =>
+    $tone === "success" ? "var(--color-success)" : "var(--color-danger)"};
+  font-size: 12px;
   font-weight: 750;
   line-height: 1.2;
-
   svg {
     flex: 0 0 auto;
-    font-size: 13px;
-  }
-
-  span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  ${({ variant }) =>
-    variant === "category" &&
-    `
-      background: var(--color-primary-soft);
-      color: var(--color-primary);
-    `}
-
-  ${({ variant }) =>
-    variant === "active" &&
-    `
-      background: var(--color-success-soft);
-      color: var(--color-success);
-    `}
-
-  ${({ variant }) =>
-    variant === "inactive" &&
-    `
-      background: var(--color-danger-soft);
-      color: var(--color-danger);
-    `}
-
-  @media (max-width: 480px) {
-    min-height: 29px;
-    padding: 6px 8px;
-    gap: 5px;
-    font-size: 0.68rem;
+    font-size: 15px;
   }
 `;
 
-export const ProductDescriptionText = styled.p`
-  margin: 0;
-  color: var(--color-text-secondary);
-  font-size: 0.9rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-
-  @media (max-width: 900px) {
-    grid-area: description;
-    margin: 0;
-  }
-`;
-
-                                                            
-           
-                                                            
-
-export const ProductMetrics = styled.div`
+export const ProductMetrics = styled.section`
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 13px;
   width: 100%;
-  min-width: 0;
-  margin-top: auto;
 
-  @media (max-width: 900px) {
-    grid-area: metrics;
-    margin-top: 0;
+  @container (max-width: 760px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  @media (max-width: 480px) {
+  @container (max-width: 520px) {
     grid-template-columns: minmax(0, 1fr);
-    gap: 8px;
   }
 `;
 
 export const ProductMetric = styled.div`
+  position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
-  gap: 11px;
-
-  min-width: 0;
-  min-height: 78px;
-  box-sizing: border-box;
-  padding: 12px;
-
-  border: 1px solid var(--color-border);
-  border-radius: 14px;
-  background: var(--color-surface);
-
-  @media (max-width: 600px) {
-    min-height: 65px;
-    padding: 10px;
-  }
-`;
-
-export const MetricIcon = styled.div`
-  display: grid;
-  place-items: center;
-  flex: 0 0 38px;
-
-  width: 38px;
-  height: 38px;
-  border-radius: 11px;
-
-  background: var(--color-primary-soft);
-  color: var(--color-accent);
-  font-size: 18px;
-
-  @media (max-width: 480px) {
-    flex-basis: 34px;
-    width: 34px;
-    height: 34px;
-    font-size: 16px;
-  }
-`;
-
-export const MetricInformation = styled.div`
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  flex: 1 1 auto;
-  min-width: 0;
-`;
-
-export const MetricLabel = styled.span`
-  color: var(--color-text-secondary);
-  font-size: 0.74rem;
-  font-weight: 600;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-`;
-
-interface MetricValueProps {
-  $danger?: boolean;
-  $success?: boolean;
-}
-
-export const MetricValue = styled.span<MetricValueProps>`
-  min-width: 0;
-  color: var(--color-primary);
-  font-size: 1rem;
-  font-weight: 850;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-  word-break: normal;
-
-  ${({ $danger }) => $danger && "color: var(--color-danger);"}
-  ${({ $success }) => $success && "color: var(--color-success);"}
-
-  @media (max-width: 480px) {
-    font-size: 0.94rem;
-  }
-`;
-
-                                                            
-                                                     
-                                                            
-
-export const ProductDetailsGrid = styled.section`
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 14px;
-
-  width: 100%;
-  min-width: 0;
-
-  @media (max-width: 650px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 11px;
-  }
-`;
-
-export const ProductDetailCard = styled.div`
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
   gap: 12px;
-
   min-width: 0;
-  min-height: 116px;
-  box-sizing: border-box;
-  padding: 16px;
+  height: 68px;
+  padding: 10px 13px;
+  overflow: hidden;
+  border: 1.5px solid
+    color-mix(in srgb, var(--color-primary) 28%, var(--color-border));
+  border-radius: 17px;
+  background: linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--color-primary-soft) 88%, var(--color-white)) 0%,
+    var(--color-surface-muted) 72%,
+    color-mix(in srgb, var(--color-primary-soft) 72%, var(--color-white)) 100%
+  );
+  box-shadow: 0 5px 14px
+    color-mix(in srgb, var(--color-primary) 6%, transparent);
 
-  border: 1px solid var(--color-border);
-  border-radius: 16px;
-  background: var(--color-white);
-
-  @media (max-width: 600px) {
-    min-height: auto;
-    padding: 13px;
-    gap: 10px;
+  &::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    right: -18px;
+    bottom: -44px;
+    width: 150px;
+    height: 82px;
+    border-radius: 60% 0 0 0;
+    background: color-mix(in srgb, var(--color-success) 13%, transparent);
+    transform: rotate(-12deg);
+    pointer-events: none;
   }
-`;
 
-export const ProductDetailHeader = styled.div`
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  color: var(--color-accent);
+  &:nth-child(2) {
+    border-color: color-mix(
+      in srgb,
+      var(--color-accent) 72%,
+      var(--color-border)
+    );
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-accent) 13%, var(--color-white)) 0%,
+      color-mix(in srgb, var(--color-accent) 9%, var(--color-surface)) 72%,
+      color-mix(in srgb, var(--color-accent) 18%, var(--color-white)) 100%
+    );
 
-  svg {
-    flex: 0 0 auto;
-    font-size: 20px;
+    &::after {
+      background: color-mix(in srgb, var(--color-accent) 20%, transparent);
+    }
+    .metric-icon {
+      background: color-mix(
+        in srgb,
+        var(--color-accent) 24%,
+        var(--color-white)
+      );
+      color: var(--color-text);
+    }
   }
 
-  h3 {
+  &:nth-child(3) {
+    border-color: color-mix(
+      in srgb,
+      var(--color-success) 38%,
+      var(--color-border)
+    );
+    background: linear-gradient(
+      135deg,
+      color-mix(in srgb, var(--color-success-soft) 84%, var(--color-white)) 0%,
+      var(--color-surface-muted) 74%,
+      color-mix(in srgb, var(--color-success-soft) 92%, var(--color-white)) 100%
+    );
+    &::after {
+      background: color-mix(in srgb, var(--color-success) 15%, transparent);
+    }
+  }
+
+  .metric-icon {
+    display: grid;
+    place-items: center;
+    flex: 0 0 40px;
+    width: 40px;
+    height: 40px;
+    border-radius: 15px;
+    background: var(--color-primary);
+    color: var(--color-white);
+    font-size: 22px;
+    box-shadow: 0 4px 10px
+      color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+  .metric-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
     min-width: 0;
-    margin: 0;
+  }
+
+  .metric-copy > span,
+  span {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0;
+    line-height: 1.2;
+  }
+
+  .metric-copy > strong,
+  strong {
     color: var(--color-primary);
-    font-size: 0.98rem;
-    font-weight: 800;
-    line-height: 1.3;
+    font-family: var(--font-family-heading);
+    font-size: 18px;
+    font-weight: 750;
+    line-height: 1.12;
+    letter-spacing: -0.35px;
     overflow-wrap: anywhere;
   }
 
-  @media (max-width: 480px) {
-    gap: 8px;
+  &:nth-child(2) strong {
+    color: color-mix(in srgb, var(--color-text) 88%, var(--color-accent));
+  }
+  &:nth-child(3) strong {
+    color: var(--color-primary);
+    font-size: 14px;
+    font-weight: 750;
+    line-height: 1.15;
+    letter-spacing: 0;
+  }
 
-    svg {
+  &:nth-child(3) .metric-copy > span {
+    font-size: 10px;
+    line-height: 1.2;
+  }
+
+  @container (max-width: 520px) {
+    min-height: 78px;
+    padding: 12px 14px;
+    border-radius: 13px;
+    .metric-icon {
+      flex-basis: 42px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+    }
+    strong {
       font-size: 18px;
     }
-
-    h3 {
-      font-size: 0.9rem;
-    }
   }
+
 `;
 
-export const ProductDetailContent = styled.div`
+export const ProductFacts = styled.section`
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+`;
+
+export const ProductFact = styled.article`
   display: flex;
   align-items: flex-start;
-
+  gap: 12px;
   min-width: 0;
-  min-height: 42px;
-  box-sizing: border-box;
-  padding: 11px;
+  padding: 17px 2px;
+  border-bottom: 1px solid var(--color-border);
 
-  border-radius: 11px;
-  background: var(--color-surface);
-  color: var(--color-text);
+  .fact-mark {
+    display: grid;
+    place-items: center;
+    flex: 0 0 43px;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+    font-size: 22px;
+  }
 
-  font-size: 0.85rem;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
+  .fact-copy {
+    min-width: 0;
+    padding-left: 12px;
+    border-left: 2px solid var(--color-accent);
+  }
 
-  @media (max-width: 480px) {
-    min-height: 36px;
-    padding: 9px;
-    font-size: 0.8rem;
+  h3 {
+    margin: 0 0 5px;
+    color: var(--color-primary);
+    font-family: var(--font-family-heading);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  p {
+    margin: 0;
+    color: var(--color-text-secondary);
+    font-size: 14px;
+    font-weight: 450;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
   }
 `;
 
@@ -473,8 +375,7 @@ export const ProductChipList = styled.div`
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 7px;
-
+  gap: 6px;
   width: 100%;
   min-width: 0;
 `;
@@ -482,57 +383,182 @@ export const ProductChipList = styled.div`
 export const ProductChip = styled.span`
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-
   max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-  padding: 7px 10px;
-
-  border: 1px solid var(--color-border);
-  border-radius: 30px;
-  background: var(--color-primary-soft);
+  padding: 5px 9px;
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 14%, var(--color-border));
+  border-radius: 7px;
+  background: var(--color-surface-muted);
   color: var(--color-primary);
-
-  font-size: 0.77rem;
-  font-weight: 700;
+  font-size: 12px;
+  font-weight: 650;
   line-height: 1.35;
   overflow-wrap: anywhere;
-
-  @media (max-width: 480px) {
-    padding: 6px 9px;
-    font-size: 0.73rem;
-  }
 `;
 
-export const ProductDescriptionCard = styled(ProductDetailCard)`
-  grid-column: 1 / -1;
-
-  @media (max-width: 650px) {
-    grid-column: auto;
-  }
-`;
-
-                                                            
-                                  
-                                                           
-                          
-                                                            
-
-export const ProductActions = styled.footer`
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-
+export const ProductDetailFooter = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
   width: 100%;
-  min-width: 0;
-  margin-top: 4px;
-  padding-top: 18px;
-  border-top: 1px solid var(--color-border);
 
-  @media (max-width: 750px) {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 9px;
+  @media (max-width: 760px) {
+    justify-content: stretch;
+  }
+`;
+
+interface ProductDetailActionProps {
+  $variant?: "primary" | "outline" | "danger";
+}
+
+export const ProductDetailAction = styled.button<ProductDetailActionProps>`
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 48px;
+  min-width: 0;
+  padding: 0 17px;
+  border: 1px solid
+    ${({ $variant }) =>
+      $variant === "primary"
+        ? "var(--color-primary)"
+        : $variant === "danger"
+          ? "var(--color-danger)"
+          : "color-mix(in srgb, var(--color-primary) 65%, var(--color-border))"};
+  border-radius: 12px;
+  background: ${({ $variant }) =>
+    $variant === "primary"
+      ? "var(--color-primary)"
+      : $variant === "danger"
+        ? "var(--color-danger)"
+        : "var(--color-surface)"};
+  color: ${({ $variant }) =>
+    $variant === "primary" || $variant === "danger"
+      ? "var(--color-white)"
+      : "var(--color-primary)"};
+  font: inherit;
+  font-size: 0.84rem;
+  font-weight: 750;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+
+  svg {
+    flex: 0 0 auto;
+    font-size: 19px;
+  }
+  &:hover:not(:disabled) {
+    background: ${({ $variant }) =>
+      $variant === "primary"
+        ? "var(--color-primary-hover)"
+        : $variant === "danger"
+          ? "var(--color-danger)"
+          : "var(--color-primary-soft)"};
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px
+      color-mix(in srgb, var(--color-primary) 12%, transparent);
+  }
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 760px) {
+    flex: 1 1 calc(50% - 8px);
+    padding-inline: 10px;
+  }
+  @media (max-width: 420px) {
+    font-size: 0.75rem;
+  }
+`;
+
+export const ProductDetailMore = styled.div`
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+
+  .more-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    padding: 0 15px;
+    border: 1px solid var(--color-border-strong);
+    border-radius: 12px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.84rem;
+    font-weight: 750;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .more-trigger:hover {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-primary);
+  }
+  .more-menu {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 10px);
+    z-index: 50;
+    display: grid;
+    gap: 3px;
+    min-width: 218px;
+    padding: 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 13px;
+    background: var(--color-surface);
+    box-shadow: 0 16px 38px
+      color-mix(in srgb, var(--color-primary) 18%, transparent);
+
+    button {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 42px;
+      padding: 9px 11px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--color-text);
+      font: inherit;
+      font-size: 0.83rem;
+      font-weight: 650;
+      text-align: left;
+      cursor: pointer;
+    }
+    button:hover {
+      background: var(--color-primary-soft);
+      color: var(--color-primary);
+    }
+    button.danger {
+      color: var(--color-danger);
+    }
+    button.danger:hover {
+      background: var(--color-danger-soft);
+    }
+  }
+
+  @media (max-width: 760px) {
+    flex: 1 1 calc(50% - 8px);
+    .more-trigger {
+      width: 100%;
+    }
   }
 `;
 
@@ -622,8 +648,6 @@ export const DeleteProductName = styled.strong`
   overflow-wrap: anywhere;
 `;
 
-
-
 export const DeleteActions = styled.div`
   display: flex;
   align-items: center;
@@ -705,4 +729,254 @@ export const DeleteCancelButton = styled.button`
     padding: 9px 10px;
     font-size: 0.8rem;
   }
+`;
+
+/*
+ * Estilos de edición: reutilizan la misma escala y estructura visual que Options.
+ * Los únicos estilos exclusivos son los controles editables (foto, campos e inputs).
+ */
+export const ProductEditorContainer = ProductOptionsContainer;
+
+export const ProductEditorHero = styled.section`
+  display: grid;
+  grid-template-columns: minmax(170px, 0.72fr) minmax(0, 1.55fr);
+  align-items: stretch;
+  gap: 19px;
+  width: 100%;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 15px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  box-sizing: border-box;
+
+  @container (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+`;
+
+export const ProductEditorPhoto = styled.div`
+  position: relative;
+  min-width: 0;
+  min-height: 178px;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--color-white) 24%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--color-white) 10%, var(--color-primary));
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    min-height: inherit;
+    object-fit: cover;
+  }
+  > span {
+    display: grid;
+    place-items: center;
+    min-height: inherit;
+    color: color-mix(in srgb, var(--color-white) 78%, transparent);
+    font-weight: 700;
+  }
+  label {
+    position: absolute;
+    right: 9px;
+    bottom: 9px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-white);
+    color: var(--color-primary);
+    font-size: 0.78rem;
+    font-weight: 750;
+    cursor: pointer;
+  }
+  input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+  }
+`;
+
+export const ProductEditorFields = styled.div`
+  display: grid;
+  align-content: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  min-width: 0;
+
+  @container (max-width: 560px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+`;
+
+export const ProductEditorField = styled.label`
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--color-white);
+  font-size: 12px;
+  font-weight: 750;
+
+  &.wide {
+    grid-column: 1 / -1;
+  }
+
+  input,
+  textarea,
+  select {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px solid color-mix(in srgb, var(--color-white) 40%, transparent);
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--color-white) 96%, transparent);
+    color: var(--color-text);
+    font: 500 0.88rem var(--font-family-base);
+    outline: none;
+    transition:
+      border-color 0.16s ease,
+      box-shadow 0.16s ease;
+  }
+  textarea {
+    min-height: 68px;
+    resize: vertical;
+  }
+  input:focus,
+  textarea:focus,
+  select:focus {
+    border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px
+      color-mix(in srgb, var(--color-accent) 22%, transparent);
+  }
+  small {
+    color: color-mix(in srgb, var(--color-white) 78%, transparent);
+    font-size: 0.7rem;
+    font-weight: 500;
+  }
+`;
+
+/* Hereda la tipografía y el ritmo de ProductMetric/.metric-copy. */
+export const ProductEditorMetricValue = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  width: 100%;
+
+  label {
+    color: var(--color-text-secondary);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: 0;
+  }
+
+  input {
+    width: 100%;
+    min-width: 0;
+    min-height: 35px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    outline: 0;
+    background: transparent;
+    color: var(--color-primary);
+    font: 750 18px / 1.12 var(--font-family-heading);
+    letter-spacing: -0.35px;
+  }
+
+  input:focus {
+    border-bottom-color: var(--color-accent);
+  }
+
+  strong {
+    color: var(--color-primary);
+    font: 750 18px / 1.12 var(--font-family-heading);
+    letter-spacing: -0.35px;
+  }
+
+  small {
+    color: var(--color-text-secondary);
+    font-size: 10px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+`;
+/* Misma jerarquía que ProductFact/.fact-copy, con controles editables. */
+export const ProductEditorFactBody = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+
+  > label {
+    margin: 0 0 2px;
+    color: var(--color-primary);
+    font-family: var(--font-family-heading);
+    font-size: 16px;
+    font-weight: 800;
+    line-height: 1.25;
+  }
+  input {
+    width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 11px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: 500 0.86rem var(--font-family-base);
+  }
+  input:focus {
+    outline: 2px solid color-mix(in srgb, var(--color-accent) 45%, transparent);
+    outline-offset: 1px;
+  }
+  small {
+    color: var(--color-text-secondary);
+    font-size: 0.72rem;
+    line-height: 1.4;
+  }
+`;
+
+export const ProductEditorGarnishToggle = styled.label`
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  border: 1px solid
+    color-mix(in srgb, var(--color-primary) 13%, var(--color-border));
+  border-radius: 11px;
+  background: linear-gradient(
+    120deg,
+    var(--color-primary-soft),
+    var(--color-surface-muted)
+  );
+  color: var(--color-primary);
+  cursor: pointer;
+
+  input {
+    flex: 0 0 auto;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--color-primary);
+  }
+  small {
+    color: var(--color-text-secondary);
+    font-size: 0.7rem;
+    line-height: 1.35;
+  }
+
 `;
