@@ -35,7 +35,6 @@ interface ModalProductOptionsProps {
 
 type ProductExtended = Product & {
   ingredients?: string[] | string | null;
-  garnish_options?: string[] | string | null;
 };
 
 const parseOptions = (
@@ -66,7 +65,6 @@ const parseOptions = (
 const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
   const details = product as ProductExtended;
   const ingredients = parseOptions(details.ingredients);
-  const garnishes = parseOptions(details.garnish_options);
   const hasStock = product.quantity > 0;
   const price = Number(product.price || 0).toLocaleString("es-AR");
 
@@ -130,12 +128,8 @@ const ModalProductOptions = ({ product }: ModalProductOptionsProps) => {
           </div>
           <div className="metric-copy">
             <span>Guarniciones</span>
-            <strong>{details.has_garnish ? "Sin costo" : "No incluye"}</strong>
-            <span>
-              {garnishes.length
-                ? `${garnishes.length} opciones asociadas`
-                : "Selección desde el catálogo"}
-            </span>
+            <strong>{details.has_garnish ? "Permite seleccionar" : "No incluye"}</strong>
+            <span>Las opciones se administran desde el catálogo global.</span>
           </div>
         </ProductMetric>
       </ProductMetrics>

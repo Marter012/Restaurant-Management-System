@@ -187,9 +187,8 @@ const ProductForm = ({
                 ? null
                 : Number(values.discount_percentage),
 
-            // Las opciones se administran en el catálogo global de Guarniciones.
-            // El producto solo declara si permite seleccionar una al crear la comanda.
-            garnish_options: [],
+            // El producto solo conserva el indicador de selección de guarnición.
+            // Las opciones se consultan desde el catálogo global de Guarniciones.
 
             ingredients: getIngredients(values.ingredients)
               .map((item) => item.trim())

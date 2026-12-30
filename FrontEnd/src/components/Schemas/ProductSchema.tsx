@@ -28,6 +28,5 @@ export const getProductInitialValues = (product?: ProductFormValues) => ({
   discount_percentage: product?.discount_percentage ?? null,
   category: product?.category ?? "",
   has_garnish: product?.has_garnish ?? false,
-  garnish_options: [],
   ingredients: product?.ingredients?.join(", ") ?? "",
 });

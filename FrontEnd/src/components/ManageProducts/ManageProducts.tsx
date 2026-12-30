@@ -214,7 +214,6 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
       const productData = product as Product & {
         description?: string;
         ingredients?: string[] | string;
-        garnish_options?: string[] | string;
       };
 
       const searchableFields = [
@@ -225,7 +224,6 @@ const ManageProducts = forwardRef<ManageProductsRef, ManageProductsProps>(
         productData.price?.toLocaleString("es-AR"),
         productData.quantity,
         productData.ingredients,
-        productData.garnish_options,
       ];
 
       const searchableText = normalizeSearch(

@@ -11,7 +11,6 @@ class ProductCreate(BaseModel):
     quantity: int
     status: bool = True
     has_garnish: bool = False
-    garnish_options: list[str] = Field(default_factory=list)
     ingredients: list[str] = Field(default_factory=list)
 
 class ProductUpdate(BaseModel):
@@ -24,7 +23,6 @@ class ProductUpdate(BaseModel):
     quantity: int | None = Field(default=None, ge=0)
     status: bool | None = None
     has_garnish: bool | None = None
-    garnish_options: list[str] | None = None
     ingredients: list[str] | None = None
 
 class ProductResponse(ProductCreate, MongoModel):

@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 import type { ProductsForOrderProps, Product } from "../../interfaces/Product";
 import type { Promotion } from "../../interfaces/Promotion";
@@ -21,6 +21,8 @@ import {
 import { useSelector } from "react-redux";
 import type { RootState } from "../../store/store.ts";
 import { getProductFallbackImage, getProductImage } from "../Utils/productImage.ts";
+import { getActiveGarnishesAPI } from "../../services/garnishService.ts";
+import type { Garnish } from "../../interfaces/Garnish.ts";
 
 type ProductsForOrderLocalProps = Omit<ProductsForOrderProps, "addPromotion"> & {
   addPromotion: (promotion: Promotion, selections: PromotionSelection[]) => void;
@@ -50,6 +52,17 @@ const ProductsForOrder = ({
     useState<Product | null>(null);
 
   const [garnishChoice, setGarnishChoice] = useState("");
+  const [activeGarnishes, setActiveGarnishes] = useState<Garnish[]>([]);
+  const [garnishesLoading, setGarnishesLoading] = useState(true);
+
+  useEffect(() => {
+    let mounted = true;
+    getActiveGarnishesAPI()
+      .then((rows) => { if (mounted) setActiveGarnishes(rows); })
+      .catch((error) => console.error("No se pudieron cargar las guarniciones activas", error))
+      .finally(() => { if (mounted) setGarnishesLoading(false); });
+    return () => { mounted = false; };
+  }, []);
 
   const promotions = useSelector(
     (state: RootState) => state.promotion.promotions,
@@ -76,7 +89,6 @@ const ProductsForOrder = ({
         product.price,
         product.quantity,
         ...(product.ingredients ?? []),
-        ...(product.garnish_options ?? []),
         JSON.stringify(product),
       ].join(" ");
       return (allowOutOfStock || product.quantity > 0) &&
@@ -199,10 +211,8 @@ const ProductsForOrder = ({
               );
               const lockedQuantity = lockedPromotionQuantities[product.id] ?? 0;
 
-              const hasGarnishChoices = Boolean(
-                product.has_garnish &&
-                  product.garnish_options?.length,
-              );
+              const requiresGarnish = Boolean(product.has_garnish);
+              const hasGarnishChoices = requiresGarnish && activeGarnishes.length > 0;
 
               const unavailableForProduct = (
                 product.ingredients ?? []
@@ -217,9 +227,7 @@ const ProductsForOrder = ({
               const openGarnishPicker = () => {
                 setSelectedGarnishProduct(product);
 
-                setGarnishChoice(
-                  product.garnish_options?.[0] ?? "",
-                );
+                setGarnishChoice(activeGarnishes[0]?.name ?? "");
               };
 
               return (
@@ -282,18 +290,16 @@ const ProductsForOrder = ({
                     </div>
                   </div>
 
-                  {hasGarnishChoices ? (
+                  {requiresGarnish ? (
                     <>
                       <button
                         type="button"
                         className="product-action"
-                        disabled={
-                          !allowOutOfStock &&
-                          totalQuantity >= product.quantity
-                        }
+                        disabled={garnishesLoading || !hasGarnishChoices || (!allowOutOfStock && totalQuantity >= product.quantity)}
+                        title={!garnishesLoading && !hasGarnishChoices ? "No hay guarniciones activas en el catálogo" : undefined}
                         onClick={openGarnishPicker}
                       >
-                        + Elegir guarnición
+                        {garnishesLoading ? "Cargando guarniciones..." : hasGarnishChoices ? "+ Elegir guarnición" : "Sin guarniciones disponibles"}
                       </button>
 
                       {productLines.map((line) => (
@@ -378,10 +384,7 @@ const ProductsForOrder = ({
                       <button
                         type="button"
                         aria-label="Aumentar cantidad"
-                        disabled={
-                          !allowOutOfStock &&
-                          totalQuantity >= product.quantity
-                        }
+                        disabled={!allowOutOfStock && totalQuantity >= product.quantity}
                         onClick={() =>
                           increaseQuantity(
                             product.id,
@@ -614,13 +617,11 @@ const ProductsForOrder = ({
                   setGarnishChoice(event.target.value)
                 }
               >
-                {selectedGarnishProduct.garnish_options?.map(
-                  (option) => (
-                    <option key={option} value={option}>
-                      {option}
-                    </option>
-                  ),
-                )}
+                {activeGarnishes.map((garnish) => (
+                  <option key={garnish.id} value={garnish.name}>
+                    {garnish.name}
+                  </option>
+                ))}
               </select>
             </div>
 

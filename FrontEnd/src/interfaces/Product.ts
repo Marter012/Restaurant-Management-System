@@ -17,7 +17,6 @@ export interface Product {
   category: string;
   status: boolean;
   has_garnish?: boolean;
-  garnish_options?: string[];
   ingredients?: string[];
 }
 
@@ -29,7 +28,6 @@ export interface ProductFormValues {
   discount_percentage?: number | null;
   category: string;
   has_garnish?: boolean;
-  garnish_options?: string[];
   ingredients?: string[];
 }
 

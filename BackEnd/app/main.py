@@ -34,24 +34,30 @@ async def lifespan(app: FastAPI):
     await create_indexes()
     await create_initial_admin()
     await initialize_app_settings()
-    # Migra una sola vez las opciones de guarnición heredadas por producto al catálogo global.
+    # Migra las opciones heredadas al catálogo global y elimina el campo obsoleto
+    # de cada producto. El indicador has_garnish se conserva para definir si
+    # el producto requiere seleccionar una opción al cargar una comanda.
     from app.database.connection import database
-    legacy_options = set()
     async for product in database['products'].find({'garnish_options': {'$exists': True}}):
         options = product.get('garnish_options') or []
         if isinstance(options, str):
             options = options.split(',')
+        normalized_options = set()
         for option in options if isinstance(options, list) else []:
             name = ' '.join(str(option).split())
             if name:
-                legacy_options.add(name)
-    for name in legacy_options:
-        key = name.casefold()
-        await database['garnishes'].update_one(
-            {'name_key': key},
-            {'$setOnInsert': {'name': name, 'name_key': key, 'status': True, 'migrated_from_products': True}},
-            upsert=True,
-        )
+                normalized_options.add(name)
+        for name in normalized_options:
+            key = name.casefold()
+            await database['garnishes'].update_one(
+                {'name_key': key},
+                {'$setOnInsert': {'name': name, 'name_key': key, 'status': True, 'migrated_from_products': True}},
+                upsert=True,
+            )
+        update = {'$unset': {'garnish_options': ''}}
+        if normalized_options and not product.get('has_garnish', False):
+            update['$set'] = {'has_garnish': True}
+        await database['products'].update_one({'_id': product['_id']}, update)
     cleanup_task = asyncio.create_task(_audit_retention_worker())
     online_cleanup_task = asyncio.create_task(_online_order_retention_worker())
     pass
